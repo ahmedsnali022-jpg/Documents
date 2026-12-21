@@ -10,8 +10,7 @@ fn page_pdf(width: f64, height: f64, attributes: &str, resources: &str, content:
         b"<< /Type /Catalog /Pages 2 0 R >>".to_vec(),
         format!("<< /Type /Pages /Kids [4 0 R] /Count 1 /MediaBox [0 0 {width} {height}] >>").into_bytes(),
         b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>".to_vec(),
-        format!("<< /Type /Page /Parent 2 0 R /Contents 5 0 R /Resources << /Font << /F1 3 0 R >> {resources} >> {attributes} >>")
-            .into_bytes(),
+        format!("<< /Type /Page /Parent 2 0 R /Contents 5 0 R /Resources << /Font << /F1 3 0 R >> {resources} >> {attributes} >>").into_bytes(),
         format!("<< /Length {} >>\nstream\n{content}\nendstream", content.len()).into_bytes(),
     ];
     objs.extend(extra.iter().map(|e| e.clone().into_bytes()));

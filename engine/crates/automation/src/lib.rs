@@ -1743,7 +1743,7 @@ impl Automation {
     /// it, and move the page's crop box there. `apply: false` only measures, for a preview.
     fn page_trim(&mut self, a: &Args) -> Result<Value> {
         use pdfcraft_engine::{BoxSpec, PageBox};
-        use pdfcraft_organize::trim::{TrimLevel, trimmed};
+        use pdfcraft_organize::{TrimLevel, trimmed};
         let id = self.doc(a)?.id;
         let n = self.doc(a)?.info.pages.len();
         let pages = match a.opt_ints("pages")? {
@@ -1797,11 +1797,7 @@ impl Automation {
         }
         let user: Vec<[f64; 4]> = {
             let infos = &self.doc(a)?.info.pages;
-            pages
-                .iter()
-                .zip(&keep)
-                .filter_map(|(&i, r)| r.map(|r| infos[i].view_rect_to_user(r).map(f64::from)))
-                .collect()
+            pages.iter().zip(&keep).filter_map(|(&i, r)| r.map(|r| infos[i].view_rect_to_user(r).map(f64::from))).collect()
         };
         let applied = self.apply(a, Edit::SetPageBox { pages: targets, which: PageBox::Crop, spec: BoxSpec::Rects(user) })?;
         out["applied"] = json!(true);
