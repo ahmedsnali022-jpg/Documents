@@ -2180,4 +2180,5 @@
     <string name="fill_flatten">Flatten</string>
     <string name="confirm_flatten">Flatten everything drawn on the pages (signatures, marks, highlights) into the page itself? After this they cannot be moved or removed.</string>
     <string name="msg_flattened">Flattened into the page</string>
+    <string name="files_error_engine">That did not work. The file may be damaged, or need something this app cannot do yet.</string>
 </resources>

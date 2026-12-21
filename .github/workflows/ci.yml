@@ -20,6 +20,9 @@ concurrency:
 env:
   CARGO_TERM_COLOR: always
   CARGO_INCREMENTAL: 0
+  # The faces the engine embeds (Arabic among them): vendored in the repo, so the APK carries them
+  # and nothing is downloaded at runtime.
+  CRAFT_FONTS_DIR: ${{ github.workspace }}/engine/vendor/craft-fonts
 
 jobs:
   engine:

@@ -1,0 +1,6 @@
+# The faces FileBox embeds in the engine (PdfCraft's craft-fonts input). Arabic is here so added
+# text, Word editing and the Arabic interface work offline, with a real Naskh face that shapes and
+# joins, instead of a fallback that shows disconnected letters.
+# family | style | file | scripts (ISO 15924)
+Amiri | Regular | fonts/Amiri-Regular.ttf | Arab
+Amiri | Bold | fonts/Amiri-Bold.ttf | Arab

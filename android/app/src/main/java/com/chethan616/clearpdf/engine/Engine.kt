@@ -99,5 +99,11 @@ val Throwable.userMessage: String
     get() = when (this) {
         is MobileException.NeedsPassword -> text(R.string.files_error_needs_password)
         is MobileException.WrongPassword -> text(R.string.common_wrong_password)
+        // The engine's own words are for the log, never for his screen: a tool's refusal names
+        // arguments and schemas, which is noise to him and tells him nothing he can act on.
+        is MobileException -> {
+            android.util.Log.w("FileBox", "engine: $message", this)
+            text(R.string.files_error_engine)
+        }
         else -> message?.takeIf { it.isNotBlank() } ?: text(R.string.files_error_generic)
     }

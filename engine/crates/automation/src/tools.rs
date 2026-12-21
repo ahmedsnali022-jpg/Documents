@@ -288,6 +288,10 @@ pub fn tools() -> Vec<ToolDef> {
                     "out": save_out.clone(),
                     "open": open.clone(),
                     "out_dir": { "type": "string", "description": "Folder for mode \"separate\"." },
+                    // The one size the combined document is made at (the app's Photos to PDF and
+                    // Combine pass it); without these declared, the call was refused outright.
+                    "page_size": { "type": "string", "enum": ["A4", "A5", "A3", "Letter", "Legal"], "description": "Every page of a combined document is fitted to this size (A4 by default)." },
+                    "margin": { "type": "number", "minimum": 0, "description": "Points kept clear inside each page when page_size fits it (default 18)." },
                 }),
                 &["paths"],
             )),

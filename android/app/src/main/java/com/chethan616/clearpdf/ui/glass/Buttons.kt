@@ -1,6 +1,7 @@
 package com.chethan616.clearpdf.ui.glass
 
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.foundation.border
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.foundation.background
 import androidx.compose.ui.draw.drawWithContent
@@ -219,40 +220,13 @@ fun Modifier.typingLayer(): Modifier = graphicsLayer {}
  */
 @Composable
 fun Modifier.glassBar(shape: Shape = ChromeCapsule, surface: Color = Color.Unspecified, blur: Dp = 2.dp, edge: Color = Color.Unspecified, lift: Float = 0f): Modifier {
-    if (solidGlass) {
-        val panel = clear.solidPanel
-        return clip(shape).background(if (surface.isSpecified) surface.compositeOver(panel) else panel)
-    }
-    val backdrop = LocalBackdrop.current
-    val scope = rememberCoroutineScope()
-    val highlight = remember(scope) { InteractiveHighlight(scope) }
-    val around = rememberSurroundLuminance()
-    // the user's own glass (Settings ▸ Liquid glass), as every other surface wears it
-    val style = if (around != null) GlassSettings.style.adaptiveBase else GlassSettings.style
-    val currentEdge by rememberUpdatedState(edge)
-    val currentLift by rememberUpdatedState(lift)
-    return this
-        .then(around?.modifier ?: Modifier)
-        .drawBackdrop(
-            backdrop = backdrop,
-            shape = { shape },
-            shadow = null,
-            effects = {
-                if (around != null) adaptiveGlassEffects(style, around.value, blur.toPx(), 12f.dp.toPx(), 24f.dp.toPx())
-                else glassEffects(style, blur.toPx(), 12f.dp.toPx(), 24f.dp.toPx())
-                // over a white page of print: a little frost and lifted to white glass, not grey smudges
-                currentLift.let { if (it > 0.01f) { blur(6.dp.toPx() * it); pageLift(it) } }
-            },
-            highlight = { glassHighlight(style) },
-            layerBlock = { liquidPressTransform(highlight) },
-            onDrawSurface = {
-                if (around != null) drawRect(adaptiveWash(around.value).let { it.copy(alpha = it.alpha * 0.7f) })
-                if (surface.isSpecified) drawRect(surface.glassTint(style))
-                drawGlassEdge(shape, currentEdge)
-            },
-        )
-        .then(highlight.modifier)
-        .then(highlight.gestureModifier)
+    // A bar carries text, and nothing with text on it lets the page show through: every bar is an
+    // opaque surface of the app's own, whatever the liquid-glass setting says. A hairline along its
+    // edge keeps it apart from the page it sits over.
+    val panel = clear.solidPanel
+    val fill = if (surface.isSpecified) surface.compositeOver(panel) else panel
+    val line = if (edge.isSpecified) edge else clear.ink.copy(alpha = 0.12f)
+    return clip(shape).background(fill).border(1.dp, line, shape)
 }
 
 /**

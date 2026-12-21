@@ -1728,4 +1728,5 @@
     <string name="fill_flatten">تثبيت</string>
     <string name="confirm_flatten">تثبيت كل ما هو مرسوم على الصفحات (التوقيعات والعلامات والتظليل) داخل الصفحة نفسها؟ بعد ذلك لا يمكن تحريكها أو حذفها.</string>
     <string name="msg_flattened">تم التثبيت في الصفحة</string>
+    <string name="files_error_engine">لم ينجح ذلك. قد يكون الملف تالفًا، أو يحتاج شيئًا لا يستطيعه التطبيق بعد.</string>
 </resources>
