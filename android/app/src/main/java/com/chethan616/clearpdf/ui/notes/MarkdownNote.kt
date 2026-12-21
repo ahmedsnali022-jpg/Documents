@@ -583,9 +583,12 @@ internal fun loadPicture(src: String, folder: File?): ImageBitmap? {
 private fun BlockWriter(b: MdBlock, value: TextFieldValue, focus: FocusRequester, onValue: (TextFieldValue) -> Unit, onTick: () -> Unit, onEraseEmpty: () -> Unit) {
     val c = clear
     val inset = ListIndent * b.depth.toInt().coerceAtMost(8)
-    val style = when (b.kind) {
-        MdKind.HEADING -> headingStyle(b.level.toInt())
-        MdKind.CODE, MdKind.RAW, MdKind.TABLE -> CodeStyle.copy(color = c.ink)
+    // a heading he has just asked for (the T button puts "# " in front) is set as one at once, not
+    // after the line is committed
+    val style = when {
+        b.kind == MdKind.HEADING -> headingStyle(b.level.toInt())
+        b.kind == MdKind.CODE || b.kind == MdKind.RAW || b.kind == MdKind.TABLE -> CodeStyle.copy(color = c.ink)
+        value.text.startsWith("# ") -> headingStyle(1)
         else -> bodyStyle()
     }
     val field: @Composable (Modifier) -> Unit = { m ->
@@ -651,36 +654,68 @@ private fun MdTool(icon: ImageVector, label: String, primary: Boolean = false, o
     }
 }
 
-/** Markdown's marks drawn faint as you write (`**`, `*`, `` ` ``, `#`, `>`), the words they mark styled. The text is unchanged. */
+/**
+ * Markdown's marks are not shown at all: `**bold**` reads as bold, `*italic*` as italic, a heading's
+ * `#` gone and the line set as a heading. They were drawn faint, and a faint `**` still reads as
+ * characters he typed rather than as the bold he asked for. The text itself is untouched; the
+ * mapping keeps the caret where it belongs even though characters are missing from the drawing.
+ */
 private class MarkdownMarks(private val ink: Color) : VisualTransformation {
     override fun filter(text: AnnotatedString): TransformedText {
         val s = text.text
-        val faint = SpanStyle(color = ink.copy(alpha = 0.3f))
-        val out = buildAnnotatedString {
-            append(s)
-            Regex("""\*\*(.+?)\*\*""").findAll(s).forEach { m ->
-                addStyle(SpanStyle(fontWeight = FontWeight.Bold), m.range.first + 2, m.range.last - 1)
-                addStyle(faint, m.range.first, m.range.first + 2)
-                addStyle(faint, m.range.last - 1, m.range.last + 1)
-            }
-            Regex("""(?<![*\w])\*(?!\*)([^*\n]+?)\*(?!\*)""").findAll(s).forEach { m ->
-                addStyle(SpanStyle(fontStyle = FontStyle.Italic), m.range.first + 1, m.range.last)
-                addStyle(faint, m.range.first, m.range.first + 1)
-                addStyle(faint, m.range.last, m.range.last + 1)
-            }
-            Regex("""`([^`\n]+)`""").findAll(s).forEach { m ->
-                addStyle(SpanStyle(fontFamily = FontFamily.Monospace), m.range.first + 1, m.range.last)
-                addStyle(faint, m.range.first, m.range.first + 1)
-                addStyle(faint, m.range.last, m.range.last + 1)
-            }
-            var at = 0
-            s.split('\n').forEach { line ->
-                val marks = Regex("""^(#{1,6} |> |\s*[-*+] \[[ xX]\] |\s*[-*+] |\s*\d+[.)] )""").find(line)
-                if (marks != null) addStyle(faint, at, at + marks.value.length)
-                at += line.length + 1
+        val hidden = BooleanArray(s.length)
+        val styles = ArrayList<Triple<Int, Int, SpanStyle>>()
+        fun hide(a: Int, b: Int) {
+            for (i in a until b) if (i in hidden.indices) hidden[i] = true
+        }
+        Regex("""\*\*(.+?)\*\*""").findAll(s).forEach { m ->
+            styles += Triple(m.range.first + 2, m.range.last - 1, SpanStyle(fontWeight = FontWeight.Bold))
+            hide(m.range.first, m.range.first + 2)
+            hide(m.range.last - 1, m.range.last + 1)
+        }
+        Regex("""(?<![*\w])\*(?!\*)([^*\n]+?)\*(?!\*)""").findAll(s).forEach { m ->
+            styles += Triple(m.range.first + 1, m.range.last, SpanStyle(fontStyle = FontStyle.Italic))
+            hide(m.range.first, m.range.first + 1)
+            hide(m.range.last, m.range.last + 1)
+        }
+        Regex("""`([^`\n]+)`""").findAll(s).forEach { m ->
+            styles += Triple(m.range.first + 1, m.range.last, SpanStyle(fontFamily = FontFamily.Monospace))
+            hide(m.range.first, m.range.first + 1)
+            hide(m.range.last, m.range.last + 1)
+        }
+        Regex("""~~([^~\n]+?)~~""").findAll(s).forEach { m ->
+            styles += Triple(m.range.first + 2, m.range.last - 1, SpanStyle(textDecoration = TextDecoration.LineThrough))
+            hide(m.range.first, m.range.first + 2)
+            hide(m.range.last - 1, m.range.last + 1)
+        }
+        // a heading's "### " goes: the line is already set as a heading
+        Regex("""(?m)^#{1,6} """).findAll(s).forEach { m -> hide(m.range.first, m.range.last + 1) }
+
+        val origToNew = IntArray(s.length + 1)
+        val newToOrig = ArrayList<Int>(s.length + 1)
+        val out = StringBuilder(s.length)
+        for (i in s.indices) {
+            origToNew[i] = out.length
+            if (!hidden[i]) {
+                out.append(s[i])
+                newToOrig.add(i)
             }
         }
-        return TransformedText(out, OffsetMapping.Identity)
+        origToNew[s.length] = out.length
+        newToOrig.add(s.length)
+        val shown = buildAnnotatedString {
+            append(out.toString())
+            for ((a, b, st) in styles) {
+                val from = origToNew[a.coerceIn(0, s.length)]
+                val to = origToNew[b.coerceIn(0, s.length)]
+                if (to > from) addStyle(st, from, to)
+            }
+        }
+        val mapping = object : OffsetMapping {
+            override fun originalToTransformed(offset: Int): Int = origToNew[offset.coerceIn(0, s.length)]
+            override fun transformedToOriginal(offset: Int): Int = newToOrig[offset.coerceIn(0, newToOrig.size - 1)]
+        }
+        return TransformedText(shown, mapping)
     }
 }
 
