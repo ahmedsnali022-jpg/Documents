@@ -1138,30 +1138,33 @@ fn export_highlights_respects_copy_permissions_and_empty_documents() {
 
 /// A right-to-left paragraph set flush right stays flush right on every line, its short last line
 /// and its heading included. The lines were mirrored to the paragraph's right edge after alignment
-/// had shifted them, which put every short Arabic line at the left margin.
+/// had shifted them, which put every short line at the left margin.
+///
+/// The text is Latin: what mirrors a line is the paragraph's direction (`<w:bidi/>`), not the
+/// script, and a Latin face is always there to draw it (the bundled Source Sans 3), so the test
+/// measures the same lines on a runner with no Arabic font.
 #[test]
-fn a_right_aligned_arabic_paragraph_keeps_every_line_flush_right() {
+fn a_right_to_left_paragraph_set_flush_right_keeps_every_line_flush_right() {
     let mut doc = wordcraft_engine::doc::Document::from_text(
-        "ملف تجريبي: عربي وإنجليزي\n\
-         هذا نص عربي يُقرأ من اليمين إلى اليسار، ويحتوي على كلمات إنجليزية مثل PDF و Word و Android، \
-         وأرقام مثل 1234567890 وتاريخ 20/12/2026 ونسبة 85% ومبلغ 1500 جنيه، ليمتد على أكثر من سطر \
-         وينتهي بسطر قصير.\n\
-         This paragraph is pure English.",
+        "A heading of its own\n\
+         This paragraph is set right to left and flush right, so it wraps over more than one line \
+         and its last line is short, which is the line that used to fall to the left margin.\n\
+         Short one.",
     );
-    // The document the app opened: <w:bidi/> and <w:jc w:val="right"/> on the Arabic paragraphs.
-    for path in doc.para_paths(wordcraft_engine::doc::StoryRef::Body).iter().take(2) {
+    // The document the app opened: <w:bidi/> and <w:jc w:val="right"/> on every paragraph.
+    for path in doc.para_paths(wordcraft_engine::doc::StoryRef::Body).iter() {
         let p = doc.para_mut(wordcraft_engine::doc::StoryRef::Body, path).unwrap();
         p.props.bidi = Some(true);
         p.props.align = Some(wordcraft_engine::doc::props::Align::Right);
     }
-    let bytes = wordcraft_engine::io::save_bytes("arabic.docx", &doc).unwrap();
-    let path = scratch().join("arabic-right.docx");
+    let bytes = wordcraft_engine::io::save_bytes("rtl.docx", &doc).unwrap();
+    let path = scratch().join("rtl-right.docx");
     std::fs::write(&path, bytes).unwrap();
     let s = MobileSession::new();
     let d = s.open(path.to_string_lossy().into_owned(), None).unwrap();
     let img = s.render_page(d.id, 0, 1.0, None).unwrap();
     let (w, h) = (img.width as usize, img.height as usize);
-    // Each row of ink as (left, right), then rows grouped into lines by vertical gaps.
+    // Each row of ink as (top, left, right), then rows grouped into lines by vertical gaps.
     let mut rows: Vec<(usize, usize, usize)> = Vec::new();
     for y in 0..h {
         let (mut lo, mut hi) = (usize::MAX, 0usize);
@@ -1190,9 +1193,10 @@ fn a_right_aligned_arabic_paragraph_keeps_every_line_flush_right() {
     assert!(lines.len() >= 4, "expected several lines, got {}", lines.len());
     let right = lines.iter().map(|l| l.3).max().unwrap();
     assert!(w - right < w / 6, "text ends {}px short of the {w}px page's right edge", w - right);
-    let flush = lines.iter().filter(|l| right - l.3 <= 3).count();
-    assert!(flush >= 4, "only {flush} of {} lines end flush right (page {w}x{h})", lines.len());
+    // Before the fix every line started at the left margin; now they all end at the right edge.
+    let short_of_edge = lines.iter().filter(|l| right - l.3 > 3).count();
+    assert_eq!(short_of_edge, 0, "{short_of_edge} of {} lines do not end flush right (right edge {right})", lines.len());
     let widest = lines.iter().map(|l| l.3 - l.2).max().unwrap();
-    let shortest_flush = lines.iter().filter(|l| right - l.3 <= 3).map(|l| l.3 - l.2).min().unwrap();
-    assert!(shortest_flush * 2 < widest, "no short line ends flush right: shortest flush {shortest_flush}px, widest {widest}px");
+    let shortest = lines.iter().map(|l| l.3 - l.2).min().unwrap();
+    assert!(shortest * 2 < widest, "no short line ends flush right: shortest {shortest}px, widest {widest}px");
 }
