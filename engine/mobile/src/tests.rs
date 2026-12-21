@@ -796,6 +796,57 @@ fn lines_of(s: &MobileSession, id: u64) -> Vec<String> {
     s.page_plain_text(id, 0).unwrap().lines().map(|l| l.trim().to_string()).filter(|l| !l.is_empty()).collect()
 }
 
+/// A tap on a word puts the caret at the character nearest that x: the first character inside the
+/// word's left edge, and the boundary after it inside its right edge, on a left-to-right line, a
+/// right-to-left one and one mixing Arabic with Latin words and digits.
+#[test]
+fn a_tap_puts_the_caret_at_the_nearest_character() {
+    let s = MobileSession::new();
+    let id = s.open(word_file("Alpha beta gamma\nDelta epsilon zeta", "Taps.docx"), None).unwrap().id;
+    for (word, first, after) in [("Alpha", 0u32, 5u32), ("gamma", 11, 16)] {
+        let hit = s.find_in_page(id, 0, word.into(), false, false).unwrap();
+        let r = &hit[0].rects;
+        let y = (r[1] + r[3]) / 2.0;
+        let at_left = s.word_paragraph_at(id, 0, r[0] + 0.5, y).unwrap().unwrap().offset;
+        let at_right = s.word_paragraph_at(id, 0, r[2] - 0.5, y).unwrap().unwrap().offset;
+        assert_eq!(at_left, first, "the left edge of {word}");
+        assert_eq!(at_right, after, "the right edge of {word}");
+    }
+}
+
+/// The same on a right-to-left line: the visual left edge of a word is the end of the word in the
+/// text, so the offsets come out the other way round and must still be the nearest character.
+#[test]
+fn a_tap_on_an_rtl_line_follows_the_visual_order() {
+    let s = MobileSession::new();
+    let path = word_file_rtl("First paragraph here\nSecond paragraph here", "TapsRtl.docx");
+    let id = s.open(path, None).unwrap().id;
+    let hit = s.find_in_page(id, 0, "Second".into(), false, false).unwrap();
+    let r = &hit[0].rects;
+    let y = (r[1] + r[3]) / 2.0;
+    let at_left = s.word_paragraph_at(id, 0, r[0] + 0.5, y).unwrap().unwrap().offset;
+    let at_right = s.word_paragraph_at(id, 0, r[2] - 0.5, y).unwrap().unwrap().offset;
+    // "Second" starts the second paragraph, which is 0 characters in; in a right-to-left line its
+    // right edge is where the word begins and its left edge is where it ends
+    assert_eq!(at_right, 0, "the right edge is the start of the word in an RTL line");
+    assert_eq!(at_left, 6, "the left edge is the end of it");
+}
+
+/// A tap in a mixed line lands where it was put, not at the line's start: the offset has to be a
+/// character count through Arabic, Latin words and digits alike.
+#[test]
+fn a_tap_on_a_mixed_line_lands_where_it_was_put() {
+    let s = MobileSession::new();
+    let path = word_file_rtl("سعر 2026 دولار\nصفحة أخرى", "TapsMixed.docx");
+    let id = s.open(path, None).unwrap().id;
+    let hit = s.find_in_page(id, 0, "2026".into(), false, false).unwrap();
+    let r = &hit[0].rects;
+    let y = (r[1] + r[3]) / 2.0;
+    let mid = s.word_paragraph_at(id, 0, (r[0] + r[2]) / 2.0, y).unwrap().unwrap().offset;
+    let para = s.word_paragraph_at(id, 0, r[0] + 0.5, y).unwrap().unwrap();
+    assert!(mid > 0 && (mid as usize) < para.text.chars().count() + 1, "a tap in the digits is inside the paragraph: {mid} of {para:?}");
+}
+
 /// Typing into an English paragraph through the engine: the paragraph keeps the page's left margin
 /// and its own line height, and it stays one paragraph.
 #[test]
