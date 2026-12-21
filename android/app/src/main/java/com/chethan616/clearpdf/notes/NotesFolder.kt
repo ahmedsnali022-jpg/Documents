@@ -89,5 +89,4 @@ internal object NotesFolder {
 
     /** Where a note's file is, for a screen that wants to show it. */
     fun fileFor(n: Note): String = "$shown/${fileName(n)}"
-
-
+}
