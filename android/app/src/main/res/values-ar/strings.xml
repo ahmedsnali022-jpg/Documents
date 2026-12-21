@@ -1695,4 +1695,7 @@
     <string name="shape_line">خط</string>
     <string name="shape_arrow">سهم</string>
     <string name="viewer_hint_shape">اسحب على الصفحة لرسم الشكل</string>
+    <string name="tool_picture">صورة</string>
+    <string name="tool_sticker">استيكر</string>
+    <string name="sticker_tap">اضغط على الصفحة في مكان الاستيكر</string>
 </resources>

@@ -2493,6 +2493,21 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     }
 
     /** Add image at a tapped point (Edit PDF's Add image mode, or the page menu): first, from where. */
+    /** A picture is being placed small, as a sticker rather than a picture of its own. */
+    private var imageSmall = false
+
+    /**
+     * Picture and Sticker: Edit PDF's Add image, one step in. The picture lands where the page is
+     * tapped, a third of the page wide (a sixth for a sticker), and can be moved in Edit PDF.
+     */
+    fun placePicture(doc: OpenDocument, small: Boolean) {
+        enterTool(doc, com.chethan616.clearpdf.ui.viewer.ViewerTool.Edit)
+        if (doc.controller.tool != com.chethan616.clearpdf.ui.viewer.ViewerTool.Edit) return
+        imageSmall = small
+        editMode = com.chethan616.clearpdf.ui.viewer.EditMode.AddImage
+        tell(text(if (small) R.string.sticker_tap else R.string.edit_tap_for_image))
+    }
+
     fun addImageAt(doc: OpenDocument, at: PagePoint) {
         imageSource = doc to at
     }
@@ -2540,13 +2555,14 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
                 val eng = engine ?: return@launch
                 val at = imageAt
                 imageAt = null
+                imageSmall = false
                 val args = mutableMapOf<String, Any?>("doc" to doc.id, "page" to (at?.page ?: doc.viewer.currentPage) + 1, "path" to f.absolutePath)
                 // centred on the tapped point, a third of the page wide, kept on the page
                 val page = at?.let { doc.info.pages.getOrNull(it.page) }
                 val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
                 android.graphics.BitmapFactory.decodeFile(f.absolutePath, bounds)
                 if (at != null && page != null && bounds.outWidth > 0 && bounds.outHeight > 0) {
-                    var w = page.width / 3f
+                    var w = page.width / (if (imageSmall) 6f else 3f)
                     var h = w * bounds.outHeight / bounds.outWidth
                     if (h > page.height / 2f) {
                         h = page.height / 2f

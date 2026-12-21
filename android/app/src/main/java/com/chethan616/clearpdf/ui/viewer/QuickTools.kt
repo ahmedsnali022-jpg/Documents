@@ -111,6 +111,8 @@ enum class QuickTool(
     ReadAloud("readaloud", R.string.common_tool_read_aloud, R.string.common_tool_read_aloud, LucideIcons.ReadAloud, ToolHues.read),
     Measure("measure", R.string.measure_tool, R.string.measure_tool, LucideIcons.Ruler, ToolHues.crop, subTools = true, group = ToolGroup.EditAndMarkUp),
     Shapes("shapes", R.string.tool_shapes, R.string.tool_shapes, LucideIcons.Shapes, ToolHues.sign, subTools = true, group = ToolGroup.EditAndMarkUp),
+    Picture("picture", R.string.tool_picture, R.string.tool_picture, LucideIcons.ImagePlus, ToolHues.edit, group = ToolGroup.EditAndMarkUp),
+    Sticker("sticker", R.string.tool_sticker, R.string.tool_sticker, LucideIcons.Smile, ToolHues.comment, group = ToolGroup.EditAndMarkUp),
 
     // office documents' own tools (their engines: WordCraft, DeckCraft)
     Present("present", R.string.office_present, R.string.office_present, LucideIcons.Presentation, ToolHues.read),
@@ -280,6 +282,8 @@ fun AppViewModel.runQuickTool(doc: OpenDocument, tool: QuickTool) {
         QuickTool.ReadAloud -> startReadAloud(doc)
         QuickTool.Measure -> enterTool(doc, ViewerTool.Measure)
         QuickTool.Shapes -> enterTool(doc, ViewerTool.Shape)
+        QuickTool.Picture -> placePicture(doc, small = false)
+        QuickTool.Sticker -> placePicture(doc, small = true)
         QuickTool.Present -> presenting = doc
         QuickTool.ExportPdf -> exportOffice(doc, "pdf")
         QuickTool.SaveAs -> doc.controller.sheet = ViewerSheet.SaveAs

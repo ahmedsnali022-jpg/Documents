@@ -2144,4 +2144,7 @@
     <string name="shape_line">Line</string>
     <string name="shape_arrow">Arrow</string>
     <string name="viewer_hint_shape">Drag on the page to draw the shape</string>
+    <string name="tool_picture">Picture</string>
+    <string name="tool_sticker">Sticker</string>
+    <string name="sticker_tap">Tap the page where the sticker goes</string>
 </resources>
