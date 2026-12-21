@@ -3119,7 +3119,8 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     private fun closeCompareOther() {
         val other = compareOther ?: return
         compareOther = null
-        runCatching { engine?.tool("doc_close", mapOf("doc" to other, "discard_changes" to true)) }
+        val eng = engine ?: return
+        viewModelScope.launch { runCatching { eng.tool("doc_close", mapOf("doc" to other, "discard_changes" to true)) } }
     }
 
     fun saveHighlights(doc: OpenDocument, markdown: Boolean, notes: Boolean) = job(text(R.string.export_highlights)) { eng ->

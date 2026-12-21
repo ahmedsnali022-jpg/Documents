@@ -150,6 +150,44 @@ fn workdir(test: &str) -> PathBuf {
     dir
 }
 
+/// The marks land where the tool says: page numbers in the footer's centre at the foot of the
+/// page, a watermark across the middle of every page with the page's own text still there, and a
+/// resized page keeping all of its text inside the new sheet.
+#[test]
+fn marks_land_where_the_tools_say() {
+    let dir = workdir("marks-land");
+    let mut a = auto(&dir);
+    let doc = ok(&mut a, "doc_open", json!({"path": "a.pdf"}))["doc"].as_u64().unwrap();
+
+    // page numbers: "1 of 3" centred in the footer, near the bottom of each 200×300 pt page
+    ok(&mut a, "doc_header_footer", json!({"doc": doc, "footer_center": "<<1 of n>>"}));
+    let found = ok(&mut a, "text_find", json!({"doc": doc, "find": "1 of 3"}));
+    assert_eq!(found["count"], 1, "the number was not stamped: {found}");
+    let rect = found["matches"][0]["rects"][0].as_array().unwrap().clone();
+    let num = |i: usize| rect[i].as_f64().unwrap();
+    let centre = (num(0) + num(2)) / 2.0;
+    assert!((centre - 100.0).abs() < 20.0, "the number is not centred: {centre}");
+    assert!(num(1) > 225.0, "the number is not in the footer: {}", num(1));
+
+    // watermark: on every page, and the page's own text is still there beside it
+    ok(&mut a, "doc_watermark", json!({"doc": doc, "text": "DRAFT", "opacity": 0.25, "rotation": 45.0, "behind": true}));
+    let mark = ok(&mut a, "text_find", json!({"doc": doc, "find": "DRAFT"}));
+    assert_eq!(mark["count"], 3, "the watermark is not on every page: {mark}");
+    let body = ok(&mut a, "text_find", json!({"doc": doc, "find": "Page 2"}));
+    assert_eq!(body["count"], 1, "the watermark took the page's text with it: {body}");
+
+    // resize: every line of text is still inside the new A4 sheet
+    ok(&mut a, "page_resize", json!({"doc": doc, "page_size": "A4"}));
+    let after = ok(&mut a, "text_find", json!({"doc": doc, "find": "Page 1"}));
+    let rect = after["matches"][0]["rects"][0].as_array().unwrap().clone();
+    for (i, value) in rect.iter().enumerate() {
+        let value = value.as_f64().unwrap();
+        let limit = if i % 2 == 0 { 595.276 } else { 841.89 };
+        assert!(value >= 0.0 && value <= limit, "the text left the page: {value} past {limit}");
+    }
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
 /// Resize Pages: every page lands on a sheet of the chosen size, its content scaled rather than
 /// cropped, and the text still reads; one page at a time and a landscape sheet too.
 #[test]

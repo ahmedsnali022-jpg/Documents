@@ -2169,5 +2169,5 @@
     <string name="notes_export_pdf">Export as PDF</string>
     <string name="notes_export_text">Export as text</string>
     <string name="tool_pdf_to_markdown">PDF to Markdown</string>
-    <string name="home_about_pdf_to_markdown">The document's text as a Markdown file, headings and all</string>
+    <string name="home_about_pdf_to_markdown">The document\'s text as a Markdown file, headings and all</string>
 </resources>
