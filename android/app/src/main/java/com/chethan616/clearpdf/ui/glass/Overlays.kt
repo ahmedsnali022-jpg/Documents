@@ -127,7 +127,7 @@ fun GlassDialog(
         val appear = rememberOverlayAppear(enter = GlassMotion.morph(), exit = Fluid.dismiss())
         Box(Modifier.fillMaxSize().imePadding(), contentAlignment = Alignment.Center) {
             Scrim(appear) { if (dismissible) onDismiss() }
-            GlassCard(
+            SolidCard(
                 Modifier
                     .padding(24.dp)
                     .widthIn(max = 380.dp)
@@ -140,8 +140,6 @@ fun GlassDialog(
                     }
                     .clickable(remember { MutableInteractionSource() }, null) {},
                 shape = RoundedRectangle(34.dp),
-                wash = c.frost,
-                blur = 16.dp,
             ) {
                 Column(
                     Modifier.padding(start = 22.dp, end = 22.dp, top = 22.dp, bottom = 18.dp),
@@ -260,8 +258,6 @@ fun GlassSheet(
                         },
                     ),
                 shape = RoundedRectangle(32.dp),
-                wash = c.frost,
-                blur = 16.dp,
             ) {
                 Box(Modifier.fillMaxWidth().padding(top = 10.dp), contentAlignment = Alignment.Center) {
                     Box(Modifier.size(36.dp, 5.dp).clip(Capsule).background(c.inkFaint.copy(alpha = 0.35f)))
