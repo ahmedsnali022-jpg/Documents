@@ -540,15 +540,28 @@ fun ViewerScreen(vm: AppViewModel, doc: OpenDocument) {
                     } else if (ctl.tool == ViewerTool.None) {
                         // one layout for the dock, the header's rows and More: no tool in two places
                         val layout = dockLayout ?: return@Column
-                        QuickToolbar(
-                            tools = layout.dock,
-                            onTool = { vm.runQuickTool(doc, it) },
-                            labels = vm.toolbarLabels,
-                            more = layout.more,
-                            menuAt = ctl.dockMenu,
-                            onMenuAt = { ctl.dockMenu = it },
-                            labelOf = { labelFor(it, doc) },
-                        )
+                        if (doc.isOffice) {
+                            QuickToolbar(
+                                tools = layout.dock,
+                                onTool = { vm.runQuickTool(doc, it) },
+                                labels = vm.toolbarLabels,
+                                more = layout.more,
+                                menuAt = ctl.dockMenu,
+                                onMenuAt = { ctl.dockMenu = it },
+                                labelOf = { labelFor(it, doc) },
+                            )
+                        } else {
+                            // a PDF's bar is the study toolbar: every marking tool on it, not in a menu
+                            StudyToolbar(
+                                vm = vm,
+                                doc = doc,
+                                more = layout.more,
+                                onTool = { vm.runQuickTool(doc, it) },
+                                labelOf = { labelFor(it, doc) },
+                                menuAt = ctl.dockMenu,
+                                onMenuAt = { ctl.dockMenu = it },
+                            )
+                        }
                     } else {
                         ToolSubToolbar(vm, doc)
                     }

@@ -484,6 +484,125 @@ fun QuickToolbar(
     }
 }
 
+/** One button of the study toolbar: its glyph, its word under it, and whether its tool is out. */
+private class StudyButton(val label: String, val icon: ImageVector, val on: Boolean, val go: () -> Unit)
+
+/**
+ * The study toolbar: every tool he marks a page up with, on the bar itself rather than in a menu.
+ * Two rows of glyphs with their words under them, on the app's own solid surface (nothing shows the
+ * page through), with Undo and Redo at the end. A tool with choices (pen, highlighter, eraser) opens
+ * its own bar with its thickness and colours when tapped, so the choices stay one tap away.
+ */
+@Composable
+fun StudyToolbar(
+    vm: AppViewModel,
+    doc: OpenDocument,
+    /** Everything the bar has no room for (Combine, Organize, Crop, Export…), behind its More button. */
+    more: List<QuickTool> = emptyList(),
+    onTool: (QuickTool) -> Unit = {},
+    labelOf: (QuickTool) -> Int = { it.label },
+    menuAt: Rect? = null,
+    onMenuAt: (Rect?) -> Unit = {},
+) {
+    val ctl = doc.controller
+    val inDraw = ctl.tool == ViewerTool.Draw
+    val rows = listOf(
+        listOf(
+            StudyButton(stringResource(R.string.common_tool_draw), LucideIcons.PenLine, inDraw && ctl.drawMode == DrawMode.Pen) {
+                ctl.drawMode = DrawMode.Pen
+                vm.enterTool(doc, ViewerTool.Draw)
+                if (doc.controller.tool == ViewerTool.Draw) ctl.drawMode = DrawMode.Pen
+            },
+            StudyButton(stringResource(R.string.common_tool_highlight), LucideIcons.Highlighter, ctl.tool == ViewerTool.Markup) {
+                ctl.markup = TextMarkup.Highlight
+                vm.enterTool(doc, ViewerTool.Markup)
+            },
+            StudyButton(stringResource(R.string.photo_erase), LucideIcons.BrushCleaning, inDraw && ctl.drawMode == DrawMode.Eraser) {
+                vm.enterTool(doc, ViewerTool.Draw)
+                if (doc.controller.tool == ViewerTool.Draw) ctl.drawMode = DrawMode.Eraser
+            },
+            StudyButton(stringResource(R.string.toolbar_tool_text), LucideIcons.Type, ctl.tool == ViewerTool.Text) { vm.enterTool(doc, ViewerTool.Text) },
+            StudyButton(stringResource(R.string.tool_shapes), LucideIcons.Shapes, ctl.tool == ViewerTool.Shape) { vm.enterTool(doc, ViewerTool.Shape) },
+        ),
+        listOf(
+            StudyButton(stringResource(R.string.tool_picture), LucideIcons.ImagePlus, false) { vm.placePicture(doc, small = false) },
+            StudyButton(stringResource(R.string.tool_sticker), LucideIcons.Smile, false) { vm.placePicture(doc, small = true) },
+            StudyButton(stringResource(R.string.common_tool_comment), LucideIcons.MessageSquareText, ctl.tool == ViewerTool.Comment && ctl.commentMode == CommentMode.Text) {
+                ctl.commentMode = CommentMode.Text
+                vm.enterTool(doc, ViewerTool.Comment)
+            },
+            StudyButton(stringResource(R.string.toolbar_voice_comment), LucideIcons.MicAudioLines, ctl.tool == ViewerTool.Comment && ctl.commentMode == CommentMode.Voice) {
+                ctl.commentMode = CommentMode.Voice
+                vm.enterTool(doc, ViewerTool.Comment)
+            },
+            StudyButton(stringResource(R.string.word_undo), LucideIcons.Undo2, false) { vm.undo(doc) },
+            StudyButton(stringResource(R.string.word_redo), LucideIcons.Redo2, false) { vm.redo(doc) },
+        ),
+    )
+    val ink = rememberGlassInk(clear.ink)
+    var moreRect by remember { mutableStateOf(Rect.Zero) }
+    Row(
+        Modifier.fillMaxWidth().screenColumn().padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(
+            Modifier.weight(1f).then(ink.modifier).glassBar(edge = ink.edge, lift = ink.lift).padding(horizontal = 6.dp, vertical = 6.dp),
+        ) {
+            for (row in rows) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+                    for (b in row) StudyToolButton(b, Modifier.weight(1f))
+                }
+            }
+        }
+        if (more.isNotEmpty()) {
+            Spacer(Modifier.width(8.dp))
+            GlassCircle(
+                onClick = { onMenuAt(moreRect) },
+                size = 48.dp,
+                tint = Candy.Sky,
+                solid = true,
+                label = stringResource(R.string.common_tool_more),
+                modifier = Modifier.onGloballyPositioned { moreRect = it.boundsInWindow() },
+            ) { GlassIcon(LucideIcons.LayoutGrid, null, Modifier.size(22.dp)) }
+        }
+    }
+    menuAt?.let { anchor ->
+        GlassMenu(anchor, { onMenuAt(null) }, more.map { tool ->
+            GlassMenuItem(
+                stringResource(labelOf(tool)), tool.icon,
+                section = tool.group?.let { stringResource(it.label) },
+                trail = if (tool.subTools) MenuTrail.Chevron else MenuTrail.None,
+            ) { onMenuAt(null); onTool(tool) }
+        })
+    }
+}
+
+/** One study tool: a glyph on its disc while it is out, its word under it, never cut off. */
+@Composable
+private fun StudyToolButton(b: StudyButton, modifier: Modifier) {
+    val disc by animateColorAsState(if (b.on) Candy.Sky else Color.Transparent, GlassMotion.settle(), label = "study")
+    val ink = com.chethan616.clearpdf.ui.glass.LocalGlassInk.current.takeIf { it != Color.Unspecified } ?: clear.ink
+    val glyph by animateColorAsState(if (b.on) Color.White else ink, GlassMotion.settle(), label = "studyInk")
+    Column(
+        modifier.height(52.dp).pressable(b.go, pressedScale = 0.88f).semantics { contentDescription = b.label },
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Box(Modifier.size(28.dp).clip(CircleShape).background(disc), contentAlignment = Alignment.Center) {
+            Icon(b.icon, null, Modifier.size(19.dp), tint = glyph)
+        }
+        Spacer(Modifier.height(2.dp))
+        Text(
+            b.label,
+            style = ClearType.Caption.copy(fontSize = 10.sp, lineHeight = 12.sp),
+            color = if (b.on) Candy.Sky else ink,
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Visible,
+        )
+    }
+}
+
 @Composable
 private fun LabeledDockItem(icon: ImageVector, label: String, modifier: Modifier, lit: Boolean, showLabel: Boolean, onClick: () -> Unit) {
     val c = clear
