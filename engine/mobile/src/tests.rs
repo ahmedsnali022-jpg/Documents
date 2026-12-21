@@ -773,7 +773,7 @@ fn a_workbook_is_edited_recalculated_undone_and_saved() {
 /// A Word document whose paragraphs are all right-to-left and flush right, as an Arabic document
 /// is (`<w:bidi/>`, `<w:jc w:val="right"/>`), so the layout under test is the document's own.
 fn word_file_rtl(text: &str, name: &str) -> String {
-    let doc = wordcraft_engine::doc::Document::from_text(text);
+    let mut doc = wordcraft_engine::doc::Document::from_text(text);
     for path in doc.para_paths(wordcraft_engine::doc::StoryRef::Body).iter() {
         let p = doc.para_mut(wordcraft_engine::doc::StoryRef::Body, path).unwrap();
         p.props.bidi = Some(true);
@@ -812,9 +812,10 @@ fn typing_into_an_ltr_paragraph_keeps_its_margin_and_line_height() {
 
     // typing where he taps: the offset the tap landed on, the text spliced there, the caret after it
     let para = paragraph_holding(&s, id, "Gamma");
-    assert!(para.offset > 0 && para.offset < para.text.chars().count(), "a tap inside the text has an offset: {para:?}");
+    let count = u32::try_from(para.text.chars().count()).unwrap_or(u32::MAX);
+    assert!(para.offset > 0 && para.offset < count, "a tap inside the text has an offset: {para:?}");
     let mut chars: Vec<char> = para.text.chars().collect();
-    chars.insert(para.offset, 'Z');
+    chars.insert(usize::try_from(para.offset).unwrap_or(0), 'Z');
     let typed: String = chars.into_iter().collect();
     s.word_replace_paragraph(id, typed.clone()).unwrap();
     s.word_set_caret_offset(id, para.offset as u32 + 1);
