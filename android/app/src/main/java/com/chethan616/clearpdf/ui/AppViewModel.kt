@@ -1627,6 +1627,13 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     fun openPageNumbers(doc: OpenDocument) { toolScreen = ToolScreen.PageNumbers(doc) }
     fun openWatermark(doc: OpenDocument) { toolScreen = ToolScreen.Watermark(doc) }
     fun openResize(doc: OpenDocument) { toolScreen = ToolScreen.Resize(doc) }
+    fun openCompare(doc: OpenDocument) {
+        compareDoc = doc
+        compareOther = null
+        compareName = null
+        compareResult = null
+        toolScreen = ToolScreen.Compare(doc)
+    }
     fun startScan() { toolScreen = ToolScreen.Scan }
 
     val importedOcr = ImportedOcr(getApplication())
@@ -2821,6 +2828,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
                 }
             }
             FilePickKind.PdfTab -> open(uris.first(), asTab = true)
+            FilePickKind.Compare -> compareWith(compareDoc ?: return, uris.first())
             FilePickKind.Open -> open(uris.first())
             FilePickKind.DigitalId -> viewModelScope.launch {
                 val uri = uris.first()
@@ -3024,6 +3032,94 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             toolScreen = null
             tell(text(R.string.msg_resized))
         }
+    }
+
+    /**
+     * PDF to Markdown: the document's paragraphs, in reading order, as a Markdown file: headings
+     * where the type is set larger than the body, bold lines kept bold, a rule between pages.
+     */
+    fun exportMarkdown(doc: OpenDocument) = job(text(R.string.msg_busy_exporting_to, "MD")) { eng ->
+        // a tool call a page: a long document stops at the first hundred pages rather than crawling
+        val pages = doc.pageCount.coerceAtMost(100)
+        val listed = ArrayList<org.json.JSONArray>(pages)
+        val seen = HashMap<Float, Int>()
+        for (p in 1..pages) {
+            val arr = eng.tool("text_paragraphs", mapOf("doc" to doc.id, "page" to p)).optJSONArray("paragraphs") ?: org.json.JSONArray()
+            listed.add(arr)
+            for (i in 0 until arr.length()) {
+                val size = arr.optJSONObject(i)?.optDouble("size", 0.0)?.toFloat() ?: 0f
+                if (size > 0f) seen[size] = (seen[size] ?: 0) + 1
+            }
+        }
+        // the body size is the one most paragraphs are set in, so headings are the larger lines
+        val body = seen.maxByOrNull { it.value }?.key ?: 0f
+        val md = StringBuilder()
+        md.append("# ").append(doc.title.removeSuffix(".pdf")).append("\n\n")
+        listed.forEachIndexed { index, arr ->
+            if (index > 0) md.append("\n---\n\n")
+            for (i in 0 until arr.length()) {
+                val o = arr.optJSONObject(i) ?: continue
+                val line = o.optString("edit_text").ifBlank { o.optString("text") }.trim()
+                if (line.isEmpty()) continue
+                val size = o.optDouble("size", 0.0).toFloat()
+                when {
+                    body > 0f && size >= body * 1.6f -> md.append("## ").append(line).append("\n\n")
+                    body > 0f && size >= body * 1.25f -> md.append("### ").append(line).append("\n\n")
+                    o.optBoolean("bold") && size >= body -> md.append("**").append(line).append("**\n\n")
+                    else -> md.append(line).append("\n\n")
+                }
+            }
+        }
+        val out = tempFile("md")
+        withContext(Dispatchers.IO) { out.writeText(md.toString()) }
+        deliver(out, "${doc.title.removeSuffix(".pdf")}.md", "text/markdown")
+    }
+
+    // ---- Compare PDFs ------------------------------------------------------------------------
+
+    /** The older version compared with, opened beside the document for the comparison. */
+    private var compareOther: Long? = null
+
+    /** The document being compared (the newer one), while the older version is chosen. */
+    private var compareDoc: OpenDocument? = null
+    var compareName by mutableStateOf<String?>(null)
+    var compareResult by mutableStateOf<org.json.JSONObject?>(null)
+
+    /** Ask for the older version of the document being compared. */
+    fun pickCompareVersion(doc: OpenDocument) {
+        compareDoc = doc
+        closeCompareOther()
+        compareName = null
+        compareResult = null
+        pickFiles(FilePickKind.Compare)
+        toolScreen = ToolScreen.Compare(doc)
+    }
+
+    /** Compare the older version just picked with the open document. */
+    fun compareWith(doc: OpenDocument, uri: Uri) = job(text(R.string.msg_busy_comparing)) { eng ->
+        val f = withContext(Dispatchers.IO) { copyIn(uri) }
+        val other = eng.tool("doc_open", mapOf("path" to f.absolutePath)).optLong("doc")
+        compareOther = other
+        compareName = files.displayNameRaw(uri)
+        compareResult = eng.tool("doc_compare", mapOf("doc" to doc.id, "other" to other))
+        toolScreen = ToolScreen.Compare(doc)
+    }
+
+    /** Write the comparison out as a PDF listing every change, into Downloads. */
+    fun saveCompareReport(doc: OpenDocument) {
+        val other = compareOther ?: return
+        job(text(R.string.msg_busy_comparing)) { eng ->
+            val out = tempFile("pdf")
+            eng.tool("doc_compare_report", mapOf("doc" to doc.id, "other" to other, "path" to out.absolutePath))
+            deliver(out, "${doc.title.removeSuffix(".pdf")}-compare.pdf")
+        }
+    }
+
+    /** The older version is no longer needed: close it, so it holds no memory and no file. */
+    private fun closeCompareOther() {
+        val other = compareOther ?: return
+        compareOther = null
+        runCatching { engine?.tool("doc_close", mapOf("doc" to other, "discard_changes" to true)) }
     }
 
     fun saveHighlights(doc: OpenDocument, markdown: Boolean, notes: Boolean) = job(text(R.string.export_highlights)) { eng ->
@@ -4521,6 +4617,8 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             // PDF to images is its own tool: the pages grid, set to save pictures
             FileTool.Images -> exportImages(doc, if (lastImageFormat == "png") "png" else "jpg")
             FileTool.OfficeToPdf -> if (doc.isOffice) exportOffice(doc, "pdf") else tell(text(R.string.msg_pdf_already))
+            FileTool.Compare -> openCompare(doc)
+            FileTool.ToMarkdown -> exportMarkdown(doc)
             FileTool.Ocr -> recognizeText(doc)
             FileTool.ToText -> exportDocument(doc, "txt")
             FileTool.FindFields -> detectFields(doc)

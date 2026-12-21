@@ -493,6 +493,51 @@ fun SplitScreen(vm: AppViewModel, doc: OpenDocument) {
 }
 
 /**
+ * Compare PDFs: the document open, and an older version of it. The comparison counts what was
+ * replaced, inserted and deleted, and can be saved as a report listing every change.
+ */
+@Composable
+fun CompareScreen(vm: AppViewModel, doc: OpenDocument) {
+    val c = pdfColors
+    val result = vm.compareResult
+    ToolPage(stringResource(R.string.tool_compare), { vm.toolScreen = null }, stringResource(R.string.tools_compare_report), result != null, {
+        vm.saveCompareReport(doc)
+    }) {
+        OutlinedFileCard(vm, doc)
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+            Text(stringResource(R.string.tools_compare_other), color = c.label, fontSize = 15.sp, modifier = Modifier.padding(start = 24.dp, top = 24.dp, bottom = 8.dp))
+            Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    vm.compareName ?: stringResource(R.string.tools_compare_none),
+                    color = if (vm.compareName == null) c.text else c.label,
+                    fontSize = 15.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+                GlassTextButton({ vm.pickCompareVersion(doc) }) {
+                    Text(stringResource(if (vm.compareName == null) R.string.tools_compare_choose else R.string.tools_compare_change), color = c.label, fontSize = 13.sp)
+                }
+            }
+            if (result != null) {
+                Text(stringResource(R.string.tools_compare_result), color = c.label, fontSize = 15.sp, modifier = Modifier.padding(start = 24.dp, top = 28.dp, bottom = 6.dp))
+                if (result.optBoolean("identical")) {
+                    Text(stringResource(R.string.tools_compare_same), color = c.label, fontSize = 15.sp, modifier = Modifier.padding(horizontal = 24.dp))
+                } else {
+                    listOf(
+                        stringResource(R.string.tools_compare_replaced, result.optInt("replaced")),
+                        stringResource(R.string.tools_compare_inserted, result.optInt("inserted")),
+                        stringResource(R.string.tools_compare_deleted, result.optInt("deleted")),
+                    ).forEach { line ->
+                        Text(line, color = c.label, fontSize = 15.sp, modifier = Modifier.padding(start = 24.dp, top = 6.dp, bottom = 6.dp))
+                    }
+                }
+            }
+        }
+    }
+}
+
+/**
  * Page numbers, stamped into the pages so they print and travel with the file: what the number
  * says, where on the page it sits, and which number the first page carries.
  */
@@ -656,6 +701,7 @@ fun ToolScreenHost(vm: AppViewModel, screen: ToolScreen) {
         is ToolScreen.PageNumbers -> PageNumbersScreen(vm, screen.doc)
         is ToolScreen.Watermark -> WatermarkScreen(vm, screen.doc)
         is ToolScreen.Resize -> ResizeScreen(vm, screen.doc)
+        is ToolScreen.Compare -> CompareScreen(vm, screen.doc)
         ToolScreen.Codes -> GlassToolBackground { com.chethan616.clearpdf.ui.qr.CodeToolkit(vm) }
         ToolScreen.Scan -> ScanScreen(vm)
         ToolScreen.Create -> CreateSourcesScreen(vm)
@@ -760,7 +806,7 @@ fun CombineScreen(vm: AppViewModel) {
 data class PickedFile(val uri: android.net.Uri, val name: String, val size: Long?)
 
 /** What a file picker was opened for. */
-enum class FilePickKind { Combine, Create, Insert, Open, PdfTab, DigitalId }
+enum class FilePickKind { Combine, Create, Insert, Open, PdfTab, DigitalId, Compare }
 
 
 /**

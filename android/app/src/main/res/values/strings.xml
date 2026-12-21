@@ -2152,4 +2152,19 @@
     <string name="tool_office_to_pdf">Office to PDF</string>
     <string name="home_about_office_to_pdf">A Word, Excel or PowerPoint file turned into a PDF</string>
     <string name="msg_pdf_already">That file is already a PDF.</string>
+    <string name="tool_compare">Compare PDFs</string>
+    <string name="home_about_compare">What changed between two versions of a document</string>
+    <string name="tools_compare_other">The older version</string>
+    <string name="tools_compare_none">No file chosen yet</string>
+    <string name="tools_compare_choose">Choose a file</string>
+    <string name="tools_compare_change">Change</string>
+    <string name="tools_compare_result">What changed</string>
+    <string name="tools_compare_same">The two versions read the same.</string>
+    <string name="tools_compare_replaced">%1$d replaced</string>
+    <string name="tools_compare_inserted">%1$d inserted</string>
+    <string name="tools_compare_deleted">%1$d deleted</string>
+    <string name="tools_compare_report">Save report</string>
+    <string name="msg_busy_comparing">Comparing…</string>
+    <string name="tool_pdf_to_markdown">PDF to Markdown</string>
+    <string name="home_about_pdf_to_markdown">The document's text as a Markdown file, headings and all</string>
 </resources>

@@ -167,6 +167,7 @@ open class MainActivity : ComponentActivity() {
                             launchingPdfTabPicker = true
                         }
                         FilePickKind.Open -> pickOne.launch(DocumentTypes.PICKABLE)
+                        FilePickKind.Compare -> pickOne.launch(DocumentTypes.PICKABLE)
                         // .p12 / .pfx: providers type them as PKCS #12, or not at all
                         FilePickKind.DigitalId -> pickOne.launch(arrayOf("application/x-pkcs12", "application/pkcs12", "application/octet-stream"))
                     }

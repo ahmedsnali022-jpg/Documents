@@ -1703,4 +1703,19 @@
     <string name="tool_office_to_pdf">Office إلى PDF</string>
     <string name="home_about_office_to_pdf">ملف Word أو Excel أو PowerPoint يتحول إلى PDF</string>
     <string name="msg_pdf_already">هذا الملف PDF بالفعل.</string>
+    <string name="tool_compare">مقارنة PDF</string>
+    <string name="home_about_compare">ما تغيّر بين نسختين من مستند</string>
+    <string name="tools_compare_other">النسخة الأقدم</string>
+    <string name="tools_compare_none">لم يتم اختيار ملف بعد</string>
+    <string name="tools_compare_choose">اختر ملفًا</string>
+    <string name="tools_compare_change">تغيير</string>
+    <string name="tools_compare_result">ما تغيّر</string>
+    <string name="tools_compare_same">النسختان متطابقتان في النص.</string>
+    <string name="tools_compare_replaced">%1$d مستبدل</string>
+    <string name="tools_compare_inserted">%1$d مضاف</string>
+    <string name="tools_compare_deleted">%1$d محذوف</string>
+    <string name="tools_compare_report">حفظ التقرير</string>
+    <string name="msg_busy_comparing">جارٍ المقارنة…</string>
+    <string name="tool_pdf_to_markdown">PDF إلى Markdown</string>
+    <string name="home_about_pdf_to_markdown">نص المستند كملف Markdown بالعناوين</string>
 </resources>

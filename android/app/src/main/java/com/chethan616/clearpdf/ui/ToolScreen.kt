@@ -13,6 +13,7 @@ sealed class ToolScreen {
     class PageNumbers(val doc: OpenDocument) : ToolScreen()
     class Watermark(val doc: OpenDocument) : ToolScreen()
     class Resize(val doc: OpenDocument) : ToolScreen()
+    class Compare(val doc: OpenDocument) : ToolScreen()
     data object Codes : ToolScreen()
     data object Scan : ToolScreen()
 }

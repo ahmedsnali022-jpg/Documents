@@ -101,6 +101,8 @@ private fun toneOf(t: ToolDef): Tone = when (t.key) {
     "resize" -> Tone.Peach
     "pdf2images" -> Tone.Sage
     "office2pdf" -> Tone.Lavender
+    "compare" -> Tone.Sky
+    "pdf2md" -> Tone.Butter
     else -> Tone.Paper
 }
 
