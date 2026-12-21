@@ -207,7 +207,9 @@ fun PdfSheet(
         val c = clear
         // Viewer sheets are glass over the actual document. Keep their wash neutral, so a PDF or
         // image supplies the reflected colour instead of the dark theme's old indigo frost.
-        val sheetWash = background?.copy(alpha = 0.9f) ?: if (c.dark) Color(0xFF0D0D10).copy(alpha = 0.64f) else Color.White.copy(alpha = 0.76f)
+        // A sheet carries text, and nothing with text on it lets the page show through: the sheet's
+        // surface is opaque, the app's own, over whatever is behind it.
+        val sheetWash = background ?: if (c.dark) Color(0xFF0D0D10) else Color.White
         val presence = com.chethan616.clearpdf.ui.glass.LocalOverlayPresence.current
         val leaving = presence?.leaving == true
         // shown on its own (not through a SheetHost), it slides away once whoever showed it is gone
