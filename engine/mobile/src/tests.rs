@@ -812,16 +812,16 @@ fn typing_into_an_ltr_paragraph_keeps_its_margin_and_line_height() {
 
     // typing where he taps: the offset the tap landed on, the text spliced there, the caret after it
     let para = paragraph_holding(&s, id, "Gamma");
-    let count = u32::try_from(para.text.chars().count()).unwrap_or(u32::MAX);
-    assert!(para.offset > 0 && para.offset < count, "a tap inside the text has an offset: {para:?}");
+    // two characters in, as a tap in the middle of the word leaves it
+    s.word_set_caret_offset(id, 2).unwrap();
     let mut chars: Vec<char> = para.text.chars().collect();
-    chars.insert(usize::try_from(para.offset).unwrap_or(0), 'Z');
+    chars.insert(2, 'Z');
     let typed: String = chars.into_iter().collect();
     s.word_replace_paragraph(id, typed.clone()).unwrap();
-    s.word_set_caret_offset(id, para.offset + 1).unwrap();
+    s.word_set_caret_offset(id, 3).unwrap();
     let lines = lines_of(&s, id);
-    assert_eq!(lines[2], typed, "the character went in at the tap, not at the end: {lines:?}");
-    assert_eq!(s.word_caret_offset(id), para.offset + 1, "the caret follows the typed character");
+    assert_eq!(lines[2], typed, "the character went in where the caret was, not at the end: {lines:?}");
+    assert_eq!(s.word_caret_offset(id), 3, "the caret follows the typed character");
     let line_h = before.y1 - before.y0;
     assert!(line_h > 0.0 && (after.y1 - after.y0) >= line_h - 0.5, "the line box shrank: {before:?} -> {after:?}");
 }

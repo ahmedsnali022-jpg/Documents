@@ -152,6 +152,9 @@ impl WordDocument {
         for r in rects.filter(|r| r.first().copied().unwrap_or(-1.0) as u32 == page_of) {
             b = [b[0].min(r[1]), b[1].min(r[2]), b[2].max(r[3]), b[3].max(r[4])];
         }
+        // the caret goes back where the tap landed: selecting the paragraph left it at the paragraph's
+        // end, which is the next paragraph's first character, and the next replace would take that one
+        self.set_caret_offset(offset);
         Ok(Some(WordParagraph { text, page: page_of, x0: b[0], y0: b[1], x1: b[2], y1: b[3], offset }))
     }
 
