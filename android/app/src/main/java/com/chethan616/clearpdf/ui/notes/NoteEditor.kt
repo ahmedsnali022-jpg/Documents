@@ -378,6 +378,8 @@ fun NoteEditor(vm: AppViewModel, id: String) {
             listOf(
                 GlassMenuItem(stringResource(if (note.pinned) R.string.notes_unpin else R.string.notes_pin), LucideIcons.Pin) { vm.notes.put(note.copy(pinned = !note.pinned)) },
                 GlassMenuItem(stringResource(R.string.common_share), LucideIcons.Share2) { commit(); share(vm, vm.notes.get(id) ?: note) },
+                // where the note's file is, so he knows it is a real file he can find
+                GlassMenuItem(stringResource(R.string.notes_saved_in, com.chethan616.clearpdf.notes.NotesFolder.shown), LucideIcons.FolderOpen, enabled = false) {},
                 GlassMenuItem(stringResource(R.string.common_delete), LucideIcons.Trash2, destructive = true) { vm.openNote = null; vm.notes.delete(id) },
             ),
         )

@@ -221,6 +221,8 @@ class Notes private constructor(private val context: Context, private val scope:
         saveJob = scope.launch(Dispatchers.IO) {
             delay(250)
             runCatching { write(snapshot) }
+            // and as files he can find in Documents/FileBox Notes, beside the app's own copy
+            runCatching { NotesFolder.sync(context, snapshot) }
             // the home screen widgets show these notes too
             runCatching { com.chethan616.clearpdf.widget.Widgets.refreshSoon(context) }
         }

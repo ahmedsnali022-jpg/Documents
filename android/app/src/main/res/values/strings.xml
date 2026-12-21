@@ -2089,4 +2089,5 @@
     <string name="note_ink_ink">Ink</string>
     <string name="note_ink_sky">Sky</string>
     <string name="note_ink_tomato">Red</string>
+    <string name="notes_saved_in">Saved in %1$s</string>
 </resources>
