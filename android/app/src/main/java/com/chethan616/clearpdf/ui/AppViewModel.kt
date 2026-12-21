@@ -3096,7 +3096,8 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         val uris = picked.take(MAX_CREATE_FILES)
         val paths = withContext(Dispatchers.IO) { uris.map { copyIn(it).absolutePath } }
         val out = tempFile("pdf")
-        eng.tool("doc_create_multiple", mapOf("paths" to paths, "out" to out.absolutePath, "mode" to "combine"))
+        // one page size for the whole document, each page fitted inside the margins and centred
+        eng.tool("doc_create_multiple", mapOf("paths" to paths, "out" to out.absolutePath, "mode" to "combine", "page_size" to pdfPageSize))
         val name = files.displayNameRaw(uris.first()).substringBeforeLast('.') + ".pdf"
         val uri = withContext(Dispatchers.IO) { files.saveToDownloads(out, DocumentFiles.safeName(name)).also { out.delete() } }
         tell(text(R.string.msg_saved_downloads, name))
@@ -4100,6 +4101,15 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
 
     /** A folder being named (a new one, or one renamed), asked once the menu that asked has folded away. */
     var folderNaming by mutableStateOf<com.chethan616.clearpdf.ui.home.FolderNaming?>(null)
+
+    /** The page size every combined or images-to-PDF document is made at: A4 until he chooses. */
+    var pdfPageSize by mutableStateOf(appPrefs.getString("pdf_page_size", "A4") ?: "A4")
+        private set
+
+    fun setPdfPageSize(size: String) {
+        pdfPageSize = size
+        appPrefs.edit().putString("pdf_page_size", size).apply()
+    }
 
     /** The folder picker: what is being put in a folder, and where it unfolds from. */
     var folderPicking by mutableStateOf<com.chethan616.clearpdf.ui.home.FolderPick?>(null)

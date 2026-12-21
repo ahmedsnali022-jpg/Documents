@@ -16,6 +16,8 @@ use pdfcraft_cos::{Dict, Document, ObjRef, Object, PdfString, XrefEntry};
 mod attachments;
 mod boxes;
 mod dedupe;
+mod fit;
+pub use fit::{fit_pages, size_points};
 mod import;
 mod labels;
 mod outline;

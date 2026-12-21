@@ -1851,7 +1851,16 @@ impl Automation {
             Ok((title, pdf, range))
         });
         let bytes = self.session.combine_each(sources)?.ok_or_else(|| ToolError::InvalidArgs("paths must list at least one file".into()))?;
-        self.deliver(a, "Combined", bytes)
+        // one size for the whole document when one is asked for: every page fitted inside the margins,
+        // its aspect ratio kept and centred, and the page's own size set to the chosen one
+        let size = a.opt_str("page_size")?.unwrap_or("A4");
+        let (w, h) = pdfcraft_organize::size_points(size)
+            .ok_or_else(|| ToolError::InvalidArgs(format!("page_size must be A4, A5, A3, Letter or Legal, not {size:?}")))?;
+        let margin = a.opt_num("margin")?.unwrap_or(18.0);
+        let mut doc = pdfcraft_cos::Document::open(bytes)?;
+        pdfcraft_organize::fit_pages(&mut doc, w, h, margin)?;
+        let fitted = std::sync::Arc::new(pdfcraft_cos::write_full(&doc, &pdfcraft_cos::SaveOptions::default())?);
+        self.deliver(a, "Combined", fitted)
     }
 
     /// One PDF per file, written into `out_dir`; a file that fails doesn't stop the others.
