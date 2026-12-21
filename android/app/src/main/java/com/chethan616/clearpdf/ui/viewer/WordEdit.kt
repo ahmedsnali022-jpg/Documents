@@ -6,6 +6,7 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.foundation.background
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.width
@@ -92,15 +93,19 @@ fun WordEditLayer(vm: AppViewModel, doc: OpenDocument) {
     val focus = remember(para) { FocusRequester() }
     var value by remember(para) { mutableStateOf(TextFieldValue(vm.wordDraft, TextRange(vm.wordDraft.length))) }
     LaunchedEffect(para) { focus.requestFocus() }
-    // The caret kept in sight above the keyboard and the dock: the box grows as he types, so the
-    // line the caret is on moves down and the scroll follows that line, not the box's first one.
+    // The caret kept in sight above the keyboard and the dock, the way the PDF text editor does it:
+    // through reveal(), which also makes room past the end of a page that fits the screen. A plain
+    // scroll could not move a one-page document at all, and the box grew as he typed without the
+    // scroll ever running again.
     val imeBottom = androidx.compose.foundation.layout.WindowInsets.ime.getBottom(density)
+    val dockPx = doc.controller.toolBarPx
     var caretBottom by remember(para) { mutableStateOf(0f) }
-    LaunchedEffect(para, imeBottom, caretBottom) {
-        val room = v.viewH - imeBottom - with(density) { (BottomBarHeight + 24.dp).toPx() }
-        val caretY = a.y + caretBottom
-        if (caretY > room) v.setScroll(v.scrollX, v.scrollY + (caretY - room))
+    LaunchedEffect(para, imeBottom, dockPx, caretBottom, v.viewH) {
+        if (imeBottom <= 0) v.endTyping()
+        if (imeBottom <= 0 && dockPx <= 0f) return@LaunchedEffect
+        v.reveal(a.y + caretBottom + with(density) { 6.dp.toPx() }, imeBottom.toFloat(), dockPx)
     }
+    androidx.compose.runtime.DisposableEffect(para) { onDispose { v.endTyping() } }
     with(density) {
         Box(
             Modifier.offset { androidx.compose.ui.unit.IntOffset(a.x.toInt(), a.y.toInt()) }
@@ -136,7 +141,12 @@ fun WordEditLayer(vm: AppViewModel, doc: OpenDocument) {
 fun WordEditDock(vm: AppViewModel, doc: OpenDocument) {
     val f = vm.wordFormat
     Row(
-        Modifier.fillMaxWidth().height(BottomBarHeight).padding(horizontal = 12.dp, vertical = 8.dp),
+        Modifier
+            .fillMaxWidth()
+            .height(BottomBarHeight)
+            .padding(horizontal = 12.dp, vertical = 8.dp)
+            // the caret scroll measures this bar instead of guessing at it
+            .onSizeChanged { doc.controller.toolBarPx = it.height.toFloat() },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
@@ -150,7 +160,11 @@ fun WordEditDock(vm: AppViewModel, doc: OpenDocument) {
                     .weight(1f)
                     .height(48.dp)
                     .then(probe.modifier)
-                    .glassBar()
+                    // solid, not glass: the page read through it and he could not read the keys
+                    .background(
+                        if (clear.dark) Color(0xFF17171B) else Color.White,
+                        androidx.compose.foundation.shape.RoundedCornerShape(24.dp),
+                    )
                     .horizontalScroll(rememberScrollState())
                     .padding(horizontal = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,

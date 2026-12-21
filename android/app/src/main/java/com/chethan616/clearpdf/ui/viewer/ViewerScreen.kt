@@ -500,7 +500,10 @@ fun ViewerScreen(vm: AppViewModel, doc: OpenDocument) {
         // and he could not reach it (#197). The inset is zero when no keyboard is up.
         if (vm.readAloud == null && vm.fieldActions == null) Column(Modifier.fillMaxWidth().align(Alignment.BottomCenter).imePadding()) {
             vm.success?.let { SuccessBannerView(it, onClose = { vm.success = null }) }
-            val showBottomTools = vm.quickToolbar.readerDockVisible || doc.isOffice || ctl.tool != ViewerTool.None
+            // an office document's actions all live in the one menu behind the dots (his request):
+            // the bottom bar comes back only for a tool that is running
+            val showBottomTools = (!doc.isOffice && vm.quickToolbar.readerDockVisible) ||
+                ctl.tool != ViewerTool.None || vm.wordEditing == doc
             androidx.compose.runtime.LaunchedEffect(showBottomTools) {
                 if (!showBottomTools) ctl.toolBarPx = 0f
             }
@@ -518,25 +521,12 @@ fun ViewerScreen(vm: AppViewModel, doc: OpenDocument) {
                                 com.chethan616.clearpdf.ui.theme.clear.clean,
                             ),
                         )
-                        // An office document keeps one button: its tools and Share in one menu, in
-                        // his order. A PDF keeps its dock.
-                        val officeMenu = if (doc.isOffice) {
-                            listOf(QuickTool.Print, QuickTool.SaveAs, QuickTool.ExportPdf, QuickTool.ReadAloud, QuickTool.Edit)
-                        } else {
-                            emptyList()
-                        }
                         QuickToolbar(
-                            tools = if (doc.isOffice) emptyList() else layout.dock,
+                            tools = layout.dock,
                             onTool = { vm.runQuickTool(doc, it) },
                             labels = vm.toolbarLabels,
-                            more = if (doc.isOffice) officeMenu else layout.more,
+                            more = layout.more,
                             labelOf = { labelFor(it, doc) },
-                            enabledOf = { it.appliesTo(docKind(doc)) },
-                            extra = if (doc.isOffice) listOf(
-                                com.chethan616.clearpdf.ui.glass.GlassMenuItem(
-                                    stringResource(R.string.common_share), LucideIcons.Share2,
-                                ) { vm.share(doc) },
-                            ) else emptyList(),
                         )
                     } else {
                         ToolSubToolbar(vm, doc)

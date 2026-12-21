@@ -220,7 +220,7 @@ fun GlassSheet(
         Box(Modifier.fillMaxSize().imePadding(), contentAlignment = Alignment.BottomCenter) {
             Scrim(appear, onDismiss)
             val maxH = with(density) { if (overlayHeight > 0) (overlayHeight * maxHeightFraction).toDp() else 640.dp }
-            GlassCard(
+            SolidCard(
                 Modifier
                     .navigationBarsPadding()
                     .padding(horizontal = 10.dp, vertical = 10.dp)
@@ -356,18 +356,17 @@ private val MenuLightWash = Color.White.copy(alpha = 0.50f)
 private val MenuDarkWash = Color(0xFF101014).copy(alpha = 0.54f)
 
 /**
- * The card every menu and popover is made of (the desk's menus, the viewer's selection and page
- * menus, More tools): one frosted glass, whatever the user's glass preset, so no menu comes out
- * clear, prismatic or painted where the others are frosted. With Settings ▸ Liquid glass ▸ Adaptive
- * luminance it reads what is behind it and takes light glass and dark ink, or dark glass and white
- * ink, to suit; its rows take their ink from [LocalGlassInk] / [LocalMenuInk].
+ * A solid card: the surface every menu, sheet and floating bar over a document is made of. It was
+ * glass, and a page read straight through the rows; on a document being read the text has to win,
+ * so these surfaces are opaque in both themes, with the same radius, rim and elevation as before.
  */
 @Composable
-fun MenuCard(modifier: Modifier = Modifier, shape: androidx.compose.ui.graphics.Shape = RoundedRectangle(24.dp), content: @Composable ColumnScope.() -> Unit) {
+fun SolidCard(
+    modifier: Modifier = Modifier,
+    shape: androidx.compose.ui.graphics.Shape = RoundedRectangle(24.dp),
+    content: @Composable ColumnScope.() -> Unit,
+) {
     val c = clear
-    // Solid, never glass: a menu sits over the document being read, and the translucent card let the
-    // page show through its rows, which made them hard to read (his report). Same shape, rim and
-    // elevation as before, in both themes.
     Column(
         modifier
             .graphicsLayer {
@@ -379,6 +378,18 @@ fun MenuCard(modifier: Modifier = Modifier, shape: androidx.compose.ui.graphics.
             .border(1.dp, if (c.dark) Color.White.copy(alpha = 0.16f) else c.ink.copy(alpha = 0.10f), shape),
         content = content,
     )
+}
+
+/**
+ * The card every menu and popover is made of (the desk's menus, the viewer's selection and page
+ * menus, More tools): one frosted glass, whatever the user's glass preset, so no menu comes out
+ * clear, prismatic or painted where the others are frosted. With Settings ▸ Liquid glass ▸ Adaptive
+ * luminance it reads what is behind it and takes light glass and dark ink, or dark glass and white
+ * ink, to suit; its rows take their ink from [LocalGlassInk] / [LocalMenuInk].
+ */
+@Composable
+fun MenuCard(modifier: Modifier = Modifier, shape: androidx.compose.ui.graphics.Shape = RoundedRectangle(24.dp), content: @Composable ColumnScope.() -> Unit) {
+    SolidCard(modifier, shape, content)
 }
 
 /** The small heading that starts a menu's section: [GlassMenuItem.section] puts one above its row. */
