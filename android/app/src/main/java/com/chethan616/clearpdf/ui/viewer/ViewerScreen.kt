@@ -116,8 +116,10 @@ fun ViewerScreen(vm: AppViewModel, doc: OpenDocument) {
     val statusBar = vm.statusBarInDocuments
     // Shown by a tap, the chrome goes away again by itself after a moment, so the page fills the
     // screen while he reads. A running tool, search, sheet or a paragraph being typed in keeps it.
-    LaunchedEffect(ctl.barsVisible, ctl.barsPoke, ctl.tool, ctl.searching, ctl.sheet, vm.wordEditing) {
-        if (!ctl.barsVisible || ctl.barsLocked || vm.wordEditing == doc) return@LaunchedEffect
+    LaunchedEffect(ctl.barsVisible, ctl.barsPoke, ctl.tool, ctl.searching, ctl.sheet, ctl.dockMenu, vm.wordEditing) {
+        // a menu or a sheet open keeps the bars: they were going away under the More menu and
+        // taking it with them, which is the flash he saw
+        if (!ctl.barsVisible || ctl.barsLocked || vm.wordEditing == doc || ctl.sheet != ViewerSheet.None || ctl.dockMenu != null) return@LaunchedEffect
         kotlinx.coroutines.delay(2600)
         if (!ctl.barsLocked && vm.wordEditing != doc) ctl.barsVisible = false
     }
@@ -543,6 +545,8 @@ fun ViewerScreen(vm: AppViewModel, doc: OpenDocument) {
                             onTool = { vm.runQuickTool(doc, it) },
                             labels = vm.toolbarLabels,
                             more = layout.more,
+                            menuAt = ctl.dockMenu,
+                            onMenuAt = { ctl.dockMenu = it },
                             labelOf = { labelFor(it, doc) },
                         )
                     } else {

@@ -397,6 +397,9 @@ fun QuickToolbar(
     enabledOf: (QuickTool) -> Boolean = { true },
     /** Rows after the tools: actions that are not tools, such as Share. */
     extra: List<GlassMenuItem> = emptyList(),
+    /** Where the More menu is anchored, held by the viewer so the bar's own recomposition can't lose it. */
+    menuAt: Rect? = null,
+    onMenuAt: (Rect?) -> Unit = {},
 ) {
     val width = LocalConfiguration.current.screenWidthDp
     // Leave room for a readable label and keep the remaining actions in More.
@@ -405,7 +408,6 @@ fun QuickToolbar(
     // The four-dot control is an anchored action menu, not another bottom sheet. It holds what
     // the dock has no room for, already worked out by the one layout both menus share.
     val overflow = remember(more) { more.distinct() }
-    var menuAt by remember { mutableStateOf<Rect?>(null) }
     var moreRect by remember { mutableStateOf(Rect.Zero) }
     val turn by androidx.compose.animation.core.animateFloatAsState(if (menuAt != null) 45f else 0f, GlassMotion.morph(), label = "more")
     // the tool just tapped, lit for a moment
@@ -432,7 +434,7 @@ fun QuickToolbar(
                 LabeledDockItem(
                     LucideIcons.LayoutGrid, stringResource(R.string.common_tool_more),
                     Modifier.weight(1f).onGloballyPositioned { moreRect = it.boundsInWindow() }, menuAt != null, labels,
-                ) { menuAt = moreRect }
+                ) { onMenuAt(moreRect) }
             }
         }
     } else Row(
@@ -457,7 +459,7 @@ fun QuickToolbar(
         // Office documents have their own concise toolbar. PDFs use the menu for the remaining
         // tools rather than opening the old grid sheet.
         if (overflow.isNotEmpty()) GlassCircle(
-            onClick = { menuAt = moreRect },
+            onClick = { onMenuAt(moreRect) },
             size = 48.dp,
             tint = Candy.Sky,
             // solid, not blended over the page: a washed-out blue lost its white glyph on white (#158)
@@ -471,13 +473,13 @@ fun QuickToolbar(
     menuAt?.let { anchor ->
         // the order the caller gave (a fixed group order for a PDF's More, his own order for an
         // office document's one button), then the rows that are not tools
-        GlassMenu(anchor, { menuAt = null }, overflow.map { tool ->
+        GlassMenu(anchor, { onMenuAt(null) }, overflow.map { tool ->
             GlassMenuItem(
                 stringResource(labelOf(tool)), tool.icon,
                 section = tool.group?.let { stringResource(it.label) },
                 trail = if (tool.subTools) MenuTrail.Chevron else MenuTrail.None,
                 enabled = enabledOf(tool),
-            ) { onTool(tool) }
+            ) { onMenuAt(null); onTool(tool) }
         } + extra)
     }
 }

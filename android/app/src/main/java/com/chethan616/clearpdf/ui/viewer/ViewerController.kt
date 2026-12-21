@@ -73,6 +73,12 @@ class ViewerController {
 
     var sheet by mutableStateOf(ViewerSheet.None)
 
+    /**
+     * The dock's More menu, anchored where it opened: kept here rather than inside the bar so that
+     * it survives the bar recomposing, and so the bars' own timer knows to stay while it is open.
+     */
+    var dockMenu by mutableStateOf<androidx.compose.ui.geometry.Rect?>(null)
+
     /** The active tool's open picker (colour, thickness, text size), and Fill & Sign's Sign panel. */
     var picker by mutableStateOf(Picker.None)
     var signPanel by mutableStateOf(false)
