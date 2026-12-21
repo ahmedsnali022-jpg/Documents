@@ -3154,6 +3154,24 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         deliver(out, "${doc.title}.$ext", mime)
     }
 
+    /** Write a note out as Word, PDF or text and hand it to the share sheet: the note's own
+     *  structure, its bold and italic, its lists, and Arabic set right to left. */
+    fun exportNote(note: com.chethan616.clearpdf.notes.Note, format: String) = job(text(R.string.msg_busy_exporting_to, format.uppercase())) { _ ->
+        val out = tempFile(format)
+        val name = com.chethan616.clearpdf.notes.NoteExport.fileName(note, format)
+        when (format) {
+            "docx" -> withContext(Dispatchers.IO) { out.writeBytes(com.chethan616.clearpdf.notes.NoteExport.docx(note)) }
+            "pdf" -> withContext(Dispatchers.IO) { com.chethan616.clearpdf.notes.NoteExportPdf.write(note, out) }
+            else -> withContext(Dispatchers.IO) { out.writeText(com.chethan616.clearpdf.notes.NoteExport.text(note)) }
+        }
+        val mime = when (format) {
+            "docx" -> "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+            "pdf" -> "application/pdf"
+            else -> "text/plain"
+        }
+        deliver(out, name, mime)
+    }
+
     /** Every page of [doc] as an image (200 dpi) in Pictures/ClearPDF. */
     /** Export to images: the format chosen, while its pages are being picked in the page grid. */
     var imageExport by mutableStateOf<String?>(null)
