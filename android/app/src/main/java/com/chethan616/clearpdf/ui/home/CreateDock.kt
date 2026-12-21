@@ -454,8 +454,9 @@ private val FanSwingRoom = 32.dp
 @Composable
 private fun BoxScope.Fan(vm: AppViewModel, desk: DeskState, open: Boolean, onBrowse: () -> Unit, onMyQr: () -> Unit, onScanQr: () -> Unit) {
     val c = clear
-    // glass bodies: the Back button's glass, with enough body that the label reads over the desk
-    val body = c.frost.copy(alpha = c.frost.alpha * if (c.dark) 0.40f else 0.32f)
+    // solid bodies: the chips sat over a page and the page read through them, which made the labels
+    // hard to read (his report of the create sheet)
+    val body = if (c.dark) Color(0xFF17171B) else Color.White
     fun go(f: () -> Unit): () -> Unit = {
         desk.fanOpen = false
         f()

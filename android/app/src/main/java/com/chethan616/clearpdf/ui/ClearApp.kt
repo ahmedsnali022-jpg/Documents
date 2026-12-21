@@ -223,8 +223,11 @@ private fun Shell(vm: AppViewModel, onBrowse: () -> Unit, onPickSignatureImage: 
                         r == HomeTab.Tools.name -> ToolsScreen(vm)
                         r == "page:Today" -> com.chethan616.clearpdf.ui.home.TodayScreen(vm)
                         r == "page:Thoughts" -> com.chethan616.clearpdf.ui.home.ThoughtsScreen(vm, desk)
-                        r.startsWith("folder:") -> HomeScreen(vm, desk, folderId = r.removePrefix("folder:"))
-                        else -> HomeScreen(vm, desk)
+                        // the desk is back: it is where the sections, the folders, the create sheet and
+                        // the recorder live, and the plain list that replaced it took the folder dialog
+                        // and the recorder with it (his report: a new folder and a recording both lost)
+                        r.startsWith("folder:") -> com.chethan616.clearpdf.ui.home.DeskHomeScreen(vm, desk, folderId = r.removePrefix("folder:"))
+                        else -> com.chethan616.clearpdf.ui.home.DeskHomeScreen(vm, desk)
                     }
                 }
             }
