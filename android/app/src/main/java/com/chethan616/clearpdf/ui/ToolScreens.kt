@@ -50,6 +50,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -466,11 +467,21 @@ fun SplitScreen(vm: AppViewModel, doc: OpenDocument) {
     var mode by remember { mutableStateOf(0) }
     var every by remember { mutableStateOf(2.coerceAtMost(pages.coerceAtLeast(1))) }
     var share by remember { mutableStateOf(false) }
+    // the ranges he types ("1-3, 5, 8-10") and what they make, shown before anything is written
+    var typed by rememberSaveable { mutableStateOf("") }
+    val ranges = vm.parseRanges(typed, pages)
     // how many files "every N pages" makes, shown on that row whichever is chosen
     val parts = (pages + every - 1) / every.coerceAtLeast(1)
-    ToolPage(stringResource(R.string.tool_split), { vm.toolScreen = null }, stringResource(R.string.tools_split_action), pages > 1, {
-        vm.splitDocument(doc, if (mode == 0) 1 else every, bookmarks = mode == 2, share = share)
-    }) {
+    ToolPage(
+        stringResource(R.string.tool_split),
+        { vm.toolScreen = null },
+        stringResource(R.string.tools_split_action),
+        if (mode == 3) ranges != null else pages > 1,
+        {
+            if (mode == 3) ranges?.let { vm.splitByRanges(doc, it, share) }
+            else vm.splitDocument(doc, if (mode == 0) 1 else every, bookmarks = mode == 2, share = share)
+        },
+    ) {
         OutlinedFileCard(vm, doc)
         Text(stringResource(R.string.tools_split_how), color = c.label, fontSize = 15.sp, modifier = Modifier.padding(start = 24.dp, top = 28.dp, bottom = 4.dp))
         ToolChoice(mode == 0, stringResource(R.string.tools_split_pages), androidx.compose.ui.res.pluralStringResource(R.plurals.tools_split_files, pages, pages)) { mode = 0 }
@@ -485,6 +496,21 @@ fun SplitScreen(vm: AppViewModel, doc: OpenDocument) {
             }
         }
         ToolChoice(mode == 2, stringResource(R.string.tools_split_bookmarks), stringResource(R.string.tools_split_bookmarks_desc)) { mode = 2 }
+        ToolChoice(mode == 3, stringResource(R.string.tools_split_ranges), stringResource(R.string.tools_split_ranges_desc)) { mode = 3 }
+        if (mode == 3) {
+            PdfField(typed, { typed = it.take(60) }, stringResource(R.string.tools_split_ranges_hint), modifier = Modifier.padding(horizontal = 56.dp, vertical = 4.dp))
+            Text(
+                when {
+                    typed.isBlank() -> stringResource(R.string.tools_split_ranges_example)
+                    ranges == null -> stringResource(R.string.tools_split_ranges_wrong)
+                    ranges.size == 1 -> stringResource(R.string.tools_split_ranges_one, vm.rangeLabel(ranges[0]))
+                    else -> stringResource(R.string.tools_split_ranges_many, ranges.size, ranges.joinToString(", ") { vm.rangeLabel(it) })
+                },
+                color = if (typed.isNotBlank() && ranges == null) c.red else c.text,
+                fontSize = 13.sp,
+                modifier = Modifier.padding(start = 56.dp, end = 24.dp, bottom = 8.dp),
+            )
+        }
         Text(stringResource(R.string.tools_split_then), color = c.label, fontSize = 15.sp, modifier = Modifier.padding(start = 24.dp, top = 22.dp, bottom = 4.dp))
         ToolChoice(!share, stringResource(R.string.tools_split_save), null) { share = false }
         ToolChoice(share, stringResource(R.string.common_share), null) { share = true }

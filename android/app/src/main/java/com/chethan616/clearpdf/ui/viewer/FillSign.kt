@@ -1,5 +1,7 @@
 package com.chethan616.clearpdf.ui.viewer
 
+import com.chethan616.clearpdf.text
+import com.chethan616.clearpdf.ui.ConfirmRequest
 import com.chethan616.clearpdf.ui.largeScreenColumn
 import com.chethan616.clearpdf.ui.safeTopPadding
 import android.graphics.Bitmap
@@ -167,6 +169,16 @@ fun FillSignToolbar(vm: AppViewModel, doc: OpenDocument) {
             SubTool(LucideIcons.ScanText, stringResource(R.string.tool_find_fields), false, { vm.detectFields(doc) })
         }
         SubTool(LucideIcons.Signature, stringResource(R.string.fill_sign_or_initials), sel == FillElement.Signature || sel == FillElement.Initials || doc.controller.signPanel, { doc.controller.signPanel = true })
+        // the marks, a signature among them, become part of the page: they can no longer be picked up
+        SubDivider()
+        SubTool(LucideIcons.Layers, stringResource(R.string.fill_flatten), false, {
+            vm.ask(ConfirmRequest(
+                title = text(R.string.confirm_flatten),
+                confirm = text(R.string.fill_flatten),
+                dismiss = text(R.string.common_cancel),
+                icon = LucideIcons.Layers,
+            )) { vm.flattenMarks(doc) }
+        }, enabled = doc.info.undo != null)
     }
 }
 

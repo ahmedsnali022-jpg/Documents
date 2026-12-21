@@ -1809,6 +1809,17 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         }
     }
 
+    /**
+     * Fill & Sign's marks (a signature among them) become part of the page: nothing left to move,
+     * select or delete, so a signed page cannot lose its signature by accident. Form fields stay
+     * fillable.
+     */
+    fun flattenMarks(doc: OpenDocument) {
+        runTool(doc, "doc_flatten", mapOf("comments" to true, "fields" to false)) {
+            tell(text(R.string.msg_flattened))
+        }
+    }
+
     /** An image chosen for a signature: made transparent where it is near white, then shown on the pad. */
     fun importSignatureImage(uri: Uri?, photo: File? = null) {
         if (uri == null) return
@@ -3204,6 +3215,57 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             val r = eng.tool("doc_split", args)
             val parts = r.optJSONArray("files") ?: org.json.JSONArray()
             val made = (0 until parts.length()).map { i -> File(parts.getJSONObject(i).getString("path")).let { it to it.name } }
+            toolScreen = null
+            if (made.isEmpty()) return@job
+            if (share) {
+                val uris = withContext(Dispatchers.IO) { files.shareableAll(made) }
+                intents.trySend(Intent.createChooser(sendIntent(uris, "application/pdf"), null))
+            } else {
+                withContext(Dispatchers.IO) { for ((f, name) in made) files.saveToDownloads(f, name) }
+                tell(plural(R.plurals.msg_split_saved, made.size, made.size))
+            }
+        } finally {
+            if (!share) dir.deleteRecursively()
+        }
+    }
+
+    /**
+     * Page ranges as typed ("1-3, 5, 8-10"; an Arabic comma or "إلى" read the same), or null when
+     * the text does not read or a page is not in the document.
+     */
+    fun parseRanges(typed: String, pages: Int): List<IntRange>? {
+        val ranges = mutableListOf<IntRange>()
+        for (part in typed.split(',', '،')) {
+            val piece = part.trim()
+            if (piece.isEmpty()) continue
+            val pair = Regex("^(\\d+)\\s*(?:-|–|to|إلى)\\s*(\\d+)$").find(piece)
+            if (pair != null) {
+                val first = pair.groupValues[1].toIntOrNull() ?: return null
+                val last = pair.groupValues[2].toIntOrNull() ?: return null
+                if (first < 1 || last < first || last > pages) return null
+                ranges.add(first..last)
+            } else {
+                val one = piece.toIntOrNull() ?: return null
+                if (one < 1 || one > pages) return null
+                ranges.add(one..one)
+            }
+        }
+        return ranges.ifEmpty { null }
+    }
+
+    /** "1-3" for a range, "5" for one page: how a part of a split is named. */
+    fun rangeLabel(range: IntRange): String = if (range.first == range.last) "${range.first}" else "${range.first}-${range.last}"
+
+    /** Split into the ranges chosen: a PDF for each, saved to Downloads (or shared). */
+    fun splitByRanges(doc: OpenDocument, ranges: List<IntRange>, share: Boolean) = job(text(R.string.msg_busy_splitting)) { eng ->
+        val dir = File(getApplication<android.app.Application>().cacheDir, "split-${System.nanoTime()}").apply { mkdirs() }
+        try {
+            val made = mutableListOf<Pair<File, String>>()
+            for ((index, range) in ranges.withIndex()) {
+                val out = File(dir, "part-${index + 1}.pdf")
+                eng.tool("page_extract", mapOf("doc" to doc.id, "pages" to range.toList(), "out" to out.absolutePath))
+                made.add(out to "${doc.title.removeSuffix(".pdf")}-${rangeLabel(range)}.pdf")
+            }
             toolScreen = null
             if (made.isEmpty()) return@job
             if (share) {

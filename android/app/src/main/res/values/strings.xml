@@ -2170,4 +2170,14 @@
     <string name="notes_export_text">Export as text</string>
     <string name="tool_pdf_to_markdown">PDF to Markdown</string>
     <string name="home_about_pdf_to_markdown">The document\'s text as a Markdown file, headings and all</string>
+    <string name="tools_split_ranges">Pages I choose</string>
+    <string name="tools_split_ranges_desc">Type the ranges: a PDF for each one</string>
+    <string name="tools_split_ranges_hint">1-3, 5, 8-10</string>
+    <string name="tools_split_ranges_example">For example 1-3, 5, 8-10</string>
+    <string name="tools_split_ranges_wrong">Those ranges do not read, or a page is not in this document.</string>
+    <string name="tools_split_ranges_one">One file: pages %1$s</string>
+    <string name="tools_split_ranges_many">%1$d files: pages %2$s</string>
+    <string name="fill_flatten">Flatten</string>
+    <string name="confirm_flatten">Flatten everything drawn on the pages (signatures, marks, highlights) into the page itself? After this they cannot be moved or removed.</string>
+    <string name="msg_flattened">Flattened into the page</string>
 </resources>

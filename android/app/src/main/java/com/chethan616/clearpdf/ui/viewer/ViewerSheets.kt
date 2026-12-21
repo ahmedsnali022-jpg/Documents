@@ -139,6 +139,15 @@ fun MoreSheet(
             if (doc.info.allowsCopying) add(com.chethan616.clearpdf.ui.glass.GlassMenuItem(stringResource(R.string.export_highlights), LucideIcons.FileText, section = page, trail = MenuTrail.Chevron) { ctl.sheet = ViewerSheet.ExportHighlights })
             add(com.chethan616.clearpdf.ui.glass.GlassMenuItem(stringResource(R.string.sheet_comment_list), LucideIcons.MessagesSquare, section = page, trail = MenuTrail.Chevron) { ctl.sheet = ViewerSheet.Comments })
             add(com.chethan616.clearpdf.ui.glass.GlassMenuItem(stringResource(R.string.sign_signatures), LucideIcons.ShieldCheck, section = page, trail = MenuTrail.Chevron) { ctl.sheet = ViewerSheet.Signatures })
+            // what was drawn on the pages (a signature among it) becomes part of them
+            add(com.chethan616.clearpdf.ui.glass.GlassMenuItem(stringResource(R.string.fill_flatten), LucideIcons.Layers, section = page) {
+                vm.ask(com.chethan616.clearpdf.ui.ConfirmRequest(
+                    title = text(R.string.confirm_flatten),
+                    confirm = text(R.string.fill_flatten),
+                    dismiss = text(R.string.common_cancel),
+                    icon = LucideIcons.Layers,
+                )) { vm.flattenMarks(doc) }
+            })
         }
         // how it reads
         add(com.chethan616.clearpdf.ui.glass.GlassMenuItem(stringResource(R.string.sheet_night_mode), LucideIcons.Moon, section = reading, trail = MenuTrail.Switch(ctl.nightMode)) { vm.setNightMode(doc, !ctl.nightMode) })

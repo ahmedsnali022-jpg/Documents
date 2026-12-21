@@ -409,6 +409,11 @@ fun PagesScreen(vm: AppViewModel, doc: OpenDocument, onClose: () -> Unit) {
                     close()
                     vm.runQuickTool(doc, QuickTool.Crop)
                 }
+                // the pages as they now stand, kept as their own file: what a reordered document is for
+                OrganizeItem(LucideIcons.SaveAs, stringResource(R.string.common_save_copy), true) {
+                    close()
+                    vm.saveCopyAs(doc)
+                }
             }
         }
     }

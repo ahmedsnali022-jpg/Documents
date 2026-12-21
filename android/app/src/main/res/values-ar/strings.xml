@@ -1718,4 +1718,14 @@
     <string name="msg_busy_comparing">جارٍ المقارنة…</string>
     <string name="tool_pdf_to_markdown">PDF إلى Markdown</string>
     <string name="home_about_pdf_to_markdown">نص المستند كملف Markdown بالعناوين</string>
+    <string name="tools_split_ranges">صفحات أختارها</string>
+    <string name="tools_split_ranges_desc">اكتب النطاقات: ملف PDF لكل نطاق</string>
+    <string name="tools_split_ranges_hint">1-3، 5، 8-10</string>
+    <string name="tools_split_ranges_example">مثال: 1-3، 5، 8-10</string>
+    <string name="tools_split_ranges_wrong">النطاقات غير مفهومة، أو هناك صفحة غير موجودة في هذا الملف.</string>
+    <string name="tools_split_ranges_one">ملف واحد: الصفحات %1$s</string>
+    <string name="tools_split_ranges_many">%1$d ملفات: الصفحات %2$s</string>
+    <string name="fill_flatten">تثبيت</string>
+    <string name="confirm_flatten">تثبيت كل ما هو مرسوم على الصفحات (التوقيعات والعلامات والتظليل) داخل الصفحة نفسها؟ بعد ذلك لا يمكن تحريكها أو حذفها.</string>
+    <string name="msg_flattened">تم التثبيت في الصفحة</string>
 </resources>
