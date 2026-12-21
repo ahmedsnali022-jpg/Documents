@@ -106,29 +106,42 @@ fun WordEditLayer(vm: AppViewModel, doc: OpenDocument) {
         v.reveal(a.y + caretBottom + with(density) { 6.dp.toPx() }, imeBottom.toFloat(), dockPx)
     }
     androidx.compose.runtime.DisposableEffect(para) { onDispose { v.endTyping() } }
+    // No frame around the paragraph: he tapped a paragraph and got a blue-outlined box that
+    // reflowed the text inside it. The paper patch sits exactly on the paragraph's own rectangle, at
+    // its own size and line spacing, so what he types stands where the paragraph stands; a selection
+    // is drawn as a text selection, not a border.
+    val lineHeight = f.optDouble("lineHeight", points * 1.2).toFloat().takeIf { it > 0f }?.let { it * v.pixelsPerPoint(para.page.toInt()) }
     with(density) {
         Box(
             Modifier.offset { androidx.compose.ui.unit.IntOffset(a.x.toInt(), a.y.toInt()) }
-                .width((b.x - a.x).toDp() + 6.dp).heightIn(min = (b.y - a.y).toDp() + 6.dp)
-                .background(Color.White).drawBehind { drawRect(Candy.Sky, size = size, style = Stroke(2.dp.toPx())) }
-                .padding(3.dp),
+                .width((b.x - a.x).toDp())
+                .heightIn(min = (b.y - a.y).toDp())
+                .background(Color.White),
         ) {
-            BasicTextField(
-                value = value,
-                onValueChange = { value = it; vm.wordDraft = it.text },
-                textStyle = TextStyle(
-                    color = Color.Black, fontSize = sp, lineHeight = sp * 1.2f,
-                    fontWeight = if (f.optBoolean("bold")) FontWeight.Bold else FontWeight.Normal,
-                    fontStyle = if (f.optBoolean("italic")) FontStyle.Italic else FontStyle.Normal,
+            androidx.compose.runtime.CompositionLocalProvider(
+                androidx.compose.foundation.text.selection.LocalTextSelectionColors provides androidx.compose.foundation.text.selection.TextSelectionColors(
+                    handleColor = Candy.Sky,
+                    backgroundColor = Candy.Sky.copy(alpha = 0.22f),
                 ),
-                onTextLayout = { layout ->
-                    val at = value.selection.end.coerceIn(0, value.text.length)
-                    caretBottom = layout.getLineBottom(layout.getLineForOffset(at))
-                },
-                cursorBrush = SolidColor(Candy.Sky),
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-                modifier = Modifier.fillMaxWidth().focusRequester(focus),
-            )
+            ) {
+                BasicTextField(
+                    value = value,
+                    onValueChange = { value = it; vm.wordDraft = it.text },
+                    textStyle = TextStyle(
+                        color = Color.Black, fontSize = sp,
+                        lineHeight = with(density) { ((lineHeight ?: px * 1.2f) / fontScale).toSp() },
+                        fontWeight = if (f.optBoolean("bold")) FontWeight.Bold else FontWeight.Normal,
+                        fontStyle = if (f.optBoolean("italic")) FontStyle.Italic else FontStyle.Normal,
+                    ),
+                    onTextLayout = { layout ->
+                        val at = value.selection.end.coerceIn(0, value.text.length)
+                        caretBottom = layout.getLineBottom(layout.getLineForOffset(at))
+                    },
+                    cursorBrush = SolidColor(Candy.Sky),
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+                    modifier = Modifier.fillMaxWidth().focusRequester(focus),
+                )
+            }
         }
     }
 }
@@ -153,8 +166,10 @@ fun WordEditDock(vm: AppViewModel, doc: OpenDocument) {
         GlassCircle(onClick = { vm.stopWordEdit() }, size = 48.dp, tint = Candy.Sky, label = stringResource(R.string.common_done)) {
             GlassIcon(LucideIcons.Check, null, Modifier.size(19.dp))
         }
+        // the pill is opaque, so its icons take the theme's ink: InkOnLight over the dark pill drew
+        // dark glyphs on a dark bar, which is the empty black pill he saw
         val probe = rememberGlassInk(InkOnLight)
-        CompositionLocalProvider(LocalGlassInk provides probe.color) {
+        CompositionLocalProvider(LocalGlassInk provides clear.ink) {
             Row(
                 Modifier
                     .weight(1f)
