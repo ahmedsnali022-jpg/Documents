@@ -974,6 +974,20 @@ pub fn tools() -> Vec<ToolDef> {
             &["doc"],
         )),
         t(
+            "doc_to_markdown",
+            "Export to Markdown",
+            "The document's text as Markdown, for `path` or returned in `markdown`: a line set noticeably larger than the document's own body text becomes a heading (#, ## or ### by how much larger), a line starting with a bullet or a number becomes a list item, and the rest is paragraphs where the text breaks. Nothing is invented: a document in one size comes out as plain paragraphs, and bold, italic and links are left out because a line's weight is not a run's. Pages: all by default.",
+        )
+        .cmd("export.markdown")
+        .with(schema(
+            json!({
+                "doc": doc(),
+                "pages": pages("to export (default: all)"),
+                "path": { "type": "string", "description": "Where to write the .md file; left out, the markdown comes back in the result." },
+            }),
+            &["doc"],
+        )),
+        t(
             "page_trim",
             "Trim white margins",
             "Trim the white margin off pages: each page's content (text, images, drawing and annotations) is measured, the level's margin is kept around it, and the page's crop box moves there, so the page's text stays text and nothing is rasterised. level: light (generous margin kept), medium (default), strong (tight) or content (a hair of margin). apply: false only measures, for a preview. A page with no content and a page already tight are left alone, and no page is ever cut to nothing. Undoable.",

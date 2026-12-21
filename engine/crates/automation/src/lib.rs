@@ -15,6 +15,7 @@
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 
 mod a11y;
+mod markdown;
 mod batch;
 mod comments;
 mod content;
@@ -455,6 +456,7 @@ impl Automation {
                 self.apply(&a, Edit::DuplicatePages { pages, at })?
             }
             "page_set_box" => self.page_set_box(&a)?,
+            "doc_to_markdown" => self.doc_to_markdown(&a)?,
             "page_trim" => self.page_trim(&a)?,
             "page_resize" => self.page_resize(&a)?,
             "page_transition_set" => self.page_transition_set(&a)?,
@@ -1742,6 +1744,47 @@ impl Automation {
 
     /// Trim the white margin off pages: measure each page's ink, keep the level's margin around
     /// it, and move the page's crop box there. `apply: false` only measures, for a preview.
+    /// The document's text as Markdown: headings where the page's own type size says so, list
+    /// items where its bullets do, paragraphs where the text breaks. Nothing is invented.
+    fn doc_to_markdown(&mut self, a: &Args) -> Result<Value> {
+        let n = self.doc(a)?.info.pages.len();
+        let pages = match a.opt_ints("pages")? {
+            Some(_) => self.pages(a, "pages")?,
+            None => (0..n).collect(),
+        };
+        let mut collected: Vec<Vec<markdown::Line>> = Vec::with_capacity(pages.len());
+        {
+            let doc = self.doc(a)?;
+            for &p in &pages {
+                let info = &doc.info.pages[p];
+                let lines = doc
+                    .text_lines(p)
+                    .iter()
+                    .map(|l| {
+                        // the line's box is in user space, y up; the gaps that separate paragraphs
+                        // are read on the page as displayed
+                        let top = info.user_to_view(l.rect[0] as f32, l.rect[3] as f32)[1];
+                        let bottom = info.user_to_view(l.rect[0] as f32, l.rect[1] as f32)[1];
+                        markdown::Line { text: l.text.clone(), size: l.size as f32, top: top.min(bottom), bottom: top.max(bottom) }
+                    })
+                    .collect();
+                collected.push(lines);
+            }
+        }
+        let text = markdown::to_markdown(&collected);
+        let headings = text.lines().filter(|l| l.starts_with('#')).count();
+        let list_items = text.lines().filter(|l| l.starts_with("- ")).count();
+        let numbers: Vec<i64> = pages.iter().map(|p| (*p + 1) as i64).collect();
+        match a.opt_str("path")? {
+            None => Ok(json!({ "markdown": text, "pages": numbers, "headings": headings, "list_items": list_items })),
+            Some(path) => {
+                let target = self.resolve(path, true)?;
+                write_atomic(&target, text.as_bytes())?;
+                Ok(json!({ "path": target.to_string_lossy(), "bytes": text.len(), "pages": numbers, "headings": headings, "list_items": list_items }))
+            }
+        }
+    }
+
     fn page_trim(&mut self, a: &Args) -> Result<Value> {
         use pdfcraft_engine::{BoxSpec, PageBox};
         use pdfcraft_organize::{TrimLevel, trimmed};

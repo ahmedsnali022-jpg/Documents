@@ -3009,6 +3009,15 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         deliver(out, "${doc.title}.$ext", mime)
     }
 
+    /** Export [doc] as Markdown: headings where the page's own type size says so, list items
+     *  where its bullets do, paragraphs where the text breaks. */
+    fun exportMarkdown(doc: OpenDocument) = job(text(R.string.msg_busy_exporting_to, "MD")) { eng ->
+        val out = tempFile("md")
+        eng.tool("doc_to_markdown", mapOf("doc" to doc.id, "path" to out.absolutePath))
+        toolScreen = null
+        deliver(out, "${doc.title}.md", "text/markdown")
+    }
+
     /** Every page of [doc] as an image (200 dpi) in Pictures/ClearPDF. */
     /** Export to images: the format chosen, while its pages are being picked in the page grid. */
     var imageExport by mutableStateOf<String?>(null)
@@ -4472,6 +4481,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             FileTool.Ocr -> recognizeText(doc)
             FileTool.ToText -> exportDocument(doc, "txt")
             FileTool.Images -> exportImages(doc, lastImageFormat)
+            FileTool.Markdown -> exportMarkdown(doc)
             FileTool.FindFields -> detectFields(doc)
             FileTool.Unlock -> if (doc.info.encrypted) removePassword(doc) else tell(text(R.string.msg_no_password))
         }

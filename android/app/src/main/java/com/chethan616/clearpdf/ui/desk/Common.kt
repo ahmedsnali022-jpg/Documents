@@ -111,13 +111,14 @@ object ToolCatalog {
     val TextToPdf = ToolDef("text2pdf", LucideIcons.Type, R.string.tool_text_to_pdf, R.string.home_about_text_to_pdf, Candy.Sky, setOf("Create", "Convert")) { it.openCreateFromText() }
     val PdfToText = ToolDef("pdf2text", LucideIcons.FileText, R.string.tool_pdf_to_text, R.string.home_about_pdf_to_text, Candy.Lemon, setOf("Convert")) { it.toolForFile(FileTool.ToText) }
     val Images = ToolDef("images", LucideIcons.ImagePlus, R.string.tool_pdf_to_images, R.string.home_about_pdf_to_images, Candy.Lemon, setOf("Convert")) { it.toolForFile(FileTool.Images) }
+    val Markdown = ToolDef("markdown", LucideIcons.FileText, R.string.tool_pdf_to_markdown, R.string.home_about_pdf_to_markdown, Candy.Sky, setOf("Convert")) { it.toolForFile(FileTool.Markdown) }
     val FindFields = ToolDef("fields", LucideIcons.ScanText, R.string.tool_find_fields, R.string.home_about_find_fields, Candy.Bubblegum, setOf("Edit")) { it.toolForFile(FileTool.FindFields) }
 
     // Text to PDF is a way of Create PDF, and finding a form's fields a part of Fill & Sign: neither
     // is a tile of its own
     val Codes = ToolDef("codes", LucideIcons.QrCodeScanner, R.string.code_title, R.string.code_about, Candy.Sky, setOf("Create", "Read")) { it.toolScreen = com.chethan616.clearpdf.ui.ToolScreen.Codes }
     // Photos to PDF sits beside Combine files: both turn several files into one document
-    val All = listOf(Edit, FillSign, Codes, Scan, Combine, Photos, Split, PageNumbers, Watermark, Resize, Comment, ReadAloud, Organize, Compress, Export, Crop, Trim, Protect, Create, EditPhoto, Images)
+    val All = listOf(Edit, FillSign, Codes, Scan, Combine, Photos, Split, PageNumbers, Watermark, Resize, Comment, ReadAloud, Organize, Compress, Export, Crop, Trim, Protect, Create, EditPhoto, Images, Markdown)
 }
 
 /**
