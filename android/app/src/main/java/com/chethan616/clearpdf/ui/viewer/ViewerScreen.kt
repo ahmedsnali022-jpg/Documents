@@ -417,8 +417,14 @@ fun ViewerScreen(vm: AppViewModel, doc: OpenDocument) {
                         val fa = vm.fieldActions
                         if (fa != null) FieldTopBar(fa) else ViewerTopBar(
                             title = doc.title,
-                            subtitle = stringResource(R.string.desk_page_of, (doc.viewer.currentPage + 1).coerceAtMost(doc.pageCount), doc.pageCount),
-                            toolTitle = if (ctl.tool == ViewerTool.Edit) stringResource(R.string.common_tool_edit_pdf) else null,
+                            // an office document says which kind it is, beside the page count
+                            subtitle = (if (doc.isOffice) com.chethan616.clearpdf.ui.desk.kindBadge(doc.name).first + " · " else "") +
+                                stringResource(R.string.desk_page_of, (doc.viewer.currentPage + 1).coerceAtMost(doc.pageCount), doc.pageCount),
+                            toolTitle = if (ctl.tool == ViewerTool.Edit) {
+                                stringResource(if (doc.isOffice) R.string.common_tool_edit_word else R.string.common_tool_edit_pdf)
+                            } else {
+                                null
+                            },
                             toolActive = ctl.tool != ViewerTool.None,
                             doneIsCheck = ctl.tool != ViewerTool.Comment,
                             canUndo = doc.localUndo?.canUndo?.invoke() ?: (doc.info.undo != null),
@@ -489,10 +495,10 @@ fun ViewerScreen(vm: AppViewModel, doc: OpenDocument) {
             }
         }
         // the Read Aloud player takes the bottom bar's place
-        // while typing on the page, in a Word document, or in a text placed on a page, the bar rides
-        // above the keyboard, so it can be reached and never covers what is being typed (#197)
-        val typing = vm.editing != null || vm.wordEditing == doc || vm.addTextPrompt != null || vm.textPrompt != null || vm.fillTextPrompt != null
-        if (vm.readAloud == null && vm.fieldActions == null) Column(Modifier.fillMaxWidth().align(Alignment.BottomCenter).then(if (typing) Modifier.imePadding() else Modifier)) {
+        // The bar always rides above the keyboard: it used to be lifted only while a known editor was
+        // open, so the Word formatting dock sat under the IME while a paragraph was being typed in
+        // and he could not reach it (#197). The inset is zero when no keyboard is up.
+        if (vm.readAloud == null && vm.fieldActions == null) Column(Modifier.fillMaxWidth().align(Alignment.BottomCenter).imePadding()) {
             vm.success?.let { SuccessBannerView(it, onClose = { vm.success = null }) }
             val showBottomTools = vm.quickToolbar.readerDockVisible || doc.isOffice || ctl.tool != ViewerTool.None
             androidx.compose.runtime.LaunchedEffect(showBottomTools) {
@@ -517,6 +523,7 @@ fun ViewerScreen(vm: AppViewModel, doc: OpenDocument) {
                             onTool = { vm.runQuickTool(doc, it) },
                             labels = vm.toolbarLabels,
                             more = layout.more,
+                            labelOf = { labelFor(it, doc) },
                         )
                     } else {
                         ToolSubToolbar(vm, doc)

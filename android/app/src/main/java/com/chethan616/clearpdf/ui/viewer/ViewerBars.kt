@@ -391,6 +391,8 @@ fun QuickToolbar(
     labels: Boolean = true,
     /** Everything the dock has no room for, in the fixed order its groups go in. */
     more: List<QuickTool> = emptyList(),
+    /** What each tool is called on this document ("Edit Word" on a Word document). */
+    labelOf: (QuickTool) -> Int = { it.label },
 ) {
     val width = LocalConfiguration.current.screenWidthDp
     // Leave room for a readable label and keep the remaining actions in More.
@@ -417,7 +419,7 @@ fun QuickToolbar(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             for (tool in shown) {
-                LabeledDockItem(tool.icon, stringResource(tool.label), Modifier.weight(1f), lit == tool, labels) {
+                LabeledDockItem(tool.icon, stringResource(labelOf(tool)), Modifier.weight(1f), lit == tool, labels) {
                     lit = tool
                     onTool(tool)
                 }
@@ -442,7 +444,7 @@ fun QuickToolbar(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             CompositionLocalProvider(LocalGlassInk provides ink.color) {
-                for (t in shown) DockItem(t.icon, stringResource(t.label), lit == t, labels) {
+                for (t in shown) DockItem(t.icon, stringResource(labelOf(t)), lit == t, labels) {
                     lit = t
                     onTool(t)
                 }

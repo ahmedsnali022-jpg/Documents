@@ -41,6 +41,8 @@
 
     <!-- Shared: tool names -->
     <string name="common_tool_edit_pdf">Edit PDF</string>
+    <!-- The same tool on a Word document: it edits the document's own text, not a PDF page. -->
+    <string name="common_tool_edit_word">Edit Word</string>
     <string name="common_tool_read_aloud">Read aloud</string>
     <string name="common_tool_combine">Combine files</string>
     <string name="common_tool_set_password">Set password</string>

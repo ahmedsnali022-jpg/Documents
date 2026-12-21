@@ -92,11 +92,14 @@ fun WordEditLayer(vm: AppViewModel, doc: OpenDocument) {
     val focus = remember(para) { FocusRequester() }
     var value by remember(para) { mutableStateOf(TextFieldValue(vm.wordDraft, TextRange(vm.wordDraft.length))) }
     LaunchedEffect(para) { focus.requestFocus() }
-    // the box kept in sight above the keyboard and the dock
+    // The caret kept in sight above the keyboard and the dock: the box grows as he types, so the
+    // line the caret is on moves down and the scroll follows that line, not the box's first one.
     val imeBottom = androidx.compose.foundation.layout.WindowInsets.ime.getBottom(density)
-    LaunchedEffect(para, imeBottom) {
+    var caretBottom by remember(para) { mutableStateOf(0f) }
+    LaunchedEffect(para, imeBottom, caretBottom) {
         val room = v.viewH - imeBottom - with(density) { (BottomBarHeight + 24.dp).toPx() }
-        if (b.y > room) v.setScroll(v.scrollX, v.scrollY + (b.y - room))
+        val caretY = a.y + caretBottom
+        if (caretY > room) v.setScroll(v.scrollX, v.scrollY + (caretY - room))
     }
     with(density) {
         Box(
@@ -113,6 +116,10 @@ fun WordEditLayer(vm: AppViewModel, doc: OpenDocument) {
                     fontWeight = if (f.optBoolean("bold")) FontWeight.Bold else FontWeight.Normal,
                     fontStyle = if (f.optBoolean("italic")) FontStyle.Italic else FontStyle.Normal,
                 ),
+                onTextLayout = { layout ->
+                    val at = value.selection.end.coerceIn(0, value.text.length)
+                    caretBottom = layout.getLineBottom(layout.getLineForOffset(at))
+                },
                 cursorBrush = SolidColor(Candy.Sky),
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                 modifier = Modifier.fillMaxWidth().focusRequester(focus),

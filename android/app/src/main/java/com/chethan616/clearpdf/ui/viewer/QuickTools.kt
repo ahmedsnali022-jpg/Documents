@@ -145,6 +145,13 @@ enum class QuickTool(
 /** What kind of document a tool list is being built for. */
 enum class ToolDocKind { Pdf, Word, Slides }
 
+/**
+ * The tool's name on [doc]: a Word document's Edit says so. It edits the document's own text through
+ * the Word engine, and calling it "Edit PDF" made the whole app read as a PDF viewer.
+ */
+fun labelFor(tool: QuickTool, doc: com.chethan616.clearpdf.ui.OpenDocument): Int =
+    if (tool == QuickTool.Edit && doc.isOffice) R.string.common_tool_edit_word else tool.label
+
 fun docKind(doc: com.chethan616.clearpdf.ui.OpenDocument): ToolDocKind = when {
     doc.isSlides -> ToolDocKind.Slides
     doc.isOffice -> ToolDocKind.Word
