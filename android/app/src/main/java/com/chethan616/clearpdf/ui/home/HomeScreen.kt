@@ -168,13 +168,9 @@ fun deskItems(filter: DeskFilter, notes: List<Note>, recents: List<FileRow>, fol
             val kept = folders.mapTo(HashSet()) { it.id }
             val loose = if (kept.isEmpty()) sortedNotes() else sortedNotes().filter { it.folder.isEmpty() || it.folder !in kept }
             val out = loose.map<Note, DeskItem> { DeskItem.Of(it) }.toMutableList()
+            // Recent and the notes, then his folders: nothing else is put on the desk that he did not
+            // put there himself (the PDFs and Files tiles went, and with them the made-up shelves)
             if (recents.isNotEmpty()) out.add(minOf(1, out.size), DeskItem.Recent(recents))
-            out.add(minOf(3, out.size), DeskItem.Files)
-            // the notes' pictures and the scans, as the mock's Highlights and Snapshots
-            notePictures(notes).takeIf { it.isNotEmpty() }?.let { out.add(minOf(4, out.size), DeskItem.Highlights(it)) }
-            scanRows(recents).takeIf { it.isNotEmpty() }?.let { out.add(minOf(5, out.size), DeskItem.Snapshots(it)) }
-            out.add(minOf(6, out.size), DeskItem.Pdfs(recents.size))
-            // the folders near the top: after the newest note and Recent
             out.addAll(minOf(2, out.size), folderCards())
             out
         }
@@ -213,9 +209,10 @@ fun DeskHomeScreen(vm: AppViewModel, desk: DeskState, folderId: String? = null) 
     val inFolder = folderId != null
     val folder = folderId?.let { id -> vm.folders.all.firstOrNull { it.id == id } }
     val thoughtTitle = stringResource(R.string.thought_title)
-    // the chips chosen in Settings ▸ Home categories (#134); with only All left, no chip row at all
+    // No chip row on the desk any more: his call, the screen shows Recent and Notes and nothing that
+    // filters them. The shelves still exist for the pages that ask for one (Today's picture, a folder).
     val chips = vm.homeChips
-    val showChips = !inFolder && chips.size > 1
+    val showChips = false
     // a category just hidden in Settings: the desk goes back to All
     LaunchedEffect(vm.homeCategories) { if (filter !in vm.homeChips) filter = DeskFilter.All }
     // a desk page asked for a shelf (Today's picture: Images): the desk shows it, over any folder open
@@ -628,7 +625,8 @@ internal fun NoteActions(vm: AppViewModel, n: Note, anchor: Rect, onRename: () -
     val lockLabel = stringResource(if (n.id in vm.lockedNotes) R.string.lock_note_unlock else R.string.lock_note_lock)
     val folderLabel = stringResource(R.string.folder_move)
     GlassMenu(anchor, onDismiss, buildList {
-        if (voice) add(GlassMenuItem(renameLabel, LucideIcons.PenLine) { onDismiss(); onRename() })
+        // anything on the desk can be renamed: a typed note, a list, a map, a picture, a voice memo
+        add(GlassMenuItem(renameLabel, LucideIcons.PenLine) { onDismiss(); onRename() })
         if (voice && n.audio != null) add(GlassMenuItem(exportLabel, LucideIcons.SaveAs) { vm.exportVoice(n); onDismiss() })
         add(GlassMenuItem(pinLabel, LucideIcons.Pin) { vm.notes.put(n.copy(pinned = !n.pinned)); onDismiss() })
         // into a folder (#192): the picker unfolds where this menu was
