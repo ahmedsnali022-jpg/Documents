@@ -105,8 +105,8 @@ is built in memory.
 
 ## WordCraft (Word documents)
 
-`wordcraft-fonts` and `wordcraft-engine` are storytold/wordcraft's `crates/fonts` and
-`crates/engine` at `729cd0a5fc953bbedbfdec4f6af18ad6d1780b3b`, the revision the rest of WordCraft
+`wordcraft-fonts`, `wordcraft-engine` and `wordcraft-layout` are storytold/wordcraft's
+`crates/fonts`, `crates/engine` and `crates/layout` at `729cd0a5fc953bbedbfdec4f6af18ad6d1780b3b`, the revision the rest of WordCraft
 is pinned to (`engine/Cargo.toml`). Their upstream manifests are kept as `Cargo.toml.orig`; the
 `Cargo.toml` beside each writes the workspace inheritance out. Patches are marked
 `Artefact patch:` and drafted for upstream in `docs/upstream/wordcraft-android.md`.
@@ -123,6 +123,16 @@ is pinned to (`engine/Cargo.toml`). Their upstream manifests are kept as `Cargo.
   code. Without it `packs::Cancel` is the flag the web build already used and `use_font_store` is
   gone. Covered by the dependency tree: `cargo tree -p artefact-mobile --target aarch64-linux-android`
   lists no `ureq`, `rustls` or `ring`.
+
+- `wordcraft-layout`: a right-to-left paragraph set flush right (`<w:bidi/>` with
+  `<w:jc w:val="right"/>`, which is what Word writes for Arabic) drew every line at the left
+  margin. `Breaker::align` shifted the logical line by the slack, then `reorder_line` mirrored the
+  line to the paragraph's right edge using the full width, which moved the drawn line back by
+  exactly the same slack: the shift cancelled itself, so only full-width lines looked right and
+  every short last line and every heading sat at the left margin. `Artefact patch:` the shift is
+  now mirrored too: `Right` takes none (the mirror already puts the line at the edge) and `Left`
+  takes the slack. Covered by
+  `tests::a_right_aligned_arabic_paragraph_keeps_every_line_flush_right` in `mobile/src/tests.rs`.
 
 ## DeckCraft (presentations)
 

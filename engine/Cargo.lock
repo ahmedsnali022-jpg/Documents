@@ -7137,11 +7137,9 @@ dependencies = [
 [[package]]
 name = "wordcraft-layout"
 version = "0.15.1"
-source = "git+https://github.com/storytold/wordcraft?rev=729cd0a5fc953bbedbfdec4f6af18ad6d1780b3b#729cd0a5fc953bbedbfdec4f6af18ad6d1780b3b"
 dependencies = [
  "craft-proof",
  "image",
- "js-sys",
  "kurbo",
  "log",
  "serde",
@@ -7196,6 +7194,16 @@ dependencies = [
  "wordcraft-geom",
  "wordcraft-layout",
  "wordcraft-metafile",
+]
+
+[[package]]
+name = "wordprobe"
+version = "0.1.0"
+dependencies = [
+ "wordcraft-doc",
+ "wordcraft-docx",
+ "wordcraft-layout",
+ "wordcraft-render",
 ]
 
 [[package]]

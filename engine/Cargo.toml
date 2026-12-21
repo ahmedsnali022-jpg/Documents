@@ -156,6 +156,7 @@ krilla = { git = "https://github.com/storytold/craft-libs", rev = "c5a1cbfb5f904
 # wordcraft crates we carry a patch for (see vendor/README.md).
 [patch."https://github.com/storytold/wordcraft"]
 wordcraft-fonts = { path = "vendor/wordcraft-fonts" }
+wordcraft-layout = { path = "vendor/wordcraft-layout" }
 
 # gridcraft crates we carry a patch for (see vendor/README.md).
 [patch."https://github.com/storytold/gridcraft"]

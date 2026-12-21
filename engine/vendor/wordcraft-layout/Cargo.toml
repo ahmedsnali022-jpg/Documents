@@ -1,0 +1,25 @@
+# Vendored from storytold/wordcraft crates/layout at 729cd0a5fc953bbedbfdec4f6af18ad6d1780b3b
+# (Cargo.toml.orig is its manifest; the workspace inheritance is written out here).
+# Artefact patch: see ../README.md.
+[package]
+name = "wordcraft-layout"
+version = "0.15.1"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/storytold/wordcraft"
+description = "WordCraft layout: shaping, line breaking, tabs, lists, tables, pagination, headers/footers, hit testing"
+
+[dependencies]
+wordcraft-geom = { git = "https://github.com/storytold/wordcraft", rev = "729cd0a5fc953bbedbfdec4f6af18ad6d1780b3b", features = ["image"] }
+wordcraft-doc = { git = "https://github.com/storytold/wordcraft", rev = "729cd0a5fc953bbedbfdec4f6af18ad6d1780b3b" }
+wordcraft-fonts = { git = "https://github.com/storytold/wordcraft", rev = "729cd0a5fc953bbedbfdec4f6af18ad6d1780b3b" }
+wordcraft-proof = { package = "craft-proof", git = "https://github.com/storytold/craft-libs", rev = "01315d9c92b5b0e69082d35ca56099461a1efd45", version = "=0.1.0" }
+wordcraft-metafile = { git = "https://github.com/storytold/wordcraft", rev = "729cd0a5fc953bbedbfdec4f6af18ad6d1780b3b" }
+kurbo = { version = "0.13", features = ["serde"] }
+unicode-bidi = "0.3"
+unicode-linebreak = "0.1"
+unicode-segmentation = "1"
+serde = { version = "1", features = ["derive", "rc"] }
+serde_json = { version = "1", features = ["float_roundtrip"] }
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp", "gif", "bmp", "tiff"] }
+log = "0.4"
