@@ -2138,4 +2138,10 @@
     <string name="tools_resize_landscape">Landscape</string>
     <string name="tools_resize_note">Every page\'s content is scaled to fit the new sheet, never cropped.</string>
     <string name="msg_resized">Pages resized</string>
+    <string name="tool_shapes">Shapes</string>
+    <string name="shape_rectangle">Rectangle</string>
+    <string name="shape_oval">Oval</string>
+    <string name="shape_line">Line</string>
+    <string name="shape_arrow">Arrow</string>
+    <string name="viewer_hint_shape">Drag on the page to draw the shape</string>
 </resources>

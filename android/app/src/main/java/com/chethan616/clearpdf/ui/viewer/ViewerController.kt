@@ -31,6 +31,9 @@ enum class ViewerTool {
 
     /** Measure (#159): distances, perimeters and areas at the page's scale, and setting that scale. */
     Measure,
+
+    /** Shapes: a rectangle, oval, line or arrow dragged across the page as a comment. */
+    Shape,
 }
 
 /** The text-markup sub-tools, in the sub-toolbar's order. */
@@ -41,6 +44,9 @@ enum class CommentMode { Text, Voice }
 
 /** Pen or freehand eraser while Draw is active. */
 enum class DrawMode { Pen, Eraser }
+
+/** The shapes the Shapes tool draws, each saved as the comment Acrobat's own tool makes. */
+enum class ShapeKind { Rectangle, Oval, Line, Arrow }
 
 /** What the bottom sheet over the viewer shows. */
 enum class ViewerSheet { None, More, ViewSettings, Attachments, Bookmarks, Comments, ExportHighlights, Signatures, SaveAs, SlideNotes, Info }
@@ -59,6 +65,7 @@ class ViewerController {
     var markup by mutableStateOf(TextMarkup.Highlight)
     var commentMode by mutableStateOf(CommentMode.Text)
     var drawMode by mutableStateOf(DrawMode.Pen)
+    var shape by mutableStateOf(ShapeKind.Rectangle)
 
     /** What the Measure tool takes, and the points it has so far. */
     var measureMode by mutableStateOf(MeasureMode.Distance)

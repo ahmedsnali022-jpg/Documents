@@ -110,6 +110,7 @@ fun ToolLayer(vm: AppViewModel, doc: OpenDocument) {
         }
         ViewerTool.Text -> TapLayer(doc) { p -> vm.textPrompt = TextPrompt(doc, p) }
         ViewerTool.Measure -> MeasureLayer(vm, doc)
+        ViewerTool.Shape -> ShapeLayer(vm, doc)
         ViewerTool.FillSign -> if (vm.certPlacing === doc) CertPlaceLayer(vm, doc) else FillSignLayer(vm, doc)
         else -> Unit
     }
@@ -173,6 +174,70 @@ private fun TapLayer(doc: OpenDocument, onTap: (PagePoint) -> Unit) {
             onCancel = {},
         ),
     )
+}
+
+/**
+ * Shapes: a rectangle or oval from its two corners, a line or arrow from its two ends. The shape is
+ * drawn while the finger moves and saved as a comment when it lifts; two fingers still scroll.
+ */
+@Composable
+private fun ShapeLayer(vm: AppViewModel, doc: OpenDocument) {
+    val prefs = vm.toolPrefs
+    val ctl = doc.controller
+    var drag by remember { mutableStateOf<Pair<PagePoint, PagePoint>?>(null) }
+    Box(
+        Modifier.fillMaxSize().toolGestures(
+            doc,
+            onDown = { p -> doc.viewer.screenToPage(p)?.let { drag = it to it } },
+            onMove = { p ->
+                val d = drag ?: return@toolGestures
+                val at = doc.viewer.screenToPage(p, nearest = true) ?: return@toolGestures
+                if (at.page == d.first.page) drag = d.first to at
+            },
+            onUp = { _, moved ->
+                val d = drag
+                drag = null
+                if (d != null && moved) vm.addShape(doc, ctl.shape, d.first, d.second)
+            },
+            onCancel = { drag = null },
+        ),
+    ) {
+        Canvas(Modifier.fillMaxSize()) {
+            val d = drag ?: return@Canvas
+            val a = doc.viewer.pageToScreen(d.first.page, d.first.x, d.first.y)
+            val b = doc.viewer.pageToScreen(d.first.page, d.second.x, d.second.y)
+            val color = prefs.color(StyledTool.Ink)
+            val width = prefs.inkWidth
+            when (ctl.shape) {
+                ShapeKind.Rectangle -> drawRect(
+                    color,
+                    Offset(kotlin.math.min(a.x, b.x), kotlin.math.min(a.y, b.y)),
+                    Size(kotlin.math.abs(b.x - a.x), kotlin.math.abs(b.y - a.y)),
+                    style = Stroke(width),
+                )
+                ShapeKind.Oval -> drawOval(
+                    color,
+                    Offset(kotlin.math.min(a.x, b.x), kotlin.math.min(a.y, b.y)),
+                    Size(kotlin.math.abs(b.x - a.x), kotlin.math.abs(b.y - a.y)),
+                    style = Stroke(width),
+                )
+                ShapeKind.Line -> drawLine(color, a, b, width)
+                ShapeKind.Arrow -> {
+                    drawLine(color, a, b, width)
+                    // the head, two short strokes back from the tip
+                    val angle = kotlin.math.atan2(b.y - a.y, b.x - a.x)
+                    val head = 12.dp.toPx()
+                    for (turn in listOf(-0.45f, 0.45f)) {
+                        drawLine(
+                            color, b,
+                            Offset(b.x - head * kotlin.math.cos(angle + turn), b.y - head * kotlin.math.sin(angle + turn)),
+                            width,
+                        )
+                    }
+                }
+            }
+        }
+    }
 }
 
 @Composable
@@ -614,6 +679,14 @@ fun ToolSubToolbar(vm: AppViewModel, doc: OpenDocument) {
             SubTool(LucideIcons.MessageSquareText, stringResource(R.string.toolbar_text_comment), ctl.commentMode == CommentMode.Text, { ctl.commentMode = CommentMode.Text })
             SubTool(LucideIcons.MicAudioLines, stringResource(R.string.toolbar_voice_comment), ctl.commentMode == CommentMode.Voice, { ctl.commentMode = CommentMode.Voice })
         }
+        ViewerTool.Shape -> SubToolbar {
+            SubTool(LucideIcons.Square, stringResource(R.string.shape_rectangle), ctl.shape == ShapeKind.Rectangle, { ctl.shape = ShapeKind.Rectangle })
+            SubTool(LucideIcons.Circle, stringResource(R.string.shape_oval), ctl.shape == ShapeKind.Oval, { ctl.shape = ShapeKind.Oval })
+            SubTool(LucideIcons.Minus, stringResource(R.string.shape_line), ctl.shape == ShapeKind.Line, { ctl.shape = ShapeKind.Line })
+            SubTool(LucideIcons.ArrowUpRight, stringResource(R.string.shape_arrow), ctl.shape == ShapeKind.Arrow, { ctl.shape = ShapeKind.Arrow })
+            SubDivider()
+            ColorDot(prefs.color(StyledTool.Ink), picker == Picker.Color) { toggle(Picker.Color) }
+        }
         ViewerTool.Text -> SubToolbar {
             SubTool(LucideIcons.Type, stringResource(R.string.toolbar_tool_text), true, {})
             SubDivider()
@@ -637,6 +710,7 @@ fun ToolSheets(vm: AppViewModel, doc: OpenDocument) {
     val styled = when (ctl.tool) {
         ViewerTool.Markup -> ctl.markup.styled
         ViewerTool.Draw -> StyledTool.Ink
+        ViewerTool.Shape -> StyledTool.Ink
         ViewerTool.Text -> StyledTool.FreeText
         else -> null
     }

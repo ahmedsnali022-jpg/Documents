@@ -689,7 +689,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         }
         val info = doc.info
         val blocked = when (tool) {
-            ViewerTool.Comment, ViewerTool.Markup, ViewerTool.Draw, ViewerTool.Text, ViewerTool.Measure -> !info.allowsAnnotation
+            ViewerTool.Comment, ViewerTool.Markup, ViewerTool.Draw, ViewerTool.Text, ViewerTool.Measure, ViewerTool.Shape -> !info.allowsAnnotation
             ViewerTool.FillSign -> !info.allowsFormFilling && !info.allowsAnnotation
             ViewerTool.Edit -> info.readOnlyReason != null || !info.allowsAssembly && info.encrypted
             ViewerTool.None -> false
@@ -703,7 +703,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         ctl.switchTool(tool)
         if (tool == ViewerTool.Draw && toolPrefs.snapToShape && toolPrefs.takeSnapHint()) tell(text(R.string.msg_snap_to_shape_on))
         // the first time the reader comments without a name, ask for one (once)
-        if (tool in setOf(ViewerTool.Comment, ViewerTool.Markup, ViewerTool.Draw, ViewerTool.Text) && toolPrefs.author.isBlank() && !toolPrefs.authorAsked) {
+        if (tool in setOf(ViewerTool.Comment, ViewerTool.Markup, ViewerTool.Draw, ViewerTool.Text, ViewerTool.Shape) && toolPrefs.author.isBlank() && !toolPrefs.authorAsked) {
             toolPrefs.authorAsked = true
             authorPrompt = true
         }
@@ -1408,6 +1408,39 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
                 "contents" to text, "color" to toolPrefs.color(StyledTool.Note).hex(), "author" to author,
             ),
         )
+    }
+
+    /**
+     * A shape dragged across the page (Shapes): a rectangle or oval from its two corners, a line or
+     * arrow from its two ends, saved as the comment Acrobat's own tool makes, in the drawing ink's
+     * colour, opacity and width.
+     */
+    fun addShape(doc: OpenDocument, kind: com.chethan616.clearpdf.ui.viewer.ShapeKind, from: com.chethan616.clearpdf.ui.viewer.PagePoint, to: com.chethan616.clearpdf.ui.viewer.PagePoint) {
+        val dx = kotlin.math.abs(to.x - from.x)
+        val dy = kotlin.math.abs(to.y - from.y)
+        // a tap is not a shape
+        if (dx < 3f && dy < 3f) return
+        val color = toolPrefs.color(StyledTool.Ink).hex()
+        val args = mutableMapOf<String, Any?>(
+            "page" to from.page + 1, "color" to color,
+            "opacity" to toolPrefs.opacity(StyledTool.Ink).toDouble(),
+            "width" to toolPrefs.inkWidth.toDouble(), "author" to author,
+        )
+        when (kind) {
+            com.chethan616.clearpdf.ui.viewer.ShapeKind.Line, com.chethan616.clearpdf.ui.viewer.ShapeKind.Arrow -> {
+                args["type"] = if (kind == com.chethan616.clearpdf.ui.viewer.ShapeKind.Line) "line" else "arrow"
+                args["from"] = listOf(from.x.toDouble(), from.y.toDouble())
+                args["to"] = listOf(to.x.toDouble(), to.y.toDouble())
+            }
+            else -> {
+                args["type"] = if (kind == com.chethan616.clearpdf.ui.viewer.ShapeKind.Rectangle) "rectangle" else "oval"
+                args["rect"] = listOf(
+                    minOf(from.x, to.x).toDouble(), minOf(from.y, to.y).toDouble(),
+                    maxOf(from.x, to.x).toDouble(), maxOf(from.y, to.y).toDouble(),
+                )
+            }
+        }
+        runTool(doc, "comment_add", args)
     }
 
     /** Place typed text at the prompt's point, in the Text tool's colour and size. */

@@ -1689,4 +1689,10 @@
     <string name="tools_resize_landscape">عرضي</string>
     <string name="tools_resize_note">محتوى كل صفحة يتلاءم مع المقاس الجديد، دون قص.</string>
     <string name="msg_resized">تم تغيير مقاس الصفحات</string>
+    <string name="tool_shapes">أشكال</string>
+    <string name="shape_rectangle">مستطيل</string>
+    <string name="shape_oval">بيضاوي</string>
+    <string name="shape_line">خط</string>
+    <string name="shape_arrow">سهم</string>
+    <string name="viewer_hint_shape">اسحب على الصفحة لرسم الشكل</string>
 </resources>
