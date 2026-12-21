@@ -1,5 +1,7 @@
 package com.chethan616.clearpdf.ui.glass
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
@@ -151,11 +153,8 @@ fun MorphButtonSurface(
     val maxHeight = menuMaxHeight(maxHeight)
     // Android 13+: the liquid version (the glass shaders it needs); before that the plain expansion
     // (glass drawn solid, Clean or Reduce transparency: the plain expansion, whose glass is then solid)
-    if (!solidGlass && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
-        LiquidMorphSurface(anchor, open, onDismiss, gone, menuWidth, maxHeight, glyph, ghost, body)
-    } else {
-        RectMorphSurface(anchor, open, onDismiss, gone, menuWidth, maxHeight, glyph, ghost, body)
-    }
+    // the plain expansion in every case: its card is the opaque one, where the liquid surface is glass
+    RectMorphSurface(anchor, open, onDismiss, gone, menuWidth, maxHeight, glyph, ghost, body)
 }
 
 /** Whether a menu at [anchor] opens from a round glass button (24 to 72 dp, near-square). */
@@ -334,14 +333,17 @@ private fun RectMorphSurface(
         // the glass reads what is behind it and takes dark ink over light, white over dark (Night mode's
         // black pages, a white document, the aurora): the glyph and rows always stand out
         val luminance = rememberGlassLuminance(enabled = true, once = true)
-        val inkColor = adaptiveInk(luminance, clear.ink)
+        // a menu over a document is opaque in both themes: the page read through the rows in light
+        // mode, and the ink sampled from the page came out white on white
+        val inkColor = clear.ink
         Layout(
             content = {
                 CompositionLocalProvider(LocalGlassInk provides inkColor, LocalMenuInk provides inkColor) {
                     Box(
                         Modifier
                             .graphicsLayer { alpha = fade.value }
-                            .glass(shape, wash = Color.Transparent, blur = frost, lensHeight = (12f + 7f * flow).dp, lensAmount = (24f + 18f * flow).dp, luminance = luminance)
+                            .background(if (clear.dark) Color(0xFF17171B) else Color.White, shape)
+                            .border(1.dp, if (clear.dark) Color.White.copy(alpha = 0.16f) else clear.ink.copy(alpha = 0.10f), shape)
                             .clip(shape),
                     ) {
                         // the button's glyph, where it was, fading as the glass opens

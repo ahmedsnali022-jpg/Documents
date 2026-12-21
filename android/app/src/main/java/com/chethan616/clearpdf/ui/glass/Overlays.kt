@@ -363,17 +363,24 @@ fun SolidCard(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val c = clear
-    Column(
-        modifier
-            .graphicsLayer {
-                shadowElevation = 10.dp.toPx()
-                this.shape = shape
-                clip = false
-            }
-            .background(if (c.dark) Color(0xFF17171B) else Color.White, shape)
-            .border(1.dp, if (c.dark) Color.White.copy(alpha = 0.16f) else c.ink.copy(alpha = 0.10f), shape),
-        content = content,
-    )
+    // the ink is the theme's, never sampled from the page behind: a solid card is not glass, and white
+    // labels on a white card is exactly what sampling produced in light mode
+    androidx.compose.runtime.CompositionLocalProvider(
+        LocalGlassInk provides c.ink,
+        LocalMenuInk provides c.ink,
+    ) {
+        Column(
+            modifier
+                .graphicsLayer {
+                    shadowElevation = 10.dp.toPx()
+                    this.shape = shape
+                    clip = false
+                }
+                .background(if (c.dark) Color(0xFF17171B) else Color.White, shape)
+                .border(1.dp, if (c.dark) Color.White.copy(alpha = 0.16f) else c.ink.copy(alpha = 0.10f), shape),
+            content = content,
+        )
+    }
 }
 
 /**
