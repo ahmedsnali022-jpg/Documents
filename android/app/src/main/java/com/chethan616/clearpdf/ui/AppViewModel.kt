@@ -4120,7 +4120,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     var pdfPageSize by mutableStateOf(appPrefs.getString("pdf_page_size", "A4") ?: "A4")
         private set
 
-    fun setPdfPageSize(size: String) {
+    fun applyPdfPageSize(size: String) {
         pdfPageSize = size
         appPrefs.edit().putString("pdf_page_size", size).apply()
     }
