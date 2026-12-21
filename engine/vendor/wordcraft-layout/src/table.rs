@@ -421,8 +421,12 @@ fn table_frame(ctx: &mut Ctx, t: &Table, avail: f32, depth: usize, style: Option
         }
         total = tw;
     }
-    // A table with its own width keeps it, however far it runs past the margins (as in Word).
-    if target.is_none() && total > avail * 1.5 && !t.props.fixed {
+    // A table with its own width keeps it, however far it runs past the margins (as in Word). One
+    // without a width is fitted to the column it sits in as soon as it is wider than it: the old
+    // half-again slack let a table whose declared cells were wider than the page run past the
+    // margin, and its cells were then clipped at the page edge (his Arabic test document: three
+    // 3249-twip cells on an A4 page, "ملف PDF" drawn as "ملف P").
+    if target.is_none() && total > avail && !t.props.fixed {
         let k = avail / total.max(1.0);
         grid.iter_mut().for_each(|w| *w *= k);
         total = avail;
