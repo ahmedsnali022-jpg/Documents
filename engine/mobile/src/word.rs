@@ -50,6 +50,9 @@ pub(crate) struct WordDocument {
     state: Mutex<WordState>,
     /// One slot per page of the current layout, built when first asked for.
     texts: Mutex<(u64, Vec<Option<Arc<PageText>>>)>,
+    /// Where the paragraph being edited was tapped (page, x, y): every replacement puts the caret back
+    /// there first, so it always takes the paragraph he tapped and never the one after it.
+    tap: Mutex<Option<(u32, f32, f32)>>,
 }
 
 struct WordState {
@@ -101,7 +104,7 @@ impl WordDocument {
             session.password = password.map(wordcraft_engine::io::Password::new);
         }
         let state = WordState { session, name, path: path.to_string(), file_size: bytes.len() as u64, encrypted, generation: 0 };
-        Ok(WordDocument { state: Mutex::new(state), texts: Mutex::new((0, Vec::new())) })
+        Ok(WordDocument { state: Mutex::new(state), texts: Mutex::new((0, Vec::new())), tap: Mutex::new(None) })
     }
 
     fn lock(&self) -> MutexGuard<'_, WordState> {
@@ -133,6 +136,7 @@ impl WordDocument {
     /// its text and box: what the app edits in place, as it edits a PDF's text.
     pub(crate) fn paragraph_at(&self, page: u32, x: f32, y: f32) -> Result<Option<WordParagraph>, MobileError> {
         self.run("caret.set", &serde_json::json!({ "page": page, "x": x, "y": y }))?;
+        *self.tap.lock().unwrap_or_else(PoisonError::into_inner) = Some((page, x, y));
         // where in the paragraph the tap landed, before selecting the paragraph moves the focus to its end
         let offset = self.caret_offset();
         self.run("select.paragraph", &serde_json::json!({}))?;
@@ -152,9 +156,6 @@ impl WordDocument {
         for r in rects.filter(|r| r.first().copied().unwrap_or(-1.0) as u32 == page_of) {
             b = [b[0].min(r[1]), b[1].min(r[2]), b[2].max(r[3]), b[3].max(r[4])];
         }
-        // the caret goes back where the tap landed: selecting the paragraph left it at the paragraph's
-        // end, which is the next paragraph's first character, and the next replace would take that one
-        self.set_caret_offset(offset);
         Ok(Some(WordParagraph { text, page: page_of, x0: b[0], y0: b[1], x1: b[2], y1: b[3], offset }))
     }
 
@@ -178,6 +179,11 @@ impl WordDocument {
     /// paragraph is edited. The paragraph keeps its own mark and its own properties, so the page
     /// re-lays it out with the document's margins, line height, font and bidi rather than a field's.
     pub(crate) fn replace_paragraph(&self, text: &str) -> Result<(), MobileError> {
+        // from the tap again: selecting a paragraph leaves the caret at its end, which is the next
+        // paragraph's first character, and a second replacement would take that paragraph instead
+        if let Some((page, x, y)) = *self.tap.lock().unwrap_or_else(PoisonError::into_inner) {
+            self.run("caret.set", &serde_json::json!({ "page": page, "x": x, "y": y }))?;
+        }
         // the paragraph around the caret, selected without its mark: the mark is what ends it, and
         // replacing that would run it into the paragraph after it
         self.run("select.paragraph", &serde_json::json!({}))?;
