@@ -98,8 +98,8 @@ object ToolCatalog {
     val Split = ToolDef("split", LucideIcons.Scissors, R.string.tool_split, R.string.home_about_split, Candy.Tangerine, setOf("Edit")) { it.toolForFile(FileTool.Split) }
     /** Page numbers, a watermark and one page size for the whole document: three page-wide stamps. */
     val PageNumbers = ToolDef("numbers", LucideIcons.Hash, R.string.tool_page_numbers, R.string.home_about_page_numbers, Candy.Sky, setOf("Edit")) { it.toolForFile(FileTool.PageNumbers) }
-    val Watermark = ToolDef("watermark", LucideIcons.Droplet, R.string.tool_watermark, R.string.home_about_watermark, Candy.Lavender, setOf("Edit")) { it.toolForFile(FileTool.Watermark) }
-    val Resize = ToolDef("resize", LucideIcons.Maximize, R.string.tool_resize, R.string.home_about_resize, Candy.Peach, setOf("Edit")) { it.toolForFile(FileTool.Resize) }
+    val Watermark = ToolDef("watermark", LucideIcons.Droplet, R.string.tool_watermark, R.string.home_about_watermark, Candy.Grape, setOf("Edit")) { it.toolForFile(FileTool.Watermark) }
+    val Resize = ToolDef("resize", LucideIcons.Maximize, R.string.tool_resize, R.string.home_about_resize, Candy.Tangerine, setOf("Edit")) { it.toolForFile(FileTool.Resize) }
     val Compress = ToolDef("compress", LucideIcons.FileArchive, R.string.common_tool_compress, R.string.home_about_compress, Candy.Mint, setOf("Convert")) { it.toolForFile(FileTool.Compress) }
     val Export = ToolDef("export", LucideIcons.FileOutput, R.string.common_tool_export, R.string.home_about_export, Candy.Tangerine, setOf("Convert")) { it.toolForFile(FileTool.Export) }
     // one tool for a PDF's password: set one, or take it off for good

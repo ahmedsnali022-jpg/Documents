@@ -1826,7 +1826,7 @@ impl Automation {
                 _ => return Err(ToolError::InvalidArgs("give a page_size, or both width and height in points".into())),
             },
         };
-        match a.opt_str("orientation")?.as_deref() {
+        match a.opt_str("orientation")? {
             None | Some("portrait") => {}
             Some("landscape") => std::mem::swap(&mut w, &mut h),
             Some(o) => return Err(ToolError::InvalidArgs(format!("orientation must be portrait or landscape, not {o:?}"))),
