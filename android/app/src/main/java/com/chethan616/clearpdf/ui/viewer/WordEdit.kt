@@ -6,6 +6,7 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.foundation.background
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
@@ -99,50 +100,50 @@ fun WordEditLayer(vm: AppViewModel, doc: OpenDocument) {
     // scroll ever running again.
     val imeBottom = androidx.compose.foundation.layout.WindowInsets.ime.getBottom(density)
     val dockPx = doc.controller.toolBarPx
-    var caretBottom by remember(para) { mutableStateOf(0f) }
-    LaunchedEffect(para, imeBottom, dockPx, caretBottom, v.viewH) {
+    val engineCaret = vm.wordCaret
+    val caretBottomPx = engineCaret?.takeIf { it.page.toInt() == para.page.toInt() }?.let {
+        v.pageToScreen(it.page.toInt(), it.x, it.top).y + it.height * v.pixelsPerPoint(it.page.toInt())
+    } ?: (a.y + (b.y - a.y))
+    LaunchedEffect(para, imeBottom, dockPx, caretBottomPx, v.viewH) {
         if (imeBottom <= 0) v.endTyping()
         if (imeBottom <= 0 && dockPx <= 0f) return@LaunchedEffect
-        v.reveal(a.y + caretBottom + with(density) { 6.dp.toPx() }, imeBottom.toFloat(), dockPx)
+        v.reveal(caretBottomPx + with(density) { 6.dp.toPx() }, imeBottom.toFloat(), dockPx)
     }
     androidx.compose.runtime.DisposableEffect(para) { onDispose { v.endTyping() } }
-    // No frame around the paragraph: he tapped a paragraph and got a blue-outlined box that
-    // reflowed the text inside it. The paper patch sits exactly on the paragraph's own rectangle, at
-    // its own size and line spacing, so what he types stands where the paragraph stands; a selection
-    // is drawn as a text selection, not a border.
-    val lineHeight = f.optDouble("lineHeight", points * 1.2).toFloat().takeIf { it > 0f }?.let { it * v.pixelsPerPoint(para.page.toInt()) }
-    with(density) {
+    // No field over the page at all. The keyboard writes into the paragraph itself through the
+    // engine, so the page re-lays the paragraph out with its own margins, line height, font and bidi
+    // on every keystroke; the caret drawn is the document's own, not a field's.
+    val caret = vm.wordCaret
+    // the invisible sink the keyboard types into: one pixel in the paragraph's corner, so it never
+    // swallows a tap meant for the page
+    Box(
+        Modifier.offset { androidx.compose.ui.unit.IntOffset(a.x.toInt(), a.y.toInt()) }
+            .size(1.dp)
+            .alpha(0f),
+    ) {
+        BasicTextField(
+            value = value,
+            onValueChange = { v2 ->
+                value = v2
+                vm.wordReplaceParagraph(doc, v2.text)
+            },
+            textStyle = TextStyle(color = Color.Transparent, fontSize = sp),
+            cursorBrush = SolidColor(Color.Transparent),
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+            modifier = Modifier.size(1.dp).focusRequester(focus),
+        )
+    }
+    // the caret, where the document puts it
+    if (caret != null && caret.page.toInt() == para.page.toInt()) {
+        val p0 = v.pageToScreen(caret.page.toInt(), caret.x, caret.top)
+        val hPx = caret.height * v.pixelsPerPoint(caret.page.toInt())
         Box(
-            Modifier.offset { androidx.compose.ui.unit.IntOffset(a.x.toInt(), a.y.toInt()) }
-                .width((b.x - a.x).toDp())
-                .heightIn(min = (b.y - a.y).toDp())
-                .background(Color.White),
-        ) {
-            androidx.compose.runtime.CompositionLocalProvider(
-                androidx.compose.foundation.text.selection.LocalTextSelectionColors provides androidx.compose.foundation.text.selection.TextSelectionColors(
-                    handleColor = Candy.Sky,
-                    backgroundColor = Candy.Sky.copy(alpha = 0.22f),
-                ),
-            ) {
-                BasicTextField(
-                    value = value,
-                    onValueChange = { value = it; vm.wordDraft = it.text },
-                    textStyle = TextStyle(
-                        color = Color.Black, fontSize = sp,
-                        lineHeight = with(density) { ((lineHeight ?: px * 1.2f) / fontScale).toSp() },
-                        fontWeight = if (f.optBoolean("bold")) FontWeight.Bold else FontWeight.Normal,
-                        fontStyle = if (f.optBoolean("italic")) FontStyle.Italic else FontStyle.Normal,
-                    ),
-                    onTextLayout = { layout ->
-                        val at = value.selection.end.coerceIn(0, value.text.length)
-                        caretBottom = layout.getLineBottom(layout.getLineForOffset(at))
-                    },
-                    cursorBrush = SolidColor(Candy.Sky),
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-                    modifier = Modifier.fillMaxWidth().focusRequester(focus),
-                )
-            }
-        }
+            Modifier
+                .offset { androidx.compose.ui.unit.IntOffset(p0.x.toInt(), p0.y.toInt()) }
+                .width(with(density) { 2.dp })
+                .height(with(density) { hPx.toDp() })
+                .background(Candy.Sky),
+        )
     }
 }
 

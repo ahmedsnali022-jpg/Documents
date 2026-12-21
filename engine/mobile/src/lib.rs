@@ -988,6 +988,13 @@ impl MobileSession {
         d.as_word().ok_or(MobileError::NoDocument(doc))?.paragraph_at(page, x, y)
     }
 
+    /// Replace the open paragraph's text in place, keeping its mark and its properties: the page
+    /// re-lays it out with the document's own layout, which is what typing into it needs.
+    pub fn word_replace_paragraph(&self, doc: u64, text: String) -> Result<(), MobileError> {
+        let d = self.office(doc).ok_or(MobileError::NoDocument(doc))?;
+        d.as_word().ok_or(MobileError::NoDocument(doc))?.replace_paragraph(&text)
+    }
+
     /// Where Word document `doc`'s caret is, and its selection.
     pub fn word_caret(&self, doc: u64) -> Option<WordCaret> {
         self.office(doc).and_then(|d| d.as_word().and_then(|w| w.caret()))

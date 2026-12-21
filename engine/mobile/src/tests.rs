@@ -770,26 +770,78 @@ fn a_workbook_is_edited_recalculated_undone_and_saved() {
     assert!(s.sheet_command(id, 0, b2, "no.such.command".into(), String::new()).is_err());
 }
 
-/// Replacing a paragraph's text through the engine keeps the document's own layout: the paragraph
-/// stays one paragraph, its box keeps the page's margins, and only the added text moves the lines.
+/// A Word document whose paragraphs are all right-to-left and flush right, as an Arabic document
+/// is (`<w:bidi/>`, `<w:jc w:val="right"/>`), so the layout under test is the document's own.
+fn word_file_rtl(text: &str, name: &str) -> String {
+    let doc = wordcraft_engine::doc::Document::from_text(text);
+    for path in doc.para_paths(wordcraft_engine::doc::StoryRef::Body).iter() {
+        let p = doc.para_mut(wordcraft_engine::doc::StoryRef::Body, path).unwrap();
+        p.props.bidi = Some(true);
+        p.props.align = Some(wordcraft_engine::doc::props::Align::Right);
+    }
+    let bytes = wordcraft_engine::io::save_bytes("doc.docx", &doc).unwrap();
+    let path = scratch().join(name);
+    std::fs::write(&path, bytes).unwrap();
+    path.to_string_lossy().into_owned()
+}
+
+/// The paragraph around `text`, and its box, before anything is typed.
+fn paragraph_holding(s: &MobileSession, id: u64, text: &str) -> WordParagraph {
+    let hit = s.find_in_page(id, 0, text.into(), false, false).unwrap();
+    let r = &hit[0].rects;
+    s.word_paragraph_at(id, 0, r[0] + 1.0, (r[1] + r[3]) / 2.0).unwrap().unwrap()
+}
+
+fn lines_of(s: &MobileSession, id: u64) -> Vec<String> {
+    s.page_plain_text(id, 0).unwrap().lines().map(|l| l.trim().to_string()).filter(|l| !l.is_empty()).collect()
+}
+
+/// Typing into an English paragraph through the engine: the paragraph keeps the page's left margin
+/// and its own line height, and it stays one paragraph.
 #[test]
-fn a_paragraph_replaced_through_the_engine_keeps_its_own_layout() {
+fn typing_into_an_ltr_paragraph_keeps_its_margin_and_line_height() {
     let s = MobileSession::new();
-    let path = word_file("Alpha line\nBeta line here\nGamma line", "Replace.docx");
+    let id = s.open(word_file("Alpha line\nBeta line here\nGamma line", "Ltr.docx"), None).unwrap().id;
+    let before = paragraph_holding(&s, id, "Beta");
+    s.word_replace_paragraph(id, "Beta line here and more".into()).unwrap();
+    let lines = lines_of(&s, id);
+    assert_eq!(lines.len(), 3, "three paragraphs, not two: {lines:?}");
+    assert!(lines[1].starts_with("Beta line here and more"), "{lines:?}");
+    let after = s.word_paragraph_at(id, 0, before.x0 + 1.0, (before.y0 + before.y1) / 2.0).unwrap().unwrap();
+    assert!((after.x0 - before.x0).abs() < 1.5, "the left margin moved: {} -> {}", before.x0, after.x0);
+    let line_h = before.y1 - before.y0;
+    assert!(line_h > 0.0 && (after.y1 - after.y0) >= line_h - 0.5, "the line box shrank: {before:?} -> {after:?}");
+}
+
+/// The same in an Arabic, right-to-left, flush-right document: the right margin holds.
+#[test]
+fn typing_into_an_rtl_paragraph_keeps_its_right_margin() {
+    let s = MobileSession::new();
+    let path = word_file_rtl("First paragraph here\nSecond paragraph here\nThird paragraph here", "Rtl.docx");
     let id = s.open(path, None).unwrap().id;
-    // the caret into the middle paragraph, then that paragraph selected as the app selects it
-    let hits = s.find_in_page(id, 0, "Beta".into(), false, false).unwrap();
-    let r = &hits[0].rects;
-    s.word_command(id, "caret.set".into(), format!(r#"{{"page":0,"x":{},"y":{}}}"#, r[0] + 1.0, (r[1] + r[3]) / 2.0)).unwrap();
-    s.word_command(id, "select.paragraph".into(), "{}".into()).unwrap();
-    let caret = s.word_caret(id).unwrap();
-    assert!(!caret.selection.is_empty(), "the paragraph is selected");
-    // replacing the selection with new text must not swallow the paragraph break
-    s.word_command(id, "text.insert".into(), r#"{"text":"Beta line here and more"}"#.into()).unwrap();
-    let text = s.page_plain_text(id, 0).unwrap();
-    let lines: Vec<&str> = text.lines().map(str::trim).filter(|l| !l.is_empty()).collect();
-    assert_eq!(lines.len(), 3, "three paragraphs, not two: {text:?}");
-    assert!(lines[1].starts_with("Beta line here and more"), "{text:?}");
+    let before = paragraph_holding(&s, id, "Second");
+    s.word_replace_paragraph(id, "Second paragraph here and a longer tail".into()).unwrap();
+    let lines = lines_of(&s, id);
+    assert_eq!(lines.len(), 3, "three paragraphs, not two: {lines:?}");
+    assert!(lines[1].starts_with("Second paragraph here and a longer tail"), "{lines:?}");
+    let after = s.word_paragraph_at(id, 0, before.x0 + 1.0, (before.y0 + before.y1) / 2.0).unwrap().unwrap();
+    assert!((after.x1 - before.x1).abs() < 1.5, "the right margin moved: {} -> {}", before.x1, after.x1);
+}
+
+/// A right-to-left paragraph holding Latin words and digits: it keeps its margin and stays one
+/// paragraph when it is typed into.
+#[test]
+fn typing_into_a_mixed_paragraph_keeps_its_margin() {
+    let s = MobileSession::new();
+    let path = word_file_rtl("صفحة أولى\nسعر 2026 دولار\nصفحة أخيرة", "Mixed.docx");
+    let id = s.open(path, None).unwrap().id;
+    let before = paragraph_holding(&s, id, "2026");
+    s.word_replace_paragraph(id, "سعر 2026 دولار و 2027 أيضا".into()).unwrap();
+    let lines = lines_of(&s, id);
+    assert_eq!(lines.len(), 3, "three paragraphs, not two: {lines:?}");
+    assert!(lines[1].contains("2027"), "{lines:?}");
+    let after = s.word_paragraph_at(id, 0, before.x0 + 1.0, (before.y0 + before.y1) / 2.0).unwrap().unwrap();
+    assert!((after.x1 - before.x1).abs() < 1.5, "the right margin moved: {} -> {}", before.x1, after.x1);
 }
 
 #[test]

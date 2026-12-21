@@ -3437,11 +3437,28 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         tell(text(R.string.word_tap_to_type))
     }
 
+    /**
+     * The paragraph being edited, its text replaced inside the document itself: the page re-lays the
+     * paragraph out with its own margins, line height, font and bidi on every keystroke, so nothing
+     * reflows by a text field's rules. There is no field over the page and no commit at the end.
+     */
+    fun wordReplaceParagraph(doc: OpenDocument, text: String) {
+        val eng = engine ?: return
+        if (text == wordDraft) return
+        wordDraft = text
+        viewModelScope.launch {
+            runCatching { eng.command { wordReplaceParagraph(doc.id, text) } }
+                .onSuccess { refresh(doc); refreshWordCaret(doc) }
+                .onFailure { tell(it.userMessage) }
+        }
+    }
+
     /** Leave editing; the changes are saved with the document (as on closing it). */
     fun stopWordEdit() {
         val doc = wordEditing ?: return
         viewModelScope.launch {
-            commitWordPara(doc)
+            // the paragraph went into the document as it was typed: nothing left to commit
+            wordPara = null
             wordEditing = null
             wordCaret = null
             save(doc, quiet = true)

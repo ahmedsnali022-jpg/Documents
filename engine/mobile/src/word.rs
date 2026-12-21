@@ -151,6 +151,24 @@ impl WordDocument {
         Ok(Some(WordParagraph { text, page: page_of, x0: b[0], y0: b[1], x1: b[2], y1: b[3] }))
     }
 
+    /// Replace the text of the paragraph the caret is in, in place: what the app types into while a
+    /// paragraph is edited. The paragraph keeps its own mark and its own properties, so the page
+    /// re-lays it out with the document's margins, line height, font and bidi rather than a field's.
+    pub(crate) fn replace_paragraph(&self, text: &str) -> Result<(), MobileError> {
+        // the paragraph around the caret, selected without its mark: the mark is what ends it, and
+        // replacing that would run it into the paragraph after it
+        self.run("select.paragraph", &serde_json::json!({}))?;
+        let trailing = {
+            let s = self.lock();
+            s.session.selected_text().chars().rev().take_while(|c| *c == '\n' || *c == '\r').count()
+        };
+        for _ in 0..trailing {
+            self.run("caret.left", &serde_json::json!({ "extend": true }))?;
+        }
+        self.run("text.insert", &serde_json::json!({ "text": text }))?;
+        Ok(())
+    }
+
     /// The caret (or the selection) as it is drawn.
     pub(crate) fn caret(&self) -> Option<WordCaret> {
         let mut s = self.lock();
