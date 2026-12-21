@@ -329,6 +329,7 @@ impl Automation {
             "page_extract" => self.page_extract(&a)?,
             "doc_combine" => self.doc_combine(&a)?,
             "doc_create_multiple" => self.doc_create_multiple(&a)?,
+            "pages_per_sheet" => self.pages_per_sheet(&a)?,
             "doc_split" => self.doc_split(&a)?,
             "edit_undo" => {
                 let id = self.doc(&a)?.id;
@@ -1821,6 +1822,48 @@ impl Automation {
             result["document"] = summary(self.session.get(id).ok_or_else(|| failed("the document vanished"))?);
         }
         Ok(result)
+    }
+
+    /// Several pages on one sheet: 1, 2, 4, 6 or 9 to a page, in reading order (left to right, top
+    /// to bottom), each scaled to fit its cell with its aspect ratio kept, the sheet the chosen size.
+    fn pages_per_sheet(&mut self, a: &Args) -> Result<Value> {
+        let path = self.resolve(a.str("path")?, false)?;
+        let bytes = read_input(&path)?;
+        let src = pdfcraft_cos::Document::open(std::sync::Arc::new(bytes)).map_err(failed)?;
+        let paper = a.opt_str("paper")?.unwrap_or("A4");
+        let (w, h) = pdfcraft_organize::size_points(paper)
+            .ok_or_else(|| ToolError::InvalidArgs(format!("paper must be A4, A5, A3, Letter or Legal, not {paper:?}")))?;
+        let per = a.opt_int("per_sheet")?.unwrap_or(2);
+        let (cols, rows) = match per {
+            1 => (1, 1),
+            2 => (2, 1),
+            4 => (2, 2),
+            6 => (3, 2),
+            9 => (3, 3),
+            n => return Err(ToolError::InvalidArgs(format!("per_sheet must be 1, 2, 4, 6 or 9, not {n}"))),
+        };
+        let count = pdfcraft_organize::page_count(&src).map_err(failed)?;
+        if count == 0 {
+            return Err(ToolError::InvalidArgs("the document has no pages".into()));
+        }
+        let settings = pdfcraft_print::Settings {
+            pages: (0..count).collect(),
+            paper: (w, h),
+            orientation: pdfcraft_print::Orientation::Portrait,
+            layout: pdfcraft_print::Layout::Multiple {
+                cols,
+                rows,
+                per_sheet: per as usize,
+                order: pdfcraft_print::PageOrder::Horizontal,
+                border: a.opt_bool("border")?.unwrap_or(false),
+                auto_rotate: false,
+            },
+            content: pdfcraft_print::Content::Document,
+            crops: Vec::new(),
+            raster: None,
+        };
+        let sheets = pdfcraft_print::impose(&src, &settings).map_err(failed)?;
+        self.deliver(a, "Sheets", std::sync::Arc::new(sheets))
     }
 
     fn doc_create_multiple(&mut self, a: &Args) -> Result<Value> {

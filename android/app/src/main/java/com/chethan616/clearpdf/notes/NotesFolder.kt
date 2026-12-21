@@ -15,7 +15,7 @@ internal object NotesFolder {
     /** Where they are, as the note's menu shows it. */
     val shown: String get() = "Documents/$NAME"
 
-    private const val RelPath = "${android.os.Environment.DIRECTORY_DOCUMENTS}/$NAME/"
+    private val RelPath = "${android.os.Environment.DIRECTORY_DOCUMENTS}/$NAME/"
 
     /** Write [notes] into the folder, each as `<name>.md`, and take away the ones no longer there. */
     fun sync(context: Context, notes: List<Note>) {
