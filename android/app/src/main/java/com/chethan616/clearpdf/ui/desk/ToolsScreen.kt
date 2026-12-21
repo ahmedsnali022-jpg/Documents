@@ -107,18 +107,15 @@ private fun toneOf(t: ToolDef): Tone = when (t.key) {
 @Composable
 fun ToolsScreen(vm: AppViewModel) {
     var cat by rememberSaveable { mutableStateOf("All") }
-    val clean = clear.clean
+    // one vertical list, one row per tool: icon, name, a quiet line under it. No chips, no grid of
+    // coloured tiles — his call, and it matches the home screen.
+    val clean = true
     val tools = ToolCatalog.All.filter { cat == "All" || cat in it.categories }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = DockClearance)) {
         item { Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars)) }
         item(key = "header") {
             Spacer(Modifier.height(16.dp))
             ScreenHeader(null, stringResource(R.string.home_tab_tools), titleStyle = if (clean) ClearType.Display else ClearType.ToolsTitle, onBack = { vm.homeTab = HomeTab.Home })
-        }
-        item(key = "chips") {
-            LazyRow(Modifier.chipRowFade(),contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(Categories, key = { it.first }) { (k, label) -> com.chethan616.clearpdf.ui.home.DeskChip(stringResource(label), k == cat) { cat = k } }
-            }
         }
         if (clean) {
             items(tools.size, key = { tools[it].key }) { index ->
