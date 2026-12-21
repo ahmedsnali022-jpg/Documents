@@ -102,8 +102,10 @@ jobs:
       - name: Fetch Gradle plugins
         working-directory: android
         run: |
+          marker="https://plugins.gradle.org/m2/org/jetbrains/kotlin/plugin/compose/org.jetbrains.kotlin.plugin.compose.gradle.plugin/2.3.21/org.jetbrains.kotlin.plugin.compose.gradle.plugin-2.3.21.pom"
+          curl -sS -o /dev/null -w "plugin marker from the runner: %{http_code}\n" "$marker" || true
           for i in 1 2 3 4; do
-            gradle help --no-daemon --no-configuration-cache -q && exit 0
+            gradle help --no-daemon --no-configuration-cache -q --stacktrace && exit 0
             echo "Gradle plugin fetch failed (try $i of 4), trying again"
             sleep $((i * 20))
           done
