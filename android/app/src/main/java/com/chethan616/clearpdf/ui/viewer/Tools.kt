@@ -557,6 +557,22 @@ fun ToolSubToolbar(vm: AppViewModel, doc: OpenDocument) {
         ViewerTool.Draw -> SubToolbar {
             val snapOn = stringResource(R.string.toolbar_snap_on)
             val snapOff = stringResource(R.string.toolbar_snap_off)
+            // One pen entry holds the four ways of writing on a page: pen, highlighter, eraser and
+            // text, with undo. It used to be four buttons in the bar.
+            SubTool(LucideIcons.Highlighter, stringResource(R.string.common_tool_highlight), false, {
+                ctl.markup = TextMarkup.Highlight
+                ctl.tool = ViewerTool.Markup
+                ctl.picker = Picker.None
+            })
+            SubTool(LucideIcons.Type, stringResource(R.string.toolbar_tool_text), false, {
+                ctl.tool = ViewerTool.Text
+                ctl.picker = Picker.None
+            })
+            SubDivider()
+            SubTool(LucideIcons.Undo2, stringResource(R.string.sheet_undo_action, "").trim().ifEmpty { stringResource(R.string.word_undo) }, false, {
+                vm.undo(doc)
+            }, enabled = doc.info.undo != null)
+            SubDivider()
             SubTool(LucideIcons.PenLine, stringResource(R.string.toolbar_draw_freeform), ctl.drawMode == DrawMode.Pen, {
                 ctl.drawMode = DrawMode.Pen
                 ctl.picker = Picker.None

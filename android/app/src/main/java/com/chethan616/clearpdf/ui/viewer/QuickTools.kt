@@ -119,7 +119,7 @@ enum class QuickTool(
 
     companion object {
         /** The bar as it comes: the reference's default tools and order, the five a phone's bar holds (Export is in More tools). */
-        val DEFAULT_BAR = listOf(Edit, Comment, Highlight, Draw, FillSign)
+        val DEFAULT_BAR = listOf(Edit, Comment, Draw, FillSign)
 
         /** A Word document's bar: its engine reads it aloud, exports and converts it, and prints it. */
         val WORD = listOf(Edit, ReadAloud, ExportPdf, SaveAs, Print)

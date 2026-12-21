@@ -809,6 +809,18 @@ fn typing_into_an_ltr_paragraph_keeps_its_margin_and_line_height() {
     assert!(lines[1].starts_with("Beta line here and more"), "{lines:?}");
     let after = s.word_paragraph_at(id, 0, before.x0 + 1.0, (before.y0 + before.y1) / 2.0).unwrap().unwrap();
     assert!((after.x0 - before.x0).abs() < 1.5, "the left margin moved: {} -> {}", before.x0, after.x0);
+
+    // typing where he taps: the offset the tap landed on, the text spliced there, the caret after it
+    let para = paragraph_holding(&s, id, "Gamma");
+    assert!(para.offset > 0 && para.offset < para.text.chars().count(), "a tap inside the text has an offset: {para:?}");
+    let mut chars: Vec<char> = para.text.chars().collect();
+    chars.insert(para.offset, 'Z');
+    let typed: String = chars.into_iter().collect();
+    s.word_replace_paragraph(id, typed.clone()).unwrap();
+    s.word_set_caret_offset(id, para.offset as u32 + 1);
+    let lines = lines_of(&s, id);
+    assert_eq!(lines[2], typed, "the character went in at the tap, not at the end: {lines:?}");
+    assert_eq!(s.word_caret_offset(id), para.offset as u32 + 1, "the caret follows the typed character");
     let line_h = before.y1 - before.y0;
     assert!(line_h > 0.0 && (after.y1 - after.y0) >= line_h - 0.5, "the line box shrank: {before:?} -> {after:?}");
 }

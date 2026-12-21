@@ -92,7 +92,15 @@ fun WordEditLayer(vm: AppViewModel, doc: OpenDocument) {
     val px = points * v.pixelsPerPoint(para.page.toInt())
     val sp = with(density) { (px / fontScale).toSp() }
     val focus = remember(para) { FocusRequester() }
-    var value by remember(para) { mutableStateOf(TextFieldValue(vm.wordDraft, TextRange(vm.wordDraft.length))) }
+    // the caret starts where he tapped, not at the paragraph's end
+    var value by remember(para) {
+        mutableStateOf(
+            TextFieldValue(
+                vm.wordDraft,
+                TextRange(vm.wordCaretOffset.coerceIn(0, vm.wordDraft.length)),
+            ),
+        )
+    }
     LaunchedEffect(para) { focus.requestFocus() }
     // The caret kept in sight above the keyboard and the dock, the way the PDF text editor does it:
     // through reveal(), which also makes room past the end of a page that fits the screen. A plain
@@ -125,7 +133,7 @@ fun WordEditLayer(vm: AppViewModel, doc: OpenDocument) {
             value = value,
             onValueChange = { v2 ->
                 value = v2
-                vm.wordReplaceParagraph(doc, v2.text)
+                vm.wordReplaceParagraph(doc, v2.text, v2.selection.end)
             },
             textStyle = TextStyle(color = Color.Transparent, fontSize = sp),
             cursorBrush = SolidColor(Color.Transparent),

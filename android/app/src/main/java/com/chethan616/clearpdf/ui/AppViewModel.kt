@@ -3419,6 +3419,9 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     /** Where the caret (or the selection) is in [wordEditing]. */
     var wordCaret by mutableStateOf<com.chethan616.clearpdf.core.WordCaret?>(null)
 
+    /** Where the caret sits in the paragraph being edited, in characters: typing goes there. */
+    var wordCaretOffset by androidx.compose.runtime.mutableIntStateOf(0)
+
     /** The paragraph open for editing in place (as a PDF's paragraph is), and its text as typed. */
     var wordPara by mutableStateOf<com.chethan616.clearpdf.core.WordParagraph?>(null)
     var wordDraft by mutableStateOf("")
@@ -3442,12 +3445,17 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
      * paragraph out with its own margins, line height, font and bidi on every keystroke, so nothing
      * reflows by a text field's rules. There is no field over the page and no commit at the end.
      */
-    fun wordReplaceParagraph(doc: OpenDocument, text: String) {
+    fun wordReplaceParagraph(doc: OpenDocument, text: String, caret: Int) {
         val eng = engine ?: return
         if (text == wordDraft) return
         wordDraft = text
+        wordCaretOffset = caret
         viewModelScope.launch {
-            runCatching { eng.command { wordReplaceParagraph(doc.id, text) } }
+            runCatching {
+                eng.command { wordReplaceParagraph(doc.id, text) }
+                // the caret stays where he is typing, not at the end of what was inserted
+                eng.command { wordSetCaretOffset(doc.id, caret.coerceAtLeast(0).toUInt()) }
+            }
                 .onSuccess { refresh(doc); refreshWordCaret(doc) }
                 .onFailure { tell(it.userMessage) }
         }
@@ -3497,6 +3505,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             val para = runCatching { eng.command { wordParagraphAt(doc.id, at.page.toUInt(), at.x, at.y) } }.getOrNull() ?: return@launch
             refreshWordCaret(doc)
             wordDraft = para.text
+            wordCaretOffset = para.offset.toInt()
             wordPara = para
         }
     }

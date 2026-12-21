@@ -36,6 +36,8 @@ pub struct WordParagraph {
     pub y0: f32,
     pub x1: f32,
     pub y1: f32,
+    /// Where the tap landed inside the paragraph, in characters: typing starts there, not at the end.
+    pub offset: u32,
 }
 
 /// Commands that only move the caret or read: the document's version stays.
@@ -131,6 +133,8 @@ impl WordDocument {
     /// its text and box: what the app edits in place, as it edits a PDF's text.
     pub(crate) fn paragraph_at(&self, page: u32, x: f32, y: f32) -> Result<Option<WordParagraph>, MobileError> {
         self.run("caret.set", &serde_json::json!({ "page": page, "x": x, "y": y }))?;
+        // where in the paragraph the tap landed, before selecting the paragraph moves the focus to its end
+        let offset = self.caret_offset();
         self.run("select.paragraph", &serde_json::json!({}))?;
         // the paragraph mark stays out of the selection: replacing the text keeps the paragraph
         let mut text = self.lock().session.selected_text();
@@ -141,14 +145,30 @@ impl WordDocument {
         let Some(c) = self.caret() else { return Ok(None) };
         let mut rects = c.selection.chunks(5).filter(|r| r.len() == 5);
         let Some(first) = rects.next() else {
-            return Ok(Some(WordParagraph { text, page: c.page, x0: c.x, y0: c.top, x1: c.x + 1.0, y1: c.top + c.height }));
+            return Ok(Some(WordParagraph { text, page: c.page, x0: c.x, y0: c.top, x1: c.x + 1.0, y1: c.top + c.height, offset }));
         };
         let page_of = first.first().copied().unwrap_or(0.0) as u32;
         let mut b = [first[1], first[2], first[3], first[4]];
         for r in rects.filter(|r| r.first().copied().unwrap_or(-1.0) as u32 == page_of) {
             b = [b[0].min(r[1]), b[1].min(r[2]), b[2].max(r[3]), b[3].max(r[4])];
         }
-        Ok(Some(WordParagraph { text, page: page_of, x0: b[0], y0: b[1], x1: b[2], y1: b[3] }))
+        Ok(Some(WordParagraph { text, page: page_of, x0: b[0], y0: b[1], x1: b[2], y1: b[3], offset }))
+    }
+
+    /// Where the caret sits inside its paragraph, in characters from the paragraph's start: what
+    /// typing needs so a paragraph is edited where it was tapped, not at its end.
+    pub(crate) fn caret_offset(&self) -> u32 {
+        let s = self.lock();
+        u32::try_from(s.session.sel.focus.off).unwrap_or(0)
+    }
+
+    /// Put the caret at [off] characters into its paragraph, clamped to the paragraph's length.
+    pub(crate) fn set_caret_offset(&self, off: u32) {
+        let mut s = self.lock();
+        let f = s.session.sel.focus.clone();
+        let len = s.session.doc.para_at(&f).map_or(0, |p| p.len());
+        let off = (off as usize).min(len);
+        s.session.sel = wordcraft_engine::Selection::caret(wordcraft_engine::doc::Pos { off, ..f });
     }
 
     /// Replace the text of the paragraph the caret is in, in place: what the app types into while a
