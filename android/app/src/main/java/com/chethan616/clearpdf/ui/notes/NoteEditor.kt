@@ -343,7 +343,7 @@ fun NoteEditor(vm: AppViewModel, id: String) {
                 .onGloballyPositioned { vm.noteBarSize = it.size; vm.noteBarBottom = it.boundsInWindow().bottom }
                 .graphicsLayer { alpha = if (vm.noteBarHidden) 0f else 1f }
                 // the very glass of the desk's dock it grew out of: same wash, frost, lens and shade
-                .glass(Capsule, c.glass, blur = 3.dp, lensHeight = 14.dp, lensAmount = 26.dp)
+                .background(if (c.dark) Color(0xFF17171B) else Color.White, Capsule)
                 .graphicsLayer { clip = true; shape = Capsule }
                 .drawBehind { drawRect(c.capsule, alpha = 0.5f) }
                 .padding(6.dp)

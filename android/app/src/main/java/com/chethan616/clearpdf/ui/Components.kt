@@ -239,7 +239,9 @@ fun PdfSheet(
                     enter = slideInVertically(Fluid.rise()) { it + 40 },
                     exit = slideOutVertically(Fluid.dismiss()) { it + 40 },
                 ) {
-                    GlassCard(
+                    // opaque: a sheet over a page is read, and the page read through it made the text
+                    // hard to see (his report, three times over)
+                    com.chethan616.clearpdf.ui.glass.SolidCard(
                         modifier
                             .then(if (bottomBand) Modifier.navigationBarsPadding() else Modifier)
                             .padding(start = 8.dp, end = 8.dp, bottom = 8.dp)
@@ -250,10 +252,6 @@ fun PdfSheet(
                             .onSizeChanged { height = it.height }
                             .pointerInput(Unit) { detectTapGestures() },
                         shape = RoundedRectangle(34.dp),
-                        wash = sheetWash,
-                        blur = 18.dp,
-                        // with Adaptive luminance on, over a page of print it lifts and frosts (no grey smudges)
-                        assist = com.chethan616.clearpdf.ui.glass.rememberGlassLuminance(),
                     ) {
                         val haptics = com.chethan616.clearpdf.ui.glass.LocalHaptics.current
                         Box(
@@ -460,7 +458,7 @@ fun BoxScope.HintToast(text: String?, modifier: Modifier = Modifier, alignment: 
             last.value ?: "",
             style = ClearType.Label,
             color = clear.ink,
-            modifier = Modifier.padding(horizontal = 24.dp).glass(Capsule, clear.frost, blur = 12.dp).padding(horizontal = 18.dp, vertical = 11.dp),
+            modifier = Modifier.padding(horizontal = 24.dp).background(clear.solidPanel, Capsule).padding(horizontal = 18.dp, vertical = 11.dp),
         )
     }
 }

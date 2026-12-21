@@ -288,7 +288,9 @@ fun ViewSettingsSheet(vm: AppViewModel, doc: OpenDocument) {
 private fun androidx.compose.foundation.layout.RowScope.LayoutChoice(icon: ImageVector, label: String, chosen: Boolean, onClick: () -> Unit) {
     val c = clear
     val fill by androidx.compose.animation.animateColorAsState(
-        if (chosen) Candy.Sky.copy(alpha = if (c.dark) 0.30f else 0.16f) else if (c.dark) Color.White.copy(alpha = 0.075f) else Color.White.copy(alpha = 0.66f),
+        // opaque in both states: the sheet behind them is opaque, and a see-through tile read as a
+        // smudge of the page; the chosen one differs by colour and border, not by transparency
+        if (chosen) (if (c.dark) Color(0xFF12324F) else Color(0xFFDCEBFF)) else (if (c.dark) Color(0xFF23252B) else Color(0xFFF1F2F5)),
         com.chethan616.clearpdf.ui.glass.Fluid.quick(), label = "layoutChoice",
     )
     Column(

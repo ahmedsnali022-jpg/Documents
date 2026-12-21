@@ -39,7 +39,7 @@ fun GlassLoader(modifier: Modifier = Modifier, size: Dp = 64.dp, color: Color = 
                 alpha = appear.value.coerceIn(0f, 1f)
             }
             .size(size)
-            .glass(CircleShape, clear.frost, blur = 12.dp)
+            .background(clear.solidPanel, CircleShape)
             .then(if (label != null) Modifier.semantics { contentDescription = label } else Modifier),
         contentAlignment = Alignment.Center,
     ) {

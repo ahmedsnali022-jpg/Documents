@@ -384,7 +384,7 @@ fun BoxScope.CreateDock(
             // the very glass of the Back and menu buttons; the recorder darkens it so its white reads
             .then(
                 if (c.clean) Modifier.cleanFloatingSurface(Capsule)
-                else Modifier.glass(Capsule, c.glass, blur = 3.dp, lensHeight = 14.dp, lensAmount = 26.dp),
+                else Modifier.background(if (c.dark) Color(0xFF17171B) else Color.White, Capsule),
             )
             .graphicsLayer { clip = true; shape = Capsule }
             .drawBehind {

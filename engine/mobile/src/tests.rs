@@ -442,6 +442,27 @@ fn form_scripts_run_when_fields_are_filled_and_buttons_pressed() {
     assert_eq!(big["alerts"], json!(["Big"]), "{big}");
 }
 
+/// Dump a page of a real document as raw RGBA (width, height, then the pixels) so it can be looked
+/// at: `FIXTURE=<path> DUMP=<path> cargo test -p artefact-mobile dump_a_page -- --ignored --nocapture`.
+#[test]
+#[ignore]
+fn dump_a_page() {
+    let Ok(path) = std::env::var("FIXTURE") else { return };
+    let out = std::env::var("DUMP").unwrap_or_else(|_| "/tmp/page.rgba".into());
+    let scale: f32 = std::env::var("DUMP_SCALE").ok().and_then(|v| v.parse().ok()).unwrap_or(2.0);
+    let s = MobileSession::new();
+    let d = s.open(path, None).unwrap();
+    let text = s.page_plain_text(d.id, 0).unwrap();
+    println!("PLAIN TEXT:\n{text}");
+    let img = s.render_page(d.id, 0, scale, None).unwrap();
+    let mut bytes = Vec::with_capacity(8 + img.rgba.len());
+    bytes.extend_from_slice(&img.width.to_le_bytes());
+    bytes.extend_from_slice(&img.height.to_le_bytes());
+    bytes.extend_from_slice(&img.rgba);
+    std::fs::write(&out, bytes).unwrap();
+    println!("WROTE {out} {}x{}", img.width, img.height);
+}
+
 /// A Word document (.docx) holding `text`, written by WordCraft into a fresh folder as `name`.
 fn word_file(text: &str, name: &str) -> String {
     let doc = wordcraft_engine::doc::Document::from_text(text);

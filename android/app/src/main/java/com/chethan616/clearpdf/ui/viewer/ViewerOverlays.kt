@@ -119,10 +119,9 @@ fun BoxScope.Scrubber(doc: OpenDocument, visible: Boolean, top: Dp, bottom: Dp, 
                     .offset { IntOffset(0, y.roundToInt()) }
                     .height(32.dp)
                     .widthIn(min = if (label.length >= 3) 52.dp else 40.dp)
-                    .glass(
-                        shape = RoundedCornerShape(topStart = 16.dp, bottomStart = 16.dp),
-                        wash = if (c.dark) Color(0xFF0D0D10).copy(alpha = 0.64f) else Color.White.copy(alpha = 0.76f),
-                        blur = 2.dp,
+                    .background(
+                        if (c.dark) Color(0xFF17171B) else Color.White,
+                        RoundedCornerShape(topStart = 16.dp, bottomStart = 16.dp),
                     )
                     .pointerInput(doc) {
                         detectTapGestures(onTap = { onTap() })
@@ -349,10 +348,9 @@ private fun InlineNoteBar(hint: String, onDismiss: () -> Unit, onPost: (String) 
         Box(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { onDismiss() } })
         Column(
             Modifier.align(Alignment.BottomCenter).fillMaxWidth().imePadding()
-                .glass(
-                    shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-                    wash = if (c.dark) Color(0xFF0D0D10).copy(alpha = 0.64f) else Color.White.copy(alpha = 0.76f),
-                    blur = 18.dp,
+                .background(
+                    if (c.dark) Color(0xFF17171B) else Color.White,
+                    RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
                 )
                 // with the keyboard down the bar sits above the navigation bar (its glass runs on under
                 // it); with it up, imePadding has already lifted it and this adds nothing (#143)

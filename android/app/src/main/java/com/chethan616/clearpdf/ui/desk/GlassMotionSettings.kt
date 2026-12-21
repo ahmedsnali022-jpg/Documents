@@ -227,7 +227,7 @@ private fun curvePresetNames() = listOf(
 @Composable
 private fun PreviewStage() {
     val c = clear
-    GlassCard(Modifier.padding(horizontal = 16.dp, vertical = 12.dp).fillMaxWidth(), shape = RoundedRectangle(30.dp)) {
+    com.chethan616.clearpdf.ui.glass.SolidCard(Modifier.padding(horizontal = 16.dp, vertical = 12.dp).fillMaxWidth(), shape = RoundedRectangle(30.dp)) {
         Column(Modifier.padding(18.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                 GlassPill(onClick = {}, tint = Candy.Sky, onLongClick = {}) { Text(stringResource(R.string.gm_press_me), style = ClearType.BodyStrong, color = Color.White) }
@@ -386,7 +386,7 @@ private fun SliderRow(
 @Composable
 private fun GraphCard(title: String?, body: String, graph: @Composable () -> Unit) {
     val c = clear
-    GlassCard(Modifier.padding(horizontal = 16.dp, vertical = 10.dp).fillMaxWidth(), shape = RoundedRectangle(28.dp), wash = c.frost, blur = 12.dp) {
+    com.chethan616.clearpdf.ui.glass.SolidCard(Modifier.padding(horizontal = 16.dp, vertical = 10.dp).fillMaxWidth(), shape = RoundedRectangle(28.dp)) {
         Column(Modifier.padding(18.dp)) {
             if (title != null) Text(title, style = ClearType.Title, color = c.ink)
             Text(body, style = ClearType.Caption, color = c.inkSoft, modifier = Modifier.padding(top = 2.dp, bottom = 12.dp))

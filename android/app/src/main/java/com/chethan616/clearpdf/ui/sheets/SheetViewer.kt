@@ -1011,7 +1011,7 @@ fun SheetViewer(vm: AppViewModel, doc: OpenDocument) {
                     // the formula bar: the cell's name, what it holds, and a field to change it
                     Row(
                         Modifier.fillMaxWidth().padding(horizontal = 12.dp).height(48.dp)
-                            .glass(Capsule, wash = Color.White.copy(alpha = 0.12f), blur = 14.dp)
+                            .background(c.solidPanel, Capsule)
                             .padding(horizontal = 6.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {

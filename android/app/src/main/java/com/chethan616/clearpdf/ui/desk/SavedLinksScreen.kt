@@ -307,7 +307,7 @@ private fun LinkRow(title: String, detail: String?, icon: ImageVector, onOpen: (
     val c = clear
     var anchor by remember { mutableStateOf(Rect.Zero) }
     var showing by remember { mutableStateOf(false) }
-    GlassCard(Modifier.fillMaxWidth(), shape = RoundedRectangle(22.dp), wash = c.frost, blur = 8.dp) {
+    com.chethan616.clearpdf.ui.glass.SolidCard(Modifier.fillMaxWidth(), shape = RoundedRectangle(22.dp)) {
         Row(Modifier.padding(start = 14.dp, end = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Row(
                 Modifier.weight(1f).heightIn(min = 60.dp).pressable(onOpen, { showing = true })

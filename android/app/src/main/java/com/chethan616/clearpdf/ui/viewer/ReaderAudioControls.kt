@@ -27,7 +27,8 @@ internal fun ReaderAudioControls() {
     val context = LocalContext.current
     val colors = pdfColors
     val shape = RoundedCornerShape(24.dp)
-    val surface = if (clear.clean) Modifier.background(colors.surface, shape) else Modifier.glass(shape)
+    // opaque, over the page: the words have to be read, not seen through
+    val surface = Modifier.background(colors.surface, shape)
     Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp).then(surface).padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically) {
         Text(track.title, Modifier.weight(1f), style = ClearType.Label, color = colors.text, maxLines = 1, overflow = TextOverflow.Ellipsis)

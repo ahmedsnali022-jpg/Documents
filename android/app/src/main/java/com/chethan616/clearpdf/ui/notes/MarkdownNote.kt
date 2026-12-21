@@ -322,7 +322,7 @@ internal fun MarkdownScreen(vm: AppViewModel, md: OpenedMarkdown) {
         // the toolbar, above the keyboard, the note editor's capsule
         Row(
             Modifier.align(Alignment.BottomCenter).navigationBarsPadding().imePadding().padding(bottom = 14.dp)
-                .glass(Capsule, c.glass, blur = 3.dp, lensHeight = 14.dp, lensAmount = 26.dp)
+                .background(if (c.dark) Color(0xFF17171B) else Color.White, Capsule)
                 .graphicsLayer { clip = true; shape = Capsule }
                 .drawBehind { drawRect(c.capsule, alpha = 0.5f) }
                 .padding(6.dp),

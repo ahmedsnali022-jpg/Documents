@@ -345,7 +345,7 @@ private fun SearchCapsule(query: String, onQuery: (String) -> Unit, clean: Boole
     Row(
         Modifier.padding(horizontal = 16.dp, vertical = 10.dp).fillMaxWidth().height(52.dp)
             // the same liquid glass as the list below it, frosted and dimmed so the words read (#158)
-            .then(if (clean) Modifier.background(c.solidPanel, Capsule) else Modifier.glass(Capsule, blur = 10.dp, dim = glassDim()))
+            .background(c.solidPanel, Capsule)
             .padding(start = 18.dp, end = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
