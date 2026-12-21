@@ -206,7 +206,7 @@ private fun jakarta(weight: Int, italic: Boolean = false) = FontFamily(
 )
 
 /** Outfit (OFL), the interface's face (the mock's): a geometric sans at one weight of its variable axis. */
-private fun outfit(weight: Int) = FontFamily(
+internal fun outfit(weight: Int) = FontFamily(
     Font(R.font.outfit, FontWeight(weight), FontStyle.Normal, variationSettings = FontVariation.Settings(FontVariation.weight(weight))),
 )
 

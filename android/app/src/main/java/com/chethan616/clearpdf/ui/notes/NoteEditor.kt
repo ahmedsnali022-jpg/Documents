@@ -149,6 +149,11 @@ fun NoteEditor(vm: AppViewModel, id: String) {
     val bodyFocus = remember { FocusRequester() }
     var menu by remember { mutableStateOf(false) }
     var anchor by remember { mutableStateOf(Rect.Zero) }
+    // the note's own paper, type and ink, kept for the next note
+    val lookState = rememberNoteLook()
+    val look = lookState.look
+    var lookOpen by remember(id) { mutableStateOf(false) }
+    if (lookOpen) NoteLookSheet(lookState) { lookOpen = false }
     val isList = note.kind == NoteKind.List
     // a thought of the day not yet written on: its words show, with a line inviting you to go on
     val seed = remember(id) { note.title to note.body }
@@ -162,6 +167,7 @@ fun NoteEditor(vm: AppViewModel, id: String) {
     LaunchedEffect(id) { if (note.isEmpty) runCatching { titleFocus.requestFocus() } }
 
     Box(Modifier.fillMaxSize()) {
+        look.brush()?.let { b -> Box(Modifier.fillMaxSize().background(b)) }
         ReadingVeil()
         LazyColumn(
             Modifier.fillMaxSize().screenColumn().imePadding(),
@@ -174,6 +180,10 @@ fun NoteEditor(vm: AppViewModel, id: String) {
                         com.chethan616.clearpdf.ui.glass.GlassBackButton({ vm.closeNote() })
                         Spacer(Modifier.weight(1f))
                         com.chethan616.clearpdf.ui.glass.HeaderGlassButton(
+                            onClick = { lookOpen = true }, label = stringResource(R.string.note_look_title),
+                        ) { GlassIcon(LucideIcons.Palette, null, Modifier.size(20.dp)) }
+                        Spacer(Modifier.width(8.dp))
+                        com.chethan616.clearpdf.ui.glass.HeaderGlassButton(
                             onClick = { menu = true }, label = stringResource(R.string.common_more_options),
                             modifier = Modifier.onGloballyPositioned { anchor = it.boundsInWindow() },
                         ) { GlassIcon(LucideIcons.Ellipsis, null, Modifier.size(20.dp)) }
@@ -183,7 +193,10 @@ fun NoteEditor(vm: AppViewModel, id: String) {
             item(key = "title") {
                 BasicTextField(
                     title, { title = it },
-                    textStyle = ClearType.Headline.copy(fontSize = 34.sp, lineHeight = 40.sp, fontWeight = FontWeight.ExtraBold, color = c.ink, shadow = legibleShadow(c)),
+                    textStyle = ClearType.Headline.copy(
+                        fontSize = 34.sp, lineHeight = 40.sp, fontWeight = FontWeight.ExtraBold,
+                        color = look.inkColour(c.ink), fontFamily = look.fontFamily(), shadow = legibleShadow(c),
+                    ),
                     cursorBrush = SolidColor(Candy.Sky),
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Next),
                     keyboardActions = KeyboardActions(onNext = {
@@ -256,7 +269,11 @@ fun NoteEditor(vm: AppViewModel, id: String) {
                 }
             } else {
                 item(key = "body") {
-                    val style = ClearType.Body.copy(fontSize = 18.sp, lineHeight = 30.sp, color = c.ink.copy(alpha = 0.94f), shadow = legibleShadow(c))
+                    val style = ClearType.Body.copy(
+                        fontSize = 18.sp, lineHeight = 30.sp,
+                        color = look.inkColour(c.ink).copy(alpha = 0.94f), fontFamily = look.fontFamily(),
+                        shadow = legibleShadow(c),
+                    )
                     val linkColor = if (c.clean) c.tone(Tone.Paper).accent else Candy.Sky
                     val linked = remember(id, body.text, bodyFocused, c.ink, linkColor) {
                         val links = if (bodyFocused) emptyList() else noteWebLinks(body.text)

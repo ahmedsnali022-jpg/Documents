@@ -2067,4 +2067,26 @@
     <string name="trash_expires">Recoverable until %1$s</string>
     <string name="trash_title_count">Recently Deleted (%1$d)</string>
     <string name="copy_choose_different_file">Choose a different file to save the copy.</string>
+
+    <!-- A note's own look: paper, type and ink -->
+    <string name="note_look_title">Note look</string>
+    <string name="note_look_body">Paper, type and ink. The next note opens the same way.</string>
+    <string name="note_look_paper">Paper</string>
+    <string name="note_look_type">Type</string>
+    <string name="note_look_ink">Ink</string>
+    <string name="note_paper_app">App</string>
+    <string name="note_paper_cream">Cream</string>
+    <string name="note_paper_mint">Mint</string>
+    <string name="note_paper_blush">Blush</string>
+    <string name="note_paper_night">Night</string>
+    <string name="note_paper_warm">Warm</string>
+    <string name="note_paper_cool">Cool</string>
+    <string name="note_font_system">System</string>
+    <string name="note_font_serif">Serif</string>
+    <string name="note_font_grotesque">Sans</string>
+    <string name="note_font_mono">Mono</string>
+    <string name="note_ink_auto">Auto</string>
+    <string name="note_ink_ink">Ink</string>
+    <string name="note_ink_sky">Sky</string>
+    <string name="note_ink_tomato">Red</string>
 </resources>
