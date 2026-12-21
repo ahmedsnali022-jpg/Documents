@@ -111,85 +111,37 @@ private fun accentAt(position: Float): Color {
 @Composable
 fun Onboarding(vm: AppViewModel, pager: PagerState = rememberPagerState { WelcomePages }) {
     val c = clear
-    val scope = rememberCoroutineScope()
-    val haptics = com.chethan616.clearpdf.ui.glass.LocalHaptics.current
-    LaunchedEffect(pager) {
-        var first = true
-        androidx.compose.runtime.snapshotFlow { pager.currentPage }.collect {
-            if (!first) haptics?.play(com.chethan616.clearpdf.ui.glass.Feel.Tick)
-            first = false
-        }
-    }
-    // on a wider screen, a phone-sized column in the middle: its cards and Continue were spread
-    // to the screen's edges (#157); on a phone the full width, as before
+    // One screen, not four: his name, his icon, one line about what it does, and the way in. The
+    // pages that showed a desk, a set of tools and a promise were cards on cards, and he asked for
+    // them to go the same way the home screen's did.
     Box(Modifier.fillMaxSize().screenColumn(600.dp)) {
-        HorizontalPager(pager, Modifier.fillMaxSize(), beyondViewportPageCount = 1) { page ->
-            // how far this page is from the middle, read only while drawing: a swipe moves the
-            // pages and their cards without recomposing a thing
-            val offset = remember(pager, page) { { (pager.currentPage - page) + pager.currentPageOffsetFraction } }
-            // a page that is out of sight and not about to be: its mascot stops redrawing
-            val idle = remember(pager, page) { derivedStateOf { !pager.isScrollInProgress && pager.currentPage != page } }
-            Column(
-                Modifier.fillMaxSize().graphicsLayer {
-                    // pages slide exactly with the finger (no drift of their own: that pulled the
-                    // neighbours into view at rest); depth comes from the cards' own sway
-                    alpha = 1f - offset().absoluteValue.coerceIn(0f, 1f) * 0.6f
-                    compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha
-                },
-            ) {
-                Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
-                // the band Skip lives in: nothing of a page is ever laid under it
-                Spacer(Modifier.height(SkipBand))
-                Box(Modifier.fillMaxWidth().weight(1f)) {
-                    when (page) {
-                        0 -> Hello(offset, idle)
-                        1 -> OneDesk(offset)
-                        2 -> PdfTools(offset)
-                        else -> Promise(offset, idle)
-                    }
-                }
-                Spacer(Modifier.height(150.dp))
-            }
-        }
-
-        // skip, top right, in its own band, a glass chip like Back and More; it fades out as the last
-        // page arrives (read while drawing)
-        GlassChip(
-            onClick = { if (pager.currentPage < WelcomePages - 1) vm.finishOnboarding() },
-            modifier = Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(top = 4.dp, end = 14.dp)
-                .graphicsLayer {
-                    val at = pager.currentPage + pager.currentPageOffsetFraction
-                    alpha = (1f - (at - (WelcomePages - 2)).coerceIn(0f, 1f))
-                    compositingStrategy = CompositingStrategy.ModulateAlpha
-                },
-            height = 36.dp,
-            ink = c.hero,
-            tap = Feel.Fall,
-            contentPadding = PaddingValues(horizontal = 18.dp),
-        ) {
-            Text(stringResource(R.string.welcome_skip), style = ClearType.BodyStrong, color = c.hero)
-        }
-
-        // the dots and the button
         Column(
-            Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(start = 24.dp, end = 24.dp, bottom = 24.dp).fillMaxWidth(),
+            Modifier.fillMaxSize().navigationBarsPadding().padding(horizontal = 28.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Dots(pager)
-            Spacer(Modifier.height(22.dp))
-            val last = pager.currentPage == WelcomePages - 1
-            // the button takes each page's colour and blends into the next with the swipe (read while drawing)
-            val accent = remember(pager) { { accentAt(pager.currentPage + pager.currentPageOffsetFraction) } }
+            Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
+            Spacer(Modifier.weight(1f))
+            Image(painterResource(R.mipmap.ic_filebox), null, Modifier.size(128.dp))
+            Spacer(Modifier.height(28.dp))
+            Text(stringResource(R.string.app_name), style = ClearType.Hero, color = c.hero, textAlign = TextAlign.Center)
+            Spacer(Modifier.height(12.dp))
+            Text(
+                stringResource(R.string.welcome_body),
+                style = ClearType.Body,
+                color = c.inkSoft,
+                textAlign = TextAlign.Center,
+            )
+            Spacer(Modifier.weight(1f))
             GlassPill(
-                onClick = { if (last) { haptics?.play(Feel.Confirm); vm.finishOnboarding() } else scope.launch { pager.animateScrollToPage(pager.currentPage + 1, animationSpec = Fluid.push()) } },
-                tintAt = accent,
-                tap = if (last) null else Feel.Tap,
+                onClick = { vm.finishOnboarding() },
+                tintAt = { Candy.Sky },
                 height = 58.dp,
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Text(stringResource(if (last) R.string.welcome_start else R.string.welcome_next), style = ClearType.BodyStrong.copy(fontSize = 17.sp), color = Color.White)
+                Text(stringResource(R.string.welcome_start), style = ClearType.BodyStrong.copy(fontSize = 17.sp), color = Color.White)
                 Icon(LucideIcons.ChevronRight, null, tint = Color.White, modifier = Modifier.size(20.dp))
             }
+            Spacer(Modifier.height(26.dp))
         }
     }
 }

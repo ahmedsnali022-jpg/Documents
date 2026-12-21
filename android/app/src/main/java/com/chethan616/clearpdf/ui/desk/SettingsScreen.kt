@@ -523,7 +523,7 @@ private fun AppFooter(vm: AppViewModel) {
             .pointerInput(version) { detectTapGestures(onLongPress = { clipboard.setText(AnnotatedString(version)); vm.tell(copied) }) },
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Image(painterResource(R.drawable.artefact_logo), null, Modifier.size(44.dp))
+        Image(painterResource(R.mipmap.ic_filebox), null, Modifier.size(44.dp))
         Spacer(Modifier.height(8.dp))
         Text(stringResource(R.string.app_name), style = ClearType.BodyStrong, color = c.ink)
         Text(version, style = ClearType.Caption, color = c.inkSoft)

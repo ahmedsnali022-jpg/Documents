@@ -204,7 +204,7 @@ fun WhatsNew(vm: AppViewModel) {
 private fun NewsHello(vm: AppViewModel, sway: () -> Float, idle: State<Boolean>) {
     val c = clear
     Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
-        Image(painterResource(R.drawable.artefact_logo), null, Modifier.padding(top = 4.dp).size(72.dp).flyIn(0f, Offset(0f, -40f), 0, sway))
+        Image(painterResource(R.mipmap.ic_filebox), null, Modifier.padding(top = 4.dp).size(72.dp).flyIn(0f, Offset(0f, -40f), 0, sway))
         Spacer(Modifier.height(8.dp))
         Column(
             Modifier.fillMaxWidth().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }.padding(start = 26.dp, end = 26.dp, bottom = 14.dp),

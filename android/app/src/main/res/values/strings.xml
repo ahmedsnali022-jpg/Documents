@@ -2090,4 +2090,5 @@
     <string name="note_ink_sky">Sky</string>
     <string name="note_ink_tomato">Red</string>
     <string name="notes_saved_in">Saved in %1$s</string>
+    <string name="welcome_body">Your files in one place: open them, read them, mark them up and keep them.</string>
 </resources>
