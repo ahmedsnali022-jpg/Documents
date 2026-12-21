@@ -820,7 +820,7 @@
     <string name="desk_filter_pdfs">ملفات PDF</string>
     <string name="desk_filter_images">الصور</string>
     <string name="desk_filter_audio">الصوت</string>
-    <string name="desk_title_all">أعمالك</string>
+    <string name="desk_title_all" translatable="false">FileBox</string>
     <string name="desk_title_notes">ملاحظاتك</string>
     <string name="desk_title_todo">قوائم المهام</string>
     <string name="desk_title_pdfs">ملفات PDF لديك</string>

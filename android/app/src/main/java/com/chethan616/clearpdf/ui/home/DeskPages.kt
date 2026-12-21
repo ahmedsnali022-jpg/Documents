@@ -642,11 +642,7 @@ fun TodayScreen(vm: AppViewModel) {
             // the desk's own header: its mark (a tap goes back to the desk) and its menu button
             DeskHeaderRow(
                 leading = {
-                    androidx.compose.foundation.Image(
-                        androidx.compose.ui.res.painterResource(R.drawable.artefact_mark), stringResource(R.string.app_name),
-                        colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(clear.hero),
-                        modifier = Modifier.height(50.dp).width(56.dp).pressable({ vm.closeDeskPage() }, pressedScale = 0.94f),
-                    )
+                    com.chethan616.clearpdf.ui.glass.GlassBackButton({ vm.closeDeskPage() })
                 },
                 trailing = {
                     MorphButton(

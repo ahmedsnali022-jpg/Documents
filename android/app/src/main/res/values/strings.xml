@@ -1467,7 +1467,7 @@
     <string name="desk_filter_pdfs">PDFs</string>
     <string name="desk_filter_images">Images</string>
     <string name="desk_filter_audio">Audio</string>
-    <string name="desk_title_all">Your FileBoxs</string>
+    <string name="desk_title_all" translatable="false">FileBox</string>
     <string name="desk_title_notes">Your Notes</string>
     <string name="desk_title_todo">To-Do Lists</string>
     <string name="desk_title_pdfs">Your PDFs</string>
