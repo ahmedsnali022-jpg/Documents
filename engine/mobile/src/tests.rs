@@ -826,10 +826,10 @@ fn a_tap_on_an_rtl_line_follows_the_visual_order() {
     let y = (r[1] + r[3]) / 2.0;
     let at_left = s.word_paragraph_at(id, 0, r[0] + 0.5, y).unwrap().unwrap().offset;
     let at_right = s.word_paragraph_at(id, 0, r[2] - 0.5, y).unwrap().unwrap().offset;
-    // "Second" starts the second paragraph, which is 0 characters in; in a right-to-left line its
-    // right edge is where the word begins and its left edge is where it ends
-    assert_eq!(at_right, 0, "the right edge is the start of the word in an RTL line");
-    assert_eq!(at_left, 6, "the left edge is the end of it");
+    // Latin words keep their own left-to-right order inside a right-to-left paragraph, only the
+    // line as a whole is flush right: the word's left edge is its start and its right edge is its end
+    assert_eq!(at_left, 0, "the left edge is the start of the word");
+    assert_eq!(at_right, 6, "the right edge is the end of it");
 }
 
 /// A tap in a mixed line lands where it was put, not at the line's start: the offset has to be a
