@@ -184,15 +184,18 @@ impl WordDocument {
         if let Some((page, x, y)) = *self.tap.lock().unwrap_or_else(PoisonError::into_inner) {
             self.run("caret.set", &serde_json::json!({ "page": page, "x": x, "y": y }))?;
         }
-        // the paragraph around the caret, selected without its mark: the mark is what ends it, and
-        // replacing that would run it into the paragraph after it
+        // the paragraph around the caret, then only its own text: from the paragraph's start to its
+        // end, not the mark that ends it. Trimming the mark off by its character failed in a
+        // right-to-left paragraph, where the mark is not the last thing the selection reads back.
         self.run("select.paragraph", &serde_json::json!({}))?;
-        let trailing = {
-            let s = self.lock();
-            s.session.selected_text().chars().rev().take_while(|c| *c == '\n' || *c == '\r').count()
-        };
-        for _ in 0..trailing {
-            self.run("caret.left", &serde_json::json!({ "extend": true }))?;
+        {
+            let mut s = self.lock();
+            let anchor = s.session.sel.anchor.clone();
+            if let Some(p) = s.session.doc.para_at(&anchor) {
+                let len = p.len();
+                let focus = wordcraft_engine::doc::Pos { off: len, ..anchor.clone() };
+                s.session.sel = wordcraft_engine::Selection { anchor, focus };
+            }
         }
         self.run("text.insert", &serde_json::json!({ "text": text }))?;
         Ok(())
