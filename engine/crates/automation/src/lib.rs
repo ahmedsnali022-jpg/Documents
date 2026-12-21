@@ -1857,9 +1857,9 @@ impl Automation {
         let (w, h) = pdfcraft_organize::size_points(size)
             .ok_or_else(|| ToolError::InvalidArgs(format!("page_size must be A4, A5, A3, Letter or Legal, not {size:?}")))?;
         let margin = a.opt_num("margin")?.unwrap_or(18.0);
-        let mut doc = pdfcraft_cos::Document::open(bytes)?;
-        pdfcraft_organize::fit_pages(&mut doc, w, h, margin)?;
-        let fitted = std::sync::Arc::new(pdfcraft_cos::write_full(&doc, &pdfcraft_cos::SaveOptions::default())?);
+        let mut doc = pdfcraft_cos::Document::open(bytes).map_err(failed)?;
+        pdfcraft_organize::fit_pages(&mut doc, w, h, margin).map_err(failed)?;
+        let fitted = std::sync::Arc::new(pdfcraft_cos::write_full(&doc, &pdfcraft_cos::SaveOptions::default()).map_err(failed)?);
         self.deliver(a, "Combined", fitted)
     }
 
