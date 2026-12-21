@@ -4518,6 +4518,9 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             FileTool.PageNumbers -> openPageNumbers(doc)
             FileTool.Watermark -> openWatermark(doc)
             FileTool.Resize -> openResize(doc)
+            // PDF to images is its own tool: the pages grid, set to save pictures
+            FileTool.Images -> exportImages(doc, if (lastImageFormat == "png") "png" else "jpg")
+            FileTool.OfficeToPdf -> if (doc.isOffice) exportOffice(doc, "pdf") else tell(text(R.string.msg_pdf_already))
             FileTool.Ocr -> recognizeText(doc)
             FileTool.ToText -> exportDocument(doc, "txt")
             FileTool.FindFields -> detectFields(doc)

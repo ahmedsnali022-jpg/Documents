@@ -1698,4 +1698,9 @@
     <string name="tool_picture">صورة</string>
     <string name="tool_sticker">استيكر</string>
     <string name="sticker_tap">اضغط على الصفحة في مكان الاستيكر</string>
+    <string name="tool_pdf_to_images">PDF إلى صور</string>
+    <string name="home_about_pdf_to_images">كل صفحة تُحفظ كصورة</string>
+    <string name="tool_office_to_pdf">Office إلى PDF</string>
+    <string name="home_about_office_to_pdf">ملف Word أو Excel أو PowerPoint يتحول إلى PDF</string>
+    <string name="msg_pdf_already">هذا الملف PDF بالفعل.</string>
 </resources>

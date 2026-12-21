@@ -100,6 +100,9 @@ object ToolCatalog {
     val PageNumbers = ToolDef("numbers", LucideIcons.Hash, R.string.tool_page_numbers, R.string.home_about_page_numbers, Candy.Sky, setOf("Edit")) { it.toolForFile(FileTool.PageNumbers) }
     val Watermark = ToolDef("watermark", LucideIcons.Droplet, R.string.tool_watermark, R.string.home_about_watermark, Candy.Grape, setOf("Edit")) { it.toolForFile(FileTool.Watermark) }
     val Resize = ToolDef("resize", LucideIcons.Maximize, R.string.tool_resize, R.string.home_about_resize, Candy.Tangerine, setOf("Edit")) { it.toolForFile(FileTool.Resize) }
+    /** A PDF's pages out as pictures, and a Word, Excel or PowerPoint file in as a PDF. */
+    val PdfToImages = ToolDef("pdf2images", LucideIcons.Images, R.string.tool_pdf_to_images, R.string.home_about_pdf_to_images, Candy.Mint, setOf("Convert")) { it.toolForFile(FileTool.Images) }
+    val OfficeToPdf = ToolDef("office2pdf", LucideIcons.FileOutput, R.string.tool_office_to_pdf, R.string.home_about_office_to_pdf, Candy.Grape, setOf("Convert")) { it.toolForFile(FileTool.OfficeToPdf) }
     val Compress = ToolDef("compress", LucideIcons.FileArchive, R.string.common_tool_compress, R.string.home_about_compress, Candy.Mint, setOf("Convert")) { it.toolForFile(FileTool.Compress) }
     val Export = ToolDef("export", LucideIcons.FileOutput, R.string.common_tool_export, R.string.home_about_export, Candy.Tangerine, setOf("Convert")) { it.toolForFile(FileTool.Export) }
     // one tool for a PDF's password: set one, or take it off for good
@@ -116,7 +119,7 @@ object ToolCatalog {
     // is a tile of its own
     val Codes = ToolDef("codes", LucideIcons.QrCodeScanner, R.string.code_title, R.string.code_about, Candy.Sky, setOf("Create", "Read")) { it.toolScreen = com.chethan616.clearpdf.ui.ToolScreen.Codes }
     // Photos to PDF sits beside Combine files: both turn several files into one document
-    val All = listOf(Edit, FillSign, Codes, Scan, Combine, Photos, Split, PageNumbers, Watermark, Resize, Comment, ReadAloud, Organize, Compress, Export, Crop, Trim, Protect, Create, EditPhoto)
+    val All = listOf(Edit, FillSign, Codes, Scan, Combine, Photos, Split, PageNumbers, Watermark, Resize, PdfToImages, OfficeToPdf, Comment, ReadAloud, Organize, Compress, Export, Crop, Trim, Protect, Create, EditPhoto)
 }
 
 /**

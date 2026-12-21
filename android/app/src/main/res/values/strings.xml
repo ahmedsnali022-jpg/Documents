@@ -2147,4 +2147,9 @@
     <string name="tool_picture">Picture</string>
     <string name="tool_sticker">Sticker</string>
     <string name="sticker_tap">Tap the page where the sticker goes</string>
+    <string name="tool_pdf_to_images">PDF to images</string>
+    <string name="home_about_pdf_to_images">Every page saved as a picture</string>
+    <string name="tool_office_to_pdf">Office to PDF</string>
+    <string name="home_about_office_to_pdf">A Word, Excel or PowerPoint file turned into a PDF</string>
+    <string name="msg_pdf_already">That file is already a PDF.</string>
 </resources>
