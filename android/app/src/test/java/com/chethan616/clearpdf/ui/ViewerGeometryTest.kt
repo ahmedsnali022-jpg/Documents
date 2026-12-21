@@ -35,6 +35,33 @@ class ViewerGeometryTest {
         assertTrue(portrait.map { it.key }.intersect(landscape.map { it.key }.toSet()).isEmpty())
     }
 
+    /**
+     * A tap inside a word reaches the engine as the same page point the paragraph's own box is
+     * drawn at, whatever the zoom or scroll: the tap is mapped back to the page and the box mapped
+     * forward again, and the two must meet. This is the mapping Word editing and Add text use, so a
+     * caret that lands somewhere else starts here.
+     */
+    @Test
+    fun aTapInsideAWordReachesTheSamePagePointAtAnyZoomOrScroll() {
+        val setups: List<ViewerState.() -> Unit> = listOf(
+            {},
+            { zoomTo(2.2f, Offset(300f, 500f)) },
+            { scrollBy(0f, 900f) },
+            { zoomTo(0.7f, Offset(100f, 100f)); scrollBy(120f, 40f) },
+        )
+        for ((index, setup) in setups.withIndex()) {
+            val viewer = state(listOf(letter, letter))
+            viewer.setup()
+            // a point well inside the first page's text area
+            val (x, y) = 200f to 300f
+            val back = viewer.screenToPage(viewer.pageToScreen(0, x, y))
+            assertNotNull("setup $index lost the page", back)
+            assertEquals("setup $index: page", 0, back!!.page)
+            assertEquals("setup $index: x", x, back.x, 0.5f)
+            assertEquals("setup $index: y", y, back.y, 0.5f)
+        }
+    }
+
     @Test
     fun linkDragBackwardsOnZoomedLandscapePageKeepsItsPageCoordinates() {
         val viewer = state(listOf(letter, landscape))
