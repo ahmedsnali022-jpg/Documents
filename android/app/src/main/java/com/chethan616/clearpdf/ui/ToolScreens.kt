@@ -554,6 +554,7 @@ fun ToolScreenHost(vm: AppViewModel, screen: ToolScreen) {
         is ToolScreen.Combine -> CombineScreen(vm)
         is ToolScreen.Protect -> ProtectScreen(vm, screen.doc)
         is ToolScreen.Crop -> CropScreen(vm, screen.doc)
+        is ToolScreen.Trim -> TrimScreen(vm, screen.doc)
         is ToolScreen.Export -> ExportScreen(vm, screen.doc)
         is ToolScreen.Split -> SplitScreen(vm, screen.doc)
         ToolScreen.Codes -> GlassToolBackground { com.chethan616.clearpdf.ui.qr.CodeToolkit(vm) }
@@ -808,6 +809,127 @@ fun CropScreen(vm: AppViewModel, doc: OpenDocument) {
                 Spacer(Modifier.width(10.dp))
                 com.chethan616.clearpdf.ui.glass.GlassPill(onClick = { if (changed) rect = floatArrayOf(0f, 0f, 1f, 1f) }, height = 40.dp, horizontalPadding = 14.dp) {
                     Text(stringResource(R.string.tools_reset), style = com.chethan616.clearpdf.ui.theme.ClearType.BodyStrong, color = if (changed) ink.ink else ink.inkFaint)
+                }
+            }
+        }
+    }
+}
+
+
+/**
+ * Trim the white margin off pages: the page as it is, the margin the chosen level would take
+ * dimmed, and Before / After so he can see what he would get. Four levels, this page or all of
+ * them; nothing changes until Trim.
+ */
+@Composable
+fun TrimScreen(vm: AppViewModel, doc: OpenDocument) {
+    val c = pdfColors
+    var page by remember { mutableStateOf(doc.viewer.currentPage) }
+    var allPages by remember { mutableStateOf(false) }
+    var level by remember { mutableStateOf("medium") }
+    var after by remember { mutableStateOf(false) }
+    // the trim as fractions of the page: left, top, right, bottom (null until it is measured)
+    var rect by remember { mutableStateOf<FloatArray?>(null) }
+    var bitmap by remember(page) { mutableStateOf<ImageBitmap?>(null) }
+    val p = doc.info.pages.getOrNull(page)
+    LaunchedEffect(page) {
+        val eng = vm.engine ?: return@LaunchedEffect
+        val info = p ?: return@LaunchedEffect
+        val scale = 1200f / maxOf(info.width, info.height).coerceAtLeast(1f)
+        bitmap = runCatching { withContext(eng.thumbnails) { eng.session.renderPage(doc.id, page.toUInt(), scale, null).toBitmap().asImageBitmap() } }.getOrNull()
+    }
+    // what the level would keep on the page shown
+    LaunchedEffect(page, level) {
+        rect = null
+        vm.runTool(doc, "page_trim", mapOf("level" to level, "apply" to false, "pages" to listOf(page + 1))) { r ->
+            val a = r.optJSONArray("rects")?.optJSONArray(0)
+            rect = if (a != null && a.length() == 4) floatArrayOf(a.getDouble(0).toFloat(), a.getDouble(1).toFloat(), a.getDouble(2).toFloat(), a.getDouble(3).toFloat()) else null
+        }
+    }
+    val ready = rect != null
+    ToolScaffold(
+        stringResource(if (allPages) R.string.tools_all_pages else R.string.trim_title),
+        { vm.toolScreen = null },
+        null,
+        false,
+        {},
+        viewerBands = true,
+        trailing = {
+            ActionPill(stringResource(R.string.common_tool_trim), ready, {
+                vm.trim(doc, if (allPages) null else page, level)
+            })
+        },
+    ) {
+        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).then(com.chethan616.clearpdf.ui.glass.washPanel()), contentAlignment = Alignment.Center) {
+            val info = p ?: return@BoxWithConstraints
+            val ratio = info.width / info.height.coerceAtLeast(1f)
+            val margin = 32f
+            val boxW = minOf(maxWidth.value - 2 * margin, (maxHeight.value - 2 * margin) * ratio).coerceAtLeast(1f)
+            val boxH = boxW / ratio
+            Box(Modifier.size(boxW.dp, boxH.dp).background(Color.White)) {
+                val r = rect
+                if (after && r != null) {
+                    androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+                        val img = bitmap ?: return@Canvas
+                        val sx = (r[0] * img.width).roundToInt().coerceIn(0, img.width - 1)
+                        val sy = (r[1] * img.height).roundToInt().coerceIn(0, img.height - 1)
+                        val sw = ((r[2] - r[0]) * img.width).roundToInt().coerceIn(1, img.width - sx)
+                        val sh = ((r[3] - r[1]) * img.height).roundToInt().coerceIn(1, img.height - sy)
+                        drawImage(
+                            img,
+                            srcOffset = androidx.compose.ui.unit.IntOffset(sx, sy),
+                            srcSize = androidx.compose.ui.unit.IntSize(sw, sh),
+                            dstOffset = androidx.compose.ui.unit.IntOffset(0, 0),
+                            dstSize = androidx.compose.ui.unit.IntSize(size.width.roundToInt(), size.height.roundToInt()),
+                        )
+                    }
+                } else {
+                    bitmap?.let { Image(it, null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds) }
+                    if (r != null) {
+                        androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+                            val l = r[0] * size.width
+                            val t = r[1] * size.height
+                            val rr = r[2] * size.width
+                            val b = r[3] * size.height
+                            val dim = Color.Black.copy(alpha = 0.45f)
+                            drawRect(dim, Offset(0f, 0f), Size(size.width, t))
+                            drawRect(dim, Offset(0f, b), Size(size.width, size.height - b))
+                            drawRect(dim, Offset(0f, t), Size(l, b - t))
+                            drawRect(dim, Offset(rr, t), Size(size.width - rr, b - t))
+                            drawRect(c.toolAccent, Offset(l, t), Size(rr - l, b - t), style = Stroke(2.dp.toPx()))
+                        }
+                    }
+                }
+            }
+        }
+        // the level, and Before / After
+        com.chethan616.clearpdf.ui.glass.WashPanel(Modifier.padding(horizontal = 16.dp, vertical = 6.dp).fillMaxWidth()) {
+            Row(Modifier.fillMaxWidth().height(58.dp).padding(horizontal = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                for ((key, label) in listOf(
+                    "light" to R.string.trim_light,
+                    "medium" to R.string.trim_medium,
+                    "strong" to R.string.trim_strong,
+                    "content" to R.string.trim_content,
+                )) {
+                    com.chethan616.clearpdf.ui.glass.GlassChip(
+                        onClick = { level = key; after = false },
+                        fill = { if (level == key) com.chethan616.clearpdf.ui.theme.Candy.Lemon else Color.Unspecified },
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp),
+                    ) { Text(stringResource(label), style = com.chethan616.clearpdf.ui.theme.ClearType.BodyStrong, color = com.chethan616.clearpdf.ui.theme.clear.ink, maxLines = 1) }
+                }
+            }
+        }
+        com.chethan616.clearpdf.ui.glass.WashPanel(Modifier.padding(horizontal = 16.dp, vertical = 6.dp).fillMaxWidth()) {
+            Row(Modifier.fillMaxWidth().height(58.dp).padding(start = 18.dp, end = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.tools_all_pages), style = com.chethan616.clearpdf.ui.theme.ClearType.BodyStrong, color = com.chethan616.clearpdf.ui.theme.clear.ink, modifier = Modifier.weight(1f))
+                com.chethan616.clearpdf.ui.glass.GlassToggle(allPages, { allPages = it })
+                Spacer(Modifier.width(10.dp))
+                com.chethan616.clearpdf.ui.glass.GlassPill(onClick = { after = !after }, height = 40.dp, horizontalPadding = 14.dp) {
+                    Text(
+                        stringResource(if (after) R.string.trim_after else R.string.trim_before),
+                        style = com.chethan616.clearpdf.ui.theme.ClearType.BodyStrong,
+                        color = com.chethan616.clearpdf.ui.theme.clear.ink,
+                    )
                 }
             }
         }

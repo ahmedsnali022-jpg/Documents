@@ -1590,6 +1590,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         toolScreen = ToolScreen.Create
     }
     fun openCrop(doc: OpenDocument) { toolScreen = ToolScreen.Crop(doc) }
+    fun openTrim(doc: OpenDocument) { toolScreen = ToolScreen.Trim(doc) }
     fun startScan() { toolScreen = ToolScreen.Scan }
 
     val importedOcr = ImportedOcr(getApplication())
@@ -2926,6 +2927,19 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
                 toolScreen = null
                 tell(text(if (page == null) R.string.msg_crop_all else R.string.msg_crop_page))
             }
+        }
+    }
+
+    /** Trim the white margin off [page] (or every page) at [level]: measured first, so what he
+     *  saw in the preview is what he gets, and undoable like any other edit. */
+    fun trim(doc: OpenDocument, page: Int?, level: String) {
+        val args = mutableMapOf<String, Any?>("level" to level)
+        if (page != null) args["pages"] = listOf(page + 1)
+        runTool(doc, "page_trim", args) { r ->
+            toolScreen = null
+            val n = r.optInt("trimmed", 0)
+            if (n == 0) tell(text(R.string.msg_trim_none))
+            else tell(getApplication<Application>().resources.getQuantityString(R.plurals.msg_trimmed, n, n))
         }
     }
 
@@ -4417,6 +4431,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             FileTool.Split -> if (doc.isOffice) tell(text(R.string.msg_split_pdf_only)) else toolScreen = ToolScreen.Split(doc)
             FileTool.Protect -> openProtect(doc)
             FileTool.Crop -> openCrop(doc)
+            FileTool.Trim -> openTrim(doc)
             FileTool.Ocr -> recognizeText(doc)
             FileTool.ToText -> exportDocument(doc, "txt")
             FileTool.FindFields -> detectFields(doc)

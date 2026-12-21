@@ -974,6 +974,21 @@ pub fn tools() -> Vec<ToolDef> {
             &["doc"],
         )),
         t(
+            "page_trim",
+            "Trim white margins",
+            "Trim the white margin off pages: each page's content (text, images, drawing and annotations) is measured, the level's margin is kept around it, and the page's crop box moves there, so the page's text stays text and nothing is rasterised. level: light (generous margin kept), medium (default), strong (tight) or content (a hair of margin). apply: false only measures, for a preview. A page with no content and a page already tight are left alone, and no page is ever cut to nothing. Undoable.",
+        )
+        .cmd("page.trim")
+        .with(schema(
+            json!({
+                "doc": doc(),
+                "pages": pages("to trim (default: all)"),
+                "level": { "type": "string", "enum": ["light", "medium", "strong", "content"] },
+                "apply": { "type": "boolean", "description": "Trim (default true), or only measure and report." },
+            }),
+            &["doc"],
+        )),
+        t(
             "doc_header_footer",
             "Add header and footer",
             "Add a header and/or footer to pages. Text boxes: header_left/center/right, footer_left/center/right. Tokens: <<1>> page number, <<n>> page count, <<1 of n>>, <<Page 1 of n>>, <<1/n>>, dates <<m/d/yyyy>> <<yyyy-mm-dd>> <<mmmm d, yyyy>> (and more), Bates <<Bates Number#6#1#PREFIX#SUFFIX>>. shrink: true scales the page content down evenly into the room the header and footer leave free, so they don't cover it. font: Helvetica (default), Times or Courier. replace: true swaps out existing ones (Update). Undoable.",
