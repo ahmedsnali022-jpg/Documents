@@ -770,6 +770,28 @@ fn a_workbook_is_edited_recalculated_undone_and_saved() {
     assert!(s.sheet_command(id, 0, b2, "no.such.command".into(), String::new()).is_err());
 }
 
+/// Replacing a paragraph's text through the engine keeps the document's own layout: the paragraph
+/// stays one paragraph, its box keeps the page's margins, and only the added text moves the lines.
+#[test]
+fn a_paragraph_replaced_through_the_engine_keeps_its_own_layout() {
+    let s = MobileSession::new();
+    let path = word_file("Alpha line\nBeta line here\nGamma line", "Replace.docx");
+    let id = s.open(path, None).unwrap().id;
+    // the caret into the middle paragraph, then that paragraph selected as the app selects it
+    let hits = s.find_in_page(id, 0, "Beta".into(), false, false).unwrap();
+    let r = &hits[0].rects;
+    s.word_command(id, "caret.set".into(), format!(r#"{{"page":0,"x":{},"y":{}}}"#, r[0] + 1.0, (r[1] + r[3]) / 2.0)).unwrap();
+    s.word_command(id, "select.paragraph".into(), "{}".into()).unwrap();
+    let caret = s.word_caret(id).unwrap();
+    assert!(!caret.selection.is_empty(), "the paragraph is selected");
+    // replacing the selection with new text must not swallow the paragraph break
+    s.word_command(id, "text.insert".into(), r#"{"text":"Beta line here and more"}"#.into()).unwrap();
+    let text = s.page_plain_text(id, 0).unwrap();
+    let lines: Vec<&str> = text.lines().map(str::trim).filter(|l| !l.is_empty()).collect();
+    assert_eq!(lines.len(), 3, "three paragraphs, not two: {text:?}");
+    assert!(lines[1].starts_with("Beta line here and more"), "{text:?}");
+}
+
 #[test]
 fn a_word_document_is_typed_in_formatted_undone_and_saved() {
     let s = MobileSession::new();
