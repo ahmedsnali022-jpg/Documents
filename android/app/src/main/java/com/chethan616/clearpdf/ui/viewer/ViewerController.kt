@@ -98,6 +98,18 @@ class ViewerController {
     /** Bars can't hide while a tool, search or sheet is up (as the reference's). */
     val barsLocked: Boolean get() = tool != ViewerTool.None || searching || sheet != ViewerSheet.None
 
+    /** Counts taps that bring the chrome back, so the auto-hide starts again on each of them. */
+    var barsPoke by mutableStateOf(0)
+        private set
+
+    /** The reader tapped a bare page: bring the chrome back. The tap does nothing else. */
+    fun showBarsBriefly() {
+        if (barsLocked) return
+        barsVisible = true
+        barsPoke++
+        scrollTravel = 0f
+    }
+
     fun toggleBars() {
         if (!barsLocked) barsVisible = !barsVisible
         scrollTravel = 0f

@@ -114,6 +114,14 @@ fun ViewerScreen(vm: AppViewModel, doc: OpenDocument) {
 
     // The system bars go with the viewer's bars.
     val statusBar = vm.statusBarInDocuments
+    // Shown by a tap, the chrome goes away again by itself after a moment, so the page fills the
+    // screen while he reads. A running tool, search, sheet or a paragraph being typed in keeps it.
+    LaunchedEffect(ctl.barsVisible, ctl.barsPoke, ctl.tool, ctl.searching, ctl.sheet, vm.wordEditing) {
+        if (!ctl.barsVisible || ctl.barsLocked || vm.wordEditing == doc) return@LaunchedEffect
+        kotlinx.coroutines.delay(2600)
+        if (!ctl.barsLocked && vm.wordEditing != doc) ctl.barsVisible = false
+    }
+
     DisposableEffect(ctl.barsVisible, statusBar, c.dark) {
         val window = (context as? Activity)?.window
         if (window != null) {
@@ -264,6 +272,11 @@ fun ViewerScreen(vm: AppViewModel, doc: OpenDocument) {
             onScroll = { dy -> ctl.onUserScroll(dy / density.density, doc.viewer.scrollY <= 8f) },
             onTap = { p, at ->
                 when {
+                    // With the chrome away, a tap only brings it back: it must not also move a
+                    // caret, open a link, turn a page or start an edit, so revealing the bars can
+                    // never act on the document.
+                    !ctl.barsVisible && ctl.tool == ViewerTool.None &&
+                        vm.wordEditing != doc && selection.selection == null -> ctl.showBarsBriefly()
                     vm.wordEditing == doc && at != null -> vm.wordTap(doc, at)
                     selection.selection != null -> selection.clear()
                     ctl.tool == ViewerTool.Edit -> vm.editTap(doc, at)
@@ -502,8 +515,18 @@ fun ViewerScreen(vm: AppViewModel, doc: OpenDocument) {
             vm.success?.let { SuccessBannerView(it, onClose = { vm.success = null }) }
             // an office document's actions all live in the one menu behind the dots (his request):
             // the bottom bar comes back only for a tool that is running
-            val showBottomTools = (!doc.isOffice && vm.quickToolbar.readerDockVisible) ||
-                ctl.tool != ViewerTool.None || vm.wordEditing == doc
+            // An office document has no bottom bar at all: its actions are in the one menu behind the
+            // dots. Anywhere else the bar appears only when the dock actually holds something, so an
+            // empty pill with a lone More button cannot sit there again.
+            val dockLayout = if (doc.isOffice) null else toolLayout(
+                docKind(doc), vm.quickToolbar.bar,
+                toolbarSlots(
+                    androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp,
+                    com.chethan616.clearpdf.ui.theme.clear.clean,
+                ),
+            )
+            val showBottomTools = ctl.tool != ViewerTool.None || vm.wordEditing == doc ||
+                (!doc.isOffice && vm.quickToolbar.readerDockVisible && dockLayout?.dock?.isNotEmpty() == true)
             androidx.compose.runtime.LaunchedEffect(showBottomTools) {
                 if (!showBottomTools) ctl.toolBarPx = 0f
             }
@@ -514,13 +537,7 @@ fun ViewerScreen(vm: AppViewModel, doc: OpenDocument) {
                         WordEditDock(vm, doc)
                     } else if (ctl.tool == ViewerTool.None) {
                         // one layout for the dock, the header's rows and More: no tool in two places
-                        val layout = toolLayout(
-                            docKind(doc), vm.quickToolbar.bar,
-                            toolbarSlots(
-                                androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp,
-                                com.chethan616.clearpdf.ui.theme.clear.clean,
-                            ),
-                        )
+                        val layout = dockLayout ?: return@Column
                         QuickToolbar(
                             tools = layout.dock,
                             onTool = { vm.runQuickTool(doc, it) },
