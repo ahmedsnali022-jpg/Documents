@@ -3,7 +3,6 @@ package com.chethan616.clearpdf.notes
 import android.content.ContentValues
 import android.content.Context
 import android.provider.MediaStore
-import java.io.File
 
 /**
  * The notes as files he can find: every note is written into `Documents/FileBox Notes` on the phone,
@@ -91,8 +90,4 @@ internal object NotesFolder {
     /** Where a note's file is, for a screen that wants to show it. */
     fun fileFor(n: Note): String = "$shown/${fileName(n)}"
 
-    /** Whether the folder can be written at all (a phone with no shared storage cannot). */
-    fun available(context: Context): Boolean = runCatching {
-        File(context.filesDir).exists()
-    }.getOrDefault(false)
-}
+
