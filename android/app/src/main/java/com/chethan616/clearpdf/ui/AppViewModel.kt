@@ -4471,6 +4471,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             FileTool.Resize -> openResize(doc)
             FileTool.Ocr -> recognizeText(doc)
             FileTool.ToText -> exportDocument(doc, "txt")
+            FileTool.Images -> exportImages(doc, lastImageFormat)
             FileTool.FindFields -> detectFields(doc)
             FileTool.Unlock -> if (doc.info.encrypted) removePassword(doc) else tell(text(R.string.msg_no_password))
         }

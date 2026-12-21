@@ -814,6 +814,8 @@
     <string name="msg_busy_finding_fields">Looking for places to fill in…</string>
     <string name="msg_no_fields_found">No places to fill in were found on this document</string>
     <string name="common_tool_trim">Trim</string>
+    <string name="tool_pdf_to_images">PDF to images</string>
+    <string name="home_about_pdf_to_images">Each page as a JPG or PNG</string>
     <string name="home_about_trim">Trim the white margins</string>
     <string name="trim_title">Trim margins</string>
     <string name="trim_light">Light</string>

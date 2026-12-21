@@ -23,7 +23,7 @@ data class FileRow(
 )
 
 /** A tool that starts by choosing a PDF. */
-enum class FileTool { Edit, ReadAloud, FillSign, Organize, Compress, Export, Protect, Comment, Crop, Trim, Ocr, ToText, FindFields, Unlock, Split, PageNumbers, Watermark, Resize }
+enum class FileTool { Edit, ReadAloud, FillSign, Organize, Compress, Export, Protect, Comment, Crop, Trim, Ocr, ToText, Images, FindFields, Unlock, Split, PageNumbers, Watermark, Resize }
 
 /** "Just now", the time if today, "Yesterday", else a medium date. */
 fun whenLabel(t: Long): String {
