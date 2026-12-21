@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Artefact's Arabic translation. The English original is values/strings.xml.
+  FileBox's Arabic translation. The English original is values/strings.xml.
   Resource names and format arguments follow the upstream English catalog.
   Arabic plurals include zero, one, two, few, many and other.
 -->
@@ -8,7 +8,7 @@
     <string name="toolbar_eraser_size">حجم الممحاة</string>
     <string name="toolbar_eraser_radius_pt">نصف القطر: %1$d نقطة</string>
     <string name="settings_language">لغة التطبيق</string>
-    <string name="settings_language_body">اختر اللغة المستخدمة في Artefact.</string>
+    <string name="settings_language_body">اختر اللغة المستخدمة في FileBox.</string>
     <string name="settings_language_system">لغة النظام (%1$s)</string>
     <string name="settings_open_in_night_mode">افتح ملفات PDF والمستندات دائمًا بالوضع الليلي</string>
     <string name="settings_open_in_night_mode_body">افتح كل ملف PDF ومستند مع تفعيل الوضع الليلي.</string>
@@ -19,7 +19,7 @@
     <string name="settings_home_categories_body">اختر الفئات التي تظهر في الشاشة الرئيسية وترتيبها. أوقفها كلها لشاشة رئيسية أبسط بدون فئات.</string>
     <string name="home_category_move_up">نقل لأعلى</string>
     <string name="home_category_move_down">نقل لأسفل</string>
-    <string name="open_with">فتح باستخدام Artefact</string>
+    <string name="open_with">فتح باستخدام FileBox</string>
     <string name="common_ok">موافق</string>
     <string name="common_cancel">إلغاء</string>
     <string name="common_done">تم</string>
@@ -78,7 +78,7 @@
     <string name="home_no_recent_title">لا توجد ملفات أخيرة</string>
     <string name="home_no_recent_body">ستظهر هنا الملفات التي تفتحها.</string>
     <string name="home_device_files_title">الملفات على جهازك</string>
-    <string name="home_device_files_body_long">اختر مجلدات لعرض ملفات PDF منها، مثل المستندات أو مجلد داخل التنزيلات. لا يسمح Android للتطبيقات بعرض مجلد التنزيلات كاملًا. لا يصل Artefact إلا إلى المجلدات التي تختارها، وتبقى الملفات التي تفتحها من أي مكان في قائمة الأخيرة.</string>
+    <string name="home_device_files_body_long">اختر مجلدات لعرض ملفات PDF منها، مثل المستندات أو مجلد داخل التنزيلات. لا يسمح Android للتطبيقات بعرض مجلد التنزيلات كاملًا. لا يصل FileBox إلا إلى المجلدات التي تختارها، وتبقى الملفات التي تفتحها من أي مكان في قائمة الأخيرة.</string>
     <string name="home_no_pdfs_title">لا توجد ملفات PDF في مجلداتك</string>
     <string name="home_no_pdfs_body">ستظهر هنا ملفات PDF الموجودة في المجلدات التي أضفتها.</string>
     <string name="home_add_folder">إضافة مجلد</string>
@@ -152,7 +152,7 @@
     <string name="home_no_results">لا توجد نتائج</string>
     <string name="home_no_results_body">تحقق من الكتابة أو جرّب اسمًا أقصر.</string>
     <string name="home_report_problem">الإبلاغ عن مشكلة أو طلب ميزة</string>
-    <string name="home_leaving_title">مغادرة Artefact</string>
+    <string name="home_leaving_title">مغادرة FileBox</string>
     <string name="home_continue">متابعة</string>
     <string name="home_leaving_body">سيُفتح موقع في متصفحك.</string>
     <string name="home_offer_suggestions">اقتراح كلمات استخدمتها سابقًا عند تعبئة النماذج</string>
@@ -322,7 +322,7 @@
     <string name="voice_play_audio">تشغيل الصوت</string>
     <string name="voice_comment_kind">تعليق صوتي</string>
     <string name="voice_mic_title">السماح باستخدام الميكروفون؟</string>
-    <string name="voice_mic_rationale">يحتاج Artefact إلى الميكروفون لتسجيل التعليقات الصوتية. يمكنك السماح بذلك من إعدادات التطبيق.</string>
+    <string name="voice_mic_rationale">يحتاج FileBox إلى الميكروفون لتسجيل التعليقات الصوتية. يمكنك السماح بذلك من إعدادات التطبيق.</string>
     <string name="voice_open_settings">فتح الإعدادات</string>
     <string name="voice_not_now">ليس الآن</string>
     <string name="pages_title">الصفحات</string>
@@ -377,7 +377,7 @@
     <string name="sign_remove_id_description">إزالة الهوية الرقمية لـ %1$s</string>
     <string name="sign_remove_id_title">إزالة الهوية الرقمية؟</string>
     <string name="sign_remove">إزالة</string>
-    <string name="sign_remove_id_message">ستُزال الهوية الرقمية لـ %1$s من Artefact. تحتفظ المستندات الموقّعة مسبقًا بتوقيعاتها.</string>
+    <string name="sign_remove_id_message">ستُزال الهوية الرقمية لـ %1$s من FileBox. تحتفظ المستندات الموقّعة مسبقًا بتوقيعاتها.</string>
     <string name="sign_add">إضافة</string>
     <string name="sign_id_password_prompt">أدخل كلمة المرور التي تحمي %1$s.</string>
     <string name="sign_create_about">الهوية الرقمية المنشأة هنا موقّعة ذاتيًا: يكشف المستند الموقّع بها أي تغيير بعد التوقيع، لكن لا توجد جهة مستقلة تثبت هويتك. لإثبات الهوية، استخدم ملف هوية تصدره مؤسسة أو جهة تصديق.</string>
@@ -390,7 +390,7 @@
     <string name="sign_password_again">أعد كتابة كلمة المرور</string>
     <string name="sign_password_short">تحتاج كلمة المرور إلى 8 أحرف على الأقل.</string>
     <string name="sign_password_mismatch">كلمتا المرور غير متطابقتين.</string>
-    <string name="sign_password_note">لا يحتفظ Artefact بكلمة المرور ولا يمكنه استعادتها؛ أدخلها عند كل توقيع.</string>
+    <string name="sign_password_note">لا يحتفظ FileBox بكلمة المرور ولا يمكنه استعادتها؛ أدخلها عند كل توقيع.</string>
     <string name="sign_add_your_signature">إضافة توقيعك</string>
     <string name="sign_signatures">التوقيعات</string>
     <string name="sign_none">لا توجد توقيعات في هذا المستند.</string>
@@ -644,10 +644,10 @@
     <string name="forms_reset">إعادة ضبط</string>
     <string name="forms_previous_field">الحقل السابق</string>
     <string name="forms_next_field">الحقل التالي</string>
-    <string name="msg_engine_not_started">تعذّر بدء Artefact.</string>
+    <string name="msg_engine_not_started">تعذّر بدء FileBox.</string>
     <string name="msg_file_moved">نُقل هذا الملف أو حُذف.</string>
-    <string name="msg_opened_own_copy">تم فتح نسخة Artefact. لتعديل الأصل، افتحه مجددًا من التطبيق الموجود فيه.</string>
-    <string name="msg_file_access_lost">تعذّر على Artefact فتح هذا الملف. افتحه مجددًا من التطبيق الموجود فيه أو باستخدام «فتح ملف».</string>
+    <string name="msg_opened_own_copy">تم فتح نسخة FileBox. لتعديل الأصل، افتحه مجددًا من التطبيق الموجود فيه.</string>
+    <string name="msg_file_access_lost">تعذّر على FileBox فتح هذا الملف. افتحه مجددًا من التطبيق الموجود فيه أو باستخدام «فتح ملف».</string>
     <string name="msg_undone">تم التراجع عن %1$s</string>
     <string name="msg_redone">تمت إعادة %1$s</string>
     <string name="msg_tool_blocked_security">هذه الأداة غير متاحة بسبب إعدادات أمان المستند.</string>
@@ -682,7 +682,7 @@
     <string name="msg_sign_read_only">لا يمكن تعديل هذا المستند، لذلك لا يمكن توقيعه.</string>
     <string name="msg_id_cannot_sign">لا يمكن لهذه الهوية الرقمية توقيع المستندات. %1$s</string>
     <string name="msg_id_added">أُضيفت الهوية الرقمية الخاصة بـ %1$s</string>
-    <string name="msg_id_unusable">لا يستطيع Artefact استخدام هذا الملف كهوية رقمية: %1$s</string>
+    <string name="msg_id_unusable">لا يستطيع FileBox استخدام هذا الملف كهوية رقمية: %1$s</string>
     <string name="msg_busy_creating_id">جارٍ إنشاء هويتك الرقمية…</string>
     <string name="msg_id_created">أُنشئت الهوية الرقمية</string>
     <string name="msg_busy_signing">جارٍ التوقيع…</string>
@@ -709,7 +709,7 @@
     <string name="msg_picture_unreadable">تعذّرت قراءة الصورة.</string>
     <string name="msg_gif_not_supported">لا يمكن إضافة صور GIF.</string>
     <string name="msg_form_cleared">تم مسح النموذج</string>
-    <string name="msg_button_submit">يرسل هذا الزر النموذج عبر الإنترنت، ولا يدعم Artefact ذلك.</string>
+    <string name="msg_button_submit">يرسل هذا الزر النموذج عبر الإنترنت، ولا يدعم FileBox ذلك.</string>
     <string name="msg_suggestions_cleared">تم مسح الاقتراحات</string>
     <string name="msg_that_file_unreadable">تعذّرت قراءة ذلك الملف.</string>
     <string name="msg_named_file_unreadable">تعذّرت قراءة %1$s.</string>
@@ -725,11 +725,11 @@
     <string name="msg_busy_exporting_page">جارٍ تصدير الصفحة %1$d من %2$d…</string>
     <plurals name="msg_images_saved">
         <item quantity="zero">لم تُحفظ أي صورة</item>
-        <item quantity="one">حُفظت صورة واحدة في Pictures/Artefact</item>
-        <item quantity="two">حُفظت صورتان في Pictures/Artefact</item>
-        <item quantity="few">حُفظت %1$d صور في Pictures/Artefact</item>
-        <item quantity="many">حُفظت %1$d صورة في Pictures/Artefact</item>
-        <item quantity="other">حُفظت %1$d صورة في Pictures/Artefact</item>
+        <item quantity="one">حُفظت صورة واحدة في Pictures/FileBox</item>
+        <item quantity="two">حُفظت صورتان في Pictures/FileBox</item>
+        <item quantity="few">حُفظت %1$d صور في Pictures/FileBox</item>
+        <item quantity="many">حُفظت %1$d صورة في Pictures/FileBox</item>
+        <item quantity="other">حُفظت %1$d صورة في Pictures/FileBox</item>
     </plurals>
     <string name="msg_busy_creating_pdf">جارٍ إنشاء PDF…</string>
     <plurals name="msg_create_first_files">
@@ -772,7 +772,7 @@
     <string name="service_action_back">رجوع ١٥ ثانية</string>
     <string name="service_action_forward">تقديم ١٥ ثانية</string>
     <string name="service_action_stop">إيقاف</string>
-    <string name="home_legal_notice">بُني Artefact على محرك Rust الخاص بـ PdfCraft من storytold، وعلى PdfCraft لأندرويد من فريق ArtCraft. MIT OR Apache-2.0. لا يرتبط Artefact بشركة Adobe؛ وAcrobat علامة تجارية لشركة Adobe Inc.</string>
+    <string name="home_legal_notice">بُني FileBox على محرك Rust الخاص بـ PdfCraft من storytold، وعلى PdfCraft لأندرويد من فريق ArtCraft. MIT OR Apache-2.0. لا يرتبط FileBox بشركة Adobe؛ وAcrobat علامة تجارية لشركة Adobe Inc.</string>
     <string name="sign_read_only_document">لا يمكن تغيير هذا المستند، لذا لا يمكن توقيعه.</string>
     <string name="desk_page_of">الصفحة %1$d من %2$d</string>
     <string name="desk_photos_to_pdf">صور إلى PDF</string>
@@ -813,7 +813,7 @@
     <string name="settings_forms">النماذج</string>
     <string name="settings_about">حول</string>
     <string name="settings_credits_title">صُنع مع الأصدقاء</string>
-    <string name="settings_credits_body">يعمل Artefact على محرك Rust الخاص بـ PdfCraft من storytold وعلى PdfCraft لأندرويد من فريق ArtCraft. زجاجه من مكتبة backdrop لـ Kyant0.</string>
+    <string name="settings_credits_body">يعمل FileBox على محرك Rust الخاص بـ PdfCraft من storytold وعلى PdfCraft لأندرويد من فريق ArtCraft. زجاجه من مكتبة backdrop لـ Kyant0.</string>
     <string name="desk_filter_all">الكل</string>
     <string name="desk_filter_notes">الملاحظات</string>
     <string name="desk_filter_todo">المهام</string>
@@ -903,15 +903,15 @@
     <string name="welcome_promise_eyebrow">وعدنا</string>
     <string name="welcome_promise_title">لك،</string>
     <string name="welcome_promise_accent">ولك وحدك.</string>
-    <string name="welcome_promise_body">Artefact مجاني ومفتوح المصدر، للجميع.</string>
+    <string name="welcome_promise_body">FileBox مجاني ومفتوح المصدر، للجميع.</string>
     <string name="welcome_promise_1">بلا إعلانات أبدًا</string>
     <string name="welcome_promise_2">بلا حساب</string>
     <string name="welcome_promise_3">ملفاتك لا تغادر هاتفك أبدًا</string>
     <string name="settings_show_welcome">عرض الترحيب مرة أخرى</string>
     <string name="preview_title">معاينة سريعة</string>
     <string name="preview_close">إغلاق</string>
-    <string name="preview_expand">فتح في Artefact</string>
-    <string name="preview_open_in_app">فتح في Artefact</string>
+    <string name="preview_expand">فتح في FileBox</string>
+    <string name="preview_open_in_app">فتح في FileBox</string>
     <string name="preview_open">فتح</string>
     <string name="preview_save_downloads">حفظ في التنزيلات</string>
     <string name="preview_saved_downloads">حُفظ في التنزيلات</string>
@@ -1023,7 +1023,7 @@
     <string name="root_licence_wordcraft_terms">MIT أو Apache-2.0، من storytold والمساهمين</string>
     <string name="viewer_translate">ترجمة</string>
     <string name="sheet_open_link">فتح الرابط</string>
-    <string name="msg_link_not_followed">يؤدي هذا الرابط إلى ملف لا يستطيع Artefact فتحه من هنا</string>
+    <string name="msg_link_not_followed">يؤدي هذا الرابط إلى ملف لا يستطيع FileBox فتحه من هنا</string>
     <string name="read_aloud_stop_reading">إيقاف القراءة</string>
     <string name="read_aloud_system_default">الافتراضي في النظام (%1$s)</string>
     <string name="read_aloud_language_selected">محددة</string>
@@ -1136,7 +1136,7 @@
     <string name="photo_font_sample">Aa</string>
     <string name="photo_font_choose">الخط</string>
     <string name="photo_font_add">إضافة خط…</string>
-    <string name="photo_font_unusable">هذا الملف ليس خطًا يمكن لـ Artefact استخدامه</string>
+    <string name="photo_font_unusable">هذا الملف ليس خطًا يمكن لـ FileBox استخدامه</string>
     <string name="photo_not_saved">تعذّر حفظ الصورة.</string>
     <string name="msg_busy_removing_password">جارٍ إزالة كلمة المرور…</string>
     <string name="msg_unlock_failed">لا يمكن إزالة حماية هذا الملف</string>
@@ -1184,7 +1184,7 @@
     <string name="gm_curve_linear">خطي</string>
     <string name="gm_reset">إعادة الضبط الافتراضي</string>
     <string name="licences_row">مبني بالمصادر المفتوحة</string>
-    <string name="licences_intro">يقوم Artefact على هذه الأعمال مفتوحة المصدر. انقر على أحدها لترى ترخيصه؛ يفتح السهم شيفرته المصدرية.</string>
+    <string name="licences_intro">يقوم FileBox على هذه الأعمال مفتوحة المصدر. انقر على أحدها لترى ترخيصه؛ يفتح السهم شيفرته المصدرية.</string>
     <string name="licences_engines">محركات المستندات</string>
     <string name="licences_interface">الواجهة</string>
     <string name="licences_type">الخطوط</string>
@@ -1199,7 +1199,7 @@
     <string name="licences_role_sheets">جداول البيانات وصيغها</string>
     <string name="licences_role_photos">يعالج صورك ويعدّلها</string>
     <string name="licences_role_ocr">يتعرّف على النص في المستندات الممسوحة</string>
-    <string name="licences_role_app">تطبيق Android الذي نشأ منه Artefact</string>
+    <string name="licences_role_app">تطبيق Android الذي نشأ منه FileBox</string>
     <string name="licences_role_glass">الزجاج السائل</string>
     <string name="licences_role_tracker">انضغاط وتمدد مقابض الزجاج</string>
     <string name="licences_role_toolkit">مجموعة أدوات الواجهة</string>
@@ -1370,7 +1370,7 @@
     <string name="files_none_device_title">لا ملفات في مجلداتك</string>
     <string name="files_none_device_body">ستظهر هنا ملفات PDF والمستندات والعروض والجداول والصور الموجودة في المجلدات التي أضفتها.</string>
     <string name="files_looking">جارٍ البحث عن الملفات…</string>
-    <string name="files_device_body">اختر مجلدات لعرض ملفاتك منها، مثل Documents أو مجلد داخل Download (لا يسمح Android للتطبيقات بعرض مجلد Download كاملًا). لا يرى Artefact إلا المجلدات التي تختارها، وتبقى الملفات التي تفتحها من أي مكان في «الأخيرة».</string>
+    <string name="files_device_body">اختر مجلدات لعرض ملفاتك منها، مثل Documents أو مجلد داخل Download (لا يسمح Android للتطبيقات بعرض مجلد Download كاملًا). لا يرى FileBox إلا المجلدات التي تختارها، وتبقى الملفات التي تفتحها من أي مكان في «الأخيرة».</string>
     <string name="tool_split">تقسيم</string>
     <string name="home_about_split">ملف PDF واحد إلى عدة ملفات</string>
     <string name="tools_split_action">تقسيم</string>
@@ -1484,10 +1484,10 @@
     <string name="fill_tab_photo">صورة</string>
     <string name="scan_from_gallery">إضافة من المعرض</string>
     <string name="lock_app">قفل التطبيق</string>
-    <string name="lock_app_body">اطلب بصمتك أو وجهك أو رمز PIN للهاتف عند فتح Artefact</string>
-    <string name="lock_locked">Artefact مقفل</string>
+    <string name="lock_app_body">اطلب بصمتك أو وجهك أو رمز PIN للهاتف عند فتح FileBox</string>
+    <string name="lock_locked">FileBox مقفل</string>
     <string name="lock_unlock">فتح القفل</string>
-    <string name="lock_unlock_title">فتح قفل Artefact</string>
+    <string name="lock_unlock_title">فتح قفل FileBox</string>
     <string name="lock_note_open">فتح ملاحظة مقفلة</string>
     <string name="lock_note_lock">قفل الملاحظة</string>
     <string name="lock_note_unlock">إلغاء قفل الملاحظة</string>
@@ -1557,7 +1557,7 @@
     <string name="whatsnew_fixed_body">شكرًا لكل من أبلغ عنها.</string>
     <string name="whatsnew_done_eyebrow">كل شيء جاهز</string>
     <string name="whatsnew_done_title">استمتع</string>
-    <string name="whatsnew_done_accent">Artefact</string>
+    <string name="whatsnew_done_accent">FileBox</string>
     <string name="whatsnew_done_body">شكرًا لـ Kzyube وSuryakarthik-1 وthe-abhishekroy وBehdad-kanaani وHiccupHaddock30 وFeiLiuEM على مساهماتهم، ولكل من أبلغ عن مشكلات واختبر التطبيق.</string>
     <string name="whatsnew_done">هيا بنا</string>
     <string name="whatsnew_try">جرّبها</string>
@@ -1582,7 +1582,7 @@
     <string name="whatsnew_f_library">تصدير مكتبتك</string>
     <string name="whatsnew_f_library_body">احفظ الملاحظات والمجلدات ووسائطها كملف ZIP من الإعدادات.</string>
     <string name="whatsnew_f_audio">موسيقاك لا تتوقف</string>
-    <string name="whatsnew_f_audio_body">يستمر الصوت أثناء القراءة وعندما يعمل Artefact في الخلفية.</string>
+    <string name="whatsnew_f_audio_body">يستمر الصوت أثناء القراءة وعندما يعمل FileBox في الخلفية.</string>
     <string name="whatsnew_e_home">الرئيسية كما تحب</string>
     <string name="whatsnew_e_home_body">مرشّح للمجلدات، والتمرير بين الفئات، واختيار الاختصار بجانب +.</string>
     <string name="whatsnew_e_files">ملفات أسرع</string>
@@ -1602,7 +1602,7 @@
     <string name="whatsnew_e_smooth">رئيسية أكثر سلاسة</string>
     <string name="whatsnew_e_smooth_body">لم تعد قوائم البطاقات تتقطع أثناء التمرير.</string>
     <string name="whatsnew_e_languages">التركية</string>
-    <string name="whatsnew_e_languages_body">يتحدث Artefact التركية الآن، وكل اللغات مكتملة.</string>
+    <string name="whatsnew_e_languages_body">يتحدث FileBox التركية الآن، وكل اللغات مكتملة.</string>
     <string name="whatsnew_x_crop">عاد قص كل صفحات ملف PDF إلى العمل.</string>
     <string name="whatsnew_x_rotate">يبقى نص PDF واضحًا بعد التدوير إلى الوضع الأفقي.</string>
     <string name="whatsnew_x_retyped">لم يعد نص PDF المُعاد كتابته يختفي.</string>
@@ -1613,7 +1613,7 @@
     <string name="whatsnew_x_photo_save">تُحفظ تعديلات الصور إذا فشل الحفظ.</string>
     <string name="whatsnew_x_wallpaper">يُقرأ النص بوضوح فوق الخلفيات المخصصة.</string>
     <string name="whatsnew_x_quick_todo">تفتح قائمة المهام السريعة فوق الشاشة الرئيسية دون وميض أسود.</string>
-    <string name="crash_last_time">أُغلق Artefact بشكل غير متوقع في المرة الماضية</string>
+    <string name="crash_last_time">أُغلق FileBox بشكل غير متوقع في المرة الماضية</string>
     <string name="crash_share">مشاركة التقرير</string>
     <string name="quick_todo_add_tile">مربع المهام في الإعدادات السريعة</string>
     <string name="quick_todo_tile_added">أُضيف مربع المهام. اسحب للأسفل لفتح قائمتك فوق أي شاشة</string>

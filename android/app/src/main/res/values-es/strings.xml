@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Artefact's text, in Spanish (Spain). The English original is values/strings.xml.
+  FileBox's text, in Spanish (Spain). The English original is values/strings.xml.
 
-  To translate Artefact: copy this file to res/values-<language>/strings.xml (values-es for
+  To translate FileBox: copy this file to res/values-<language>/strings.xml (values-es for
   Spanish, values-pt-rBR for Brazilian Portuguese, values-zh-rCN for simplified Chinese) and
   translate the text between the tags. Keep each name, every placeholder (%1$s, %2$d: the
   number says which value goes there, so a translation may move them), escapes such as \' and
@@ -13,7 +13,7 @@
     <string name="toolbar_eraser_size">Tamaño del borrador</string>
     <string name="toolbar_eraser_radius_pt">Radio: %1$d pt</string>
     <string name="settings_language">Idioma de la aplicación</string>
-    <string name="settings_language_body">Elige el idioma de Artefact.</string>
+    <string name="settings_language_body">Elige el idioma de FileBox.</string>
     <string name="settings_language_system">Idioma del sistema (%1$s)</string>
     <string name="settings_open_in_night_mode">Abrir siempre archivos PDF y documentos en modo nocturno</string>
     <string name="settings_open_in_night_mode_body">Abre cada PDF y documento con el modo nocturno activado.</string>
@@ -24,7 +24,7 @@
     <string name="settings_home_categories_body">Elige qué chips muestra la pantalla de inicio y en qué orden. Desactívalos todos para un inicio más sencillo, sin chips.</string>
     <string name="home_category_move_up">Subir</string>
     <string name="home_category_move_down">Bajar</string>
-    <string name="open_with">Abrir con Artefact</string>
+    <string name="open_with">Abrir con FileBox</string>
 
     <!-- Shared: buttons and words used on many screens -->
     <string name="common_ok">Aceptar</string>
@@ -100,7 +100,7 @@
     <string name="home_no_recent_body">Los archivos que abras aparecerán aquí.</string>
     <string name="home_device_files_title">Archivos de tu dispositivo</string>
     <!-- On this device, before any folder is added: the longer explanation -->
-    <string name="home_device_files_body_long">Elige las carpetas de las que listar PDF, como Documentos o una carpeta dentro de Descargas (Android no permite a las apps listar toda la carpeta Descargas). Artefact solo ve las carpetas que elijas, y los archivos que abras desde cualquier sitio se quedan en Recientes.</string>
+    <string name="home_device_files_body_long">Elige las carpetas de las que listar PDF, como Documentos o una carpeta dentro de Descargas (Android no permite a las apps listar toda la carpeta Descargas). FileBox solo ve las carpetas que elijas, y los archivos que abras desde cualquier sitio se quedan en Recientes.</string>
     <string name="home_no_pdfs_title">No hay PDF en tus carpetas</string>
     <string name="home_no_pdfs_body">Los PDF de las carpetas que añadiste aparecerán aquí.</string>
     <string name="home_add_folder">Añadir carpeta</string>
@@ -195,7 +195,7 @@
 
     <!-- Settings -->
     <string name="home_report_problem">Informar de un problema o pedir una función</string>
-    <string name="home_leaving_title">Sales de Artefact</string>
+    <string name="home_leaving_title">Sales de FileBox</string>
     <string name="home_continue">Continuar</string>
     <string name="home_leaving_body">Esto abre una página web en tu navegador.</string>
 
@@ -215,7 +215,7 @@
     <string name="home_search_count">Mostrar el número de resultados de búsqueda</string>
     <string name="home_search_count_body">Buscar en un documento muestra en qué resultado estás y cuántos hay, por ejemplo 3 de 12.</string>
 
-    <!-- Settings: About Artefact -->
+    <!-- Settings: About FileBox -->
     <!-- %1$s is the app's version, %2$s the engine's version -->
     <string name="home_version">Versión %1$s (motor %2$s)</string>
     <string name="home_version_copied">Versión copiada</string>
@@ -469,7 +469,7 @@
 
     <!-- Voice comments: the microphone was refused before -->
     <string name="voice_mic_title">¿Usar el micrófono?</string>
-    <string name="voice_mic_rationale">Artefact necesita el micrófono para grabar comentarios de voz. Puedes permitirlo en los ajustes de la app.</string>
+    <string name="voice_mic_rationale">FileBox necesita el micrófono para grabar comentarios de voz. Puedes permitirlo en los ajustes de la app.</string>
     <string name="voice_open_settings">Abrir ajustes</string>
     <string name="voice_not_now">Ahora no</string>
 
@@ -554,7 +554,7 @@
     <string name="sign_remove_id_title">¿Quitar el ID digital?</string>
     <string name="sign_remove">Quitar</string>
     <!-- Translator note: %1$s is the person's name on the digital ID -->
-    <string name="sign_remove_id_message">Se quita de Artefact el ID digital de %1$s. Los documentos ya firmados con él conservan sus firmas.</string>
+    <string name="sign_remove_id_message">Se quita de FileBox el ID digital de %1$s. Los documentos ya firmados con él conservan sus firmas.</string>
 
     <!-- Digital signatures: the password of a digital ID file being added -->
     <string name="sign_add">Añadir</string>
@@ -573,7 +573,7 @@
     <string name="sign_password_again">La contraseña otra vez</string>
     <string name="sign_password_short">La contraseña necesita al menos 8 caracteres.</string>
     <string name="sign_password_mismatch">Las contraseñas no coinciden.</string>
-    <string name="sign_password_note">Artefact no guarda la contraseña y no puede recuperarla: la escribes cada vez que firmas.</string>
+    <string name="sign_password_note">FileBox no guarda la contraseña y no puede recuperarla: la escribes cada vez que firmas.</string>
 
     <!-- Digital signatures: tapping an empty signature field -->
     <string name="sign_add_your_signature">Añade tu firma</string>
@@ -952,11 +952,11 @@
     <!-- Messages: notices at the bottom of the screen, progress, errors -->
     <!-- ================================================================== -->
     <!-- Messages: opening documents -->
-    <string name="msg_engine_not_started">No se pudo iniciar Artefact.</string>
+    <string name="msg_engine_not_started">No se pudo iniciar FileBox.</string>
     <string name="msg_file_moved">Este archivo se ha movido o eliminado.</string>
-    <string name="msg_opened_own_copy">Se abrió la copia de Artefact. Para cambiar el original, ábrelo de nuevo desde la app donde está.</string>
+    <string name="msg_opened_own_copy">Se abrió la copia de FileBox. Para cambiar el original, ábrelo de nuevo desde la app donde está.</string>
     <!-- "Open file" is the name of the button on Home that picks a file. -->
-    <string name="msg_file_access_lost">Artefact ya no puede abrir este archivo. Ábrelo de nuevo desde la app donde está o con Abrir archivo.</string>
+    <string name="msg_file_access_lost">FileBox ya no puede abrir este archivo. Ábrelo de nuevo desde la app donde está o con Abrir archivo.</string>
 
     <!-- Messages: undo and redo. %1$s is the name of the edit, as the engine gives it (for example "Add comment"). -->
     <string name="msg_undone">%1$s deshecho</string>
@@ -1023,7 +1023,7 @@
     <!-- %1$s is the name of the person the digital ID belongs to. -->
     <string name="msg_id_added">ID digital de %1$s añadido</string>
     <!-- %1$s is the reason the file was refused. -->
-    <string name="msg_id_unusable">Artefact no puede usar este archivo como ID digital: %1$s</string>
+    <string name="msg_id_unusable">FileBox no puede usar este archivo como ID digital: %1$s</string>
     <string name="msg_busy_creating_id">Creando tu ID digital…</string>
     <string name="msg_id_created">ID digital creado</string>
     <string name="msg_busy_signing">Firmando…</string>
@@ -1055,7 +1055,7 @@
 
     <!-- Messages: forms -->
     <string name="msg_form_cleared">Formulario borrado</string>
-    <string name="msg_button_submit">Este botón envía el formulario por internet, algo que Artefact no hace.</string>
+    <string name="msg_button_submit">Este botón envía el formulario por internet, algo que FileBox no hace.</string>
     <!-- Words remembered from form fields, offered while typing. -->
     <string name="msg_suggestions_cleared">Sugerencias borradas</string>
 
@@ -1076,10 +1076,10 @@
     <string name="msg_busy_exporting_images">Exportando imágenes…</string>
     <!-- %1$d is the page being exported, %2$d how many pages there are. -->
     <string name="msg_busy_exporting_page">Exportando página %1$d de %2$d…</string>
-    <!-- Pictures/Artefact is a folder on the phone: keep it as it is. -->
+    <!-- Pictures/FileBox is a folder on the phone: keep it as it is. -->
     <plurals name="msg_images_saved">
-        <item quantity="one">%1$d imagen guardada en Pictures/Artefact</item>
-        <item quantity="other">%1$d imágenes guardadas en Pictures/Artefact</item>
+        <item quantity="one">%1$d imagen guardada en Pictures/FileBox</item>
+        <item quantity="other">%1$d imágenes guardadas en Pictures/FileBox</item>
     </plurals>
     <string name="msg_busy_creating_pdf">Creando PDF…</string>
     <!-- Create PDF takes at most this many files at once. -->
@@ -1150,7 +1150,7 @@
     <string name="service_action_forward">Avanzar 15 segundos</string>
     <!-- Translator note: notification button that stops reading aloud -->
     <string name="service_action_stop">Detener</string>
-    <string name="home_legal_notice">Artefact se basa en el motor Rust de PdfCraft de storytold y en PdfCraft para Android del equipo ArtCraft. MIT OR Apache-2.0. Artefact no está afiliado a Adobe; Acrobat es una marca de Adobe Inc.</string>
+    <string name="home_legal_notice">FileBox se basa en el motor Rust de PdfCraft de storytold y en PdfCraft para Android del equipo ArtCraft. MIT OR Apache-2.0. FileBox no está afiliado a Adobe; Acrobat es una marca de Adobe Inc.</string>
     <string name="sign_read_only_document">Este documento no se puede cambiar, así que no se puede firmar.</string>
     <string name="desk_page_of">Página %1$d de %2$d</string>
     <string name="desk_photos_to_pdf">Fotos a PDF</string>
@@ -1187,7 +1187,7 @@
     <string name="settings_forms">Formularios</string>
     <string name="settings_about">Acerca de</string>
     <string name="settings_credits_title">Hecho con amigos</string>
-    <string name="settings_credits_body">Artefact funciona con el motor Rust de PdfCraft de storytold y con PdfCraft para Android del equipo ArtCraft. Su cristal es la biblioteca backdrop de Kyant0.</string>
+    <string name="settings_credits_body">FileBox funciona con el motor Rust de PdfCraft de storytold y con PdfCraft para Android del equipo ArtCraft. Su cristal es la biblioteca backdrop de Kyant0.</string>
     <string name="desk_filter_all">Todo</string>
     <string name="desk_filter_notes">Notas</string>
     <string name="desk_filter_todo">Tareas</string>
@@ -1273,15 +1273,15 @@
     <string name="welcome_promise_eyebrow">Nuestra promesa</string>
     <string name="welcome_promise_title">Tuyo, y</string>
     <string name="welcome_promise_accent">solo tuyo.</string>
-    <string name="welcome_promise_body">Artefact es gratis y de código abierto, para todo el mundo.</string>
+    <string name="welcome_promise_body">FileBox es gratis y de código abierto, para todo el mundo.</string>
     <string name="welcome_promise_1">Sin anuncios, nunca</string>
     <string name="welcome_promise_2">Sin cuenta que crear</string>
     <string name="welcome_promise_3">Tus archivos nunca salen de tu teléfono</string>
     <string name="settings_show_welcome">Mostrar de nuevo la bienvenida</string>
     <string name="preview_title">Vista rápida</string>
     <string name="preview_close">Cerrar</string>
-    <string name="preview_expand">Abrir en Artefact</string>
-    <string name="preview_open_in_app">Abrir en Artefact</string>
+    <string name="preview_expand">Abrir en FileBox</string>
+    <string name="preview_open_in_app">Abrir en FileBox</string>
     <string name="preview_open">Abrir</string>
     <string name="preview_save_downloads">Guardar en Descargas</string>
     <string name="preview_saved_downloads">Guardado en Descargas</string>
@@ -1389,7 +1389,7 @@
     <string name="root_licence_wordcraft_terms">MIT O Apache-2.0, de storytold y colaboradores</string>
     <string name="viewer_translate">Traducir</string>
     <string name="sheet_open_link">Abrir enlace</string>
-    <string name="msg_link_not_followed">Este enlace lleva a un archivo que Artefact no puede abrir desde aquí</string>
+    <string name="msg_link_not_followed">Este enlace lleva a un archivo que FileBox no puede abrir desde aquí</string>
     <string name="read_aloud_stop_reading">Dejar de leer</string>
     <string name="read_aloud_system_default">Predeterminado del sistema (%1$s)</string>
     <string name="read_aloud_language_selected">Seleccionado</string>
@@ -1498,7 +1498,7 @@
     <string name="photo_font_sample">Aa</string>
     <string name="photo_font_choose">Fuente</string>
     <string name="photo_font_add">Añadir una fuente…</string>
-    <string name="photo_font_unusable">Ese archivo no es una fuente que Artefact pueda usar</string>
+    <string name="photo_font_unusable">Ese archivo no es una fuente que FileBox pueda usar</string>
     <string name="photo_not_saved">No se pudo guardar la imagen.</string>
     <string name="msg_busy_removing_password">Quitando la contraseña…</string>
     <string name="msg_unlock_failed">No se puede quitar la protección de este archivo</string>
@@ -1546,7 +1546,7 @@
     <string name="gm_curve_linear">Lineal</string>
     <string name="gm_reset">Restablecer valores predeterminados</string>
     <string name="licences_row">Hecho con código abierto</string>
-    <string name="licences_intro">Artefact se apoya en estas obras de código abierto. Toca una para ver su licencia; la flecha abre su código fuente.</string>
+    <string name="licences_intro">FileBox se apoya en estas obras de código abierto. Toca una para ver su licencia; la flecha abre su código fuente.</string>
     <string name="licences_engines">Motores de documentos</string>
     <string name="licences_interface">Interfaz</string>
     <string name="licences_type">Tipografías</string>
@@ -1561,7 +1561,7 @@
     <string name="licences_role_sheets">Las hojas de cálculo y sus fórmulas</string>
     <string name="licences_role_photos">Revela y edita tus imágenes</string>
     <string name="licences_role_ocr">Reconoce el texto de los escaneos</string>
-    <string name="licences_role_app">La app de Android de la que nació Artefact</string>
+    <string name="licences_role_app">La app de Android de la que nació FileBox</string>
     <string name="licences_role_glass">El cristal líquido</string>
     <string name="licences_role_tracker">El aplastar y estirar de los controles de cristal</string>
     <string name="licences_role_toolkit">El kit de interfaz</string>
@@ -1725,7 +1725,7 @@
     <string name="files_none_device_title">No hay archivos en tus carpetas</string>
     <string name="files_none_device_body">Aquí aparecerán los PDF, documentos, presentaciones, hojas y fotos de las carpetas que añadiste.</string>
     <string name="files_looking">Buscando archivos…</string>
-    <string name="files_device_body">Elige carpetas de las que listar tus archivos, como Documents o una carpeta dentro de Download (Android no deja a las apps listar toda la carpeta Download). Artefact solo ve las carpetas que elijas, y los archivos que abras desde cualquier sitio quedan en Recientes.</string>
+    <string name="files_device_body">Elige carpetas de las que listar tus archivos, como Documents o una carpeta dentro de Download (Android no deja a las apps listar toda la carpeta Download). FileBox solo ve las carpetas que elijas, y los archivos que abras desde cualquier sitio quedan en Recientes.</string>
     <string name="tool_split">Dividir</string>
     <string name="home_about_split">Un PDF en varios archivos</string>
     <string name="tools_split_action">Dividir</string>
@@ -1831,10 +1831,10 @@
     <string name="fill_tab_photo">Foto</string>
     <string name="scan_from_gallery">Añadir desde la galería</string>
     <string name="lock_app">Bloqueo de la app</string>
-    <string name="lock_app_body">Pedir tu huella, cara o PIN del teléfono al abrir Artefact</string>
-    <string name="lock_locked">Artefact está bloqueada</string>
+    <string name="lock_app_body">Pedir tu huella, cara o PIN del teléfono al abrir FileBox</string>
+    <string name="lock_locked">FileBox está bloqueada</string>
     <string name="lock_unlock">Desbloquear</string>
-    <string name="lock_unlock_title">Desbloquear Artefact</string>
+    <string name="lock_unlock_title">Desbloquear FileBox</string>
     <string name="lock_note_open">Abrir nota bloqueada</string>
     <string name="lock_note_lock">Bloquear nota</string>
     <string name="lock_note_unlock">Desbloquear nota</string>
@@ -1900,7 +1900,7 @@
     <string name="whatsnew_fixed_body">Gracias a todos los que los reportaron.</string>
     <string name="whatsnew_done_eyebrow">Todo listo</string>
     <string name="whatsnew_done_title">Disfruta</string>
-    <string name="whatsnew_done_accent">Artefact</string>
+    <string name="whatsnew_done_accent">FileBox</string>
     <string name="whatsnew_done_body">Gracias a Kzyube, Suryakarthik-1, the-abhishekroy, Behdad-kanaani, HiccupHaddock30 y FeiLiuEM por sus aportes, y a todos los que informaron errores y probaron.</string>
     <string name="whatsnew_done">Vamos</string>
     <string name="whatsnew_try">Probar</string>
@@ -1925,7 +1925,7 @@
     <string name="whatsnew_f_library">Exporta tu biblioteca</string>
     <string name="whatsnew_f_library_body">Guarda notas, carpetas y sus archivos como ZIP desde Ajustes.</string>
     <string name="whatsnew_f_audio">Tu música sigue sonando</string>
-    <string name="whatsnew_f_audio_body">El audio continúa mientras lees y cuando Artefact está en segundo plano.</string>
+    <string name="whatsnew_f_audio_body">El audio continúa mientras lees y cuando FileBox está en segundo plano.</string>
     <string name="whatsnew_e_home">Inicio a tu manera</string>
     <string name="whatsnew_e_home_body">Un filtro de Carpetas, desliza entre categorías y elige el atajo junto a +.</string>
     <string name="whatsnew_e_files">Archivos más rápidos</string>
@@ -1945,7 +1945,7 @@
     <string name="whatsnew_e_smooth">Inicio más fluido</string>
     <string name="whatsnew_e_smooth_body">Los menús de las tarjetas ya no se traban al desplazarte.</string>
     <string name="whatsnew_e_languages">Turco</string>
-    <string name="whatsnew_e_languages_body">Artefact ya habla turco, y todos los idiomas están completos.</string>
+    <string name="whatsnew_e_languages_body">FileBox ya habla turco, y todos los idiomas están completos.</string>
     <string name="whatsnew_x_crop">Recortar todas las páginas de un PDF vuelve a funcionar.</string>
     <string name="whatsnew_x_rotate">El texto del PDF se ve nítido al girar a horizontal.</string>
     <string name="whatsnew_x_retyped">El texto reescrito en un PDF ya no se vuelve invisible.</string>
@@ -1956,7 +1956,7 @@
     <string name="whatsnew_x_photo_save">Las ediciones de fotos se conservan si falla el guardado.</string>
     <string name="whatsnew_x_wallpaper">El texto se lee bien sobre fondos de pantalla personalizados.</string>
     <string name="whatsnew_x_quick_todo">La lista rápida se abre sobre tu pantalla de inicio sin destellos negros.</string>
-    <string name="crash_last_time">Artefact se cerró inesperadamente la última vez</string>
+    <string name="crash_last_time">FileBox se cerró inesperadamente la última vez</string>
     <string name="crash_share">Compartir informe</string>
     <string name="quick_todo_add_tile">Icono de Tareas en Ajustes rápidos</string>
     <string name="quick_todo_tile_added">Icono de Tareas añadido. Desliza hacia abajo para abrir tu lista sobre cualquier pantalla</string>

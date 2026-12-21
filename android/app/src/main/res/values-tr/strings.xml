@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Artefact's text, in Turkish. The English original is values/strings.xml.
+  FileBox's text, in Turkish. The English original is values/strings.xml.
 -->
 <resources>
-    <string name="open_with">Artefact\'ta aç</string>
+    <string name="open_with">FileBox\'ta aç</string>
 
     <!-- Shared: buttons and words used on many screens -->
     <string name="common_ok">Tamam</string>
@@ -78,7 +78,7 @@
     <string name="home_no_recent_body">Açtığınız dosyalar burada görünür.</string>
     <string name="home_device_files_title">Cihazınızdaki dosyalar</string>
     <!-- On this device, before any folder is added: the longer explanation -->
-    <string name="home_device_files_body_long">PDF\'lerin listeleneceği klasörleri seçin; örneğin Belgeler ya da İndirilenler içindeki bir klasör (Android, uygulamaların İndirilenler klasörünün tamamını listelemesine izin vermez). Artefact yalnızca seçtiğiniz klasörleri görür; başka bir yerden açtığınız dosyalar da Son kullanılanlar\'da kalır.</string>
+    <string name="home_device_files_body_long">PDF\'lerin listeleneceği klasörleri seçin; örneğin Belgeler ya da İndirilenler içindeki bir klasör (Android, uygulamaların İndirilenler klasörünün tamamını listelemesine izin vermez). FileBox yalnızca seçtiğiniz klasörleri görür; başka bir yerden açtığınız dosyalar da Son kullanılanlar\'da kalır.</string>
     <string name="home_no_pdfs_title">Klasörlerinizde PDF yok</string>
     <string name="home_no_pdfs_body">Eklediğiniz klasörlerdeki PDF\'ler burada görünür.</string>
     <string name="home_add_folder">Klasör ekle</string>
@@ -187,7 +187,7 @@
 
     <!-- Settings -->
     <string name="home_report_problem">Sorun bildirin veya özellik isteyin</string>
-    <string name="home_leaving_title">Artefact\'tan çıkılıyor</string>
+    <string name="home_leaving_title">FileBox\'tan çıkılıyor</string>
     <string name="home_continue">Devam</string>
     <string name="home_leaving_body">Bu işlem tarayıcınızda bir web sayfası açar.</string>
 
@@ -207,7 +207,7 @@
     <string name="home_search_count">Arama sonuçlarının sayısını göster</string>
     <string name="home_search_count_body">Belgede bul, kaçıncı sonuçta olduğunuzu ve toplam kaç sonuç olduğunu gösterir; örneğin 3/12.</string>
 
-    <!-- Settings: About Artefact -->
+    <!-- Settings: About FileBox -->
     <!-- %1$s is the app's version, %2$s the engine's version -->
     <string name="home_version">Sürüm %1$s (motor %2$s)</string>
     <string name="home_version_copied">Sürüm kopyalandı</string>
@@ -216,7 +216,7 @@
     <string name="home_source_code">Kaynak kodu</string>
     <string name="home_engine">PdfCraft motoru</string>
     <!-- Keep the licence names (MIT, Apache-2.0) and the trademark notice -->
-    <string name="home_legal_notice">Artefact, storytold\'un geliştirdiği PdfCraft\'ın Rust motoru ve ArtCraft Ekibi\'nin geliştirdiği PdfCraft for Android üzerine kurulmuştur. MIT VEYA Apache-2.0. Artefact\'ın Adobe ile bir bağlantısı yoktur; Acrobat, Adobe Inc.\'in ticari markasıdır.</string>
+    <string name="home_legal_notice">FileBox, storytold\'un geliştirdiği PdfCraft\'ın Rust motoru ve ArtCraft Ekibi\'nin geliştirdiği PdfCraft for Android üzerine kurulmuştur. MIT VEYA Apache-2.0. FileBox\'ın Adobe ile bir bağlantısı yoktur; Acrobat, Adobe Inc.\'in ticari markasıdır.</string>
 
     <!-- Tool screens: Compress PDF -->
     <string name="tools_compress_action">Sıkıştır</string>
@@ -436,7 +436,7 @@
     <string name="viewer_copy_text">Metni kopyala</string>
     <string name="viewer_translate">Çevir</string>
     <string name="sheet_open_link">Bağlantıyı aç</string>
-    <string name="msg_link_not_followed">Bu bağlantı, Artefact\'ın buradan açamadığı bir dosyaya gidiyor</string>
+    <string name="msg_link_not_followed">Bu bağlantı, FileBox\'ın buradan açamadığı bir dosyaya gidiyor</string>
     <!-- Translator note: accessibility labels of the two handles at the ends of selected text. -->
     <string name="viewer_selection_start">Seçim başlangıcı</string>
     <string name="viewer_selection_end">Seçim sonu</string>
@@ -464,7 +464,7 @@
     <string name="settings_read_aloud_language_body">Belgeleri sesli okurken kullanılacak dili seçin.</string>
     <string name="settings_language">Uygulama dili</string>
     
-    <string name="settings_language_body">Artefact genelinde kullanılacak dili seçin.</string>
+    <string name="settings_language_body">FileBox genelinde kullanılacak dili seçin.</string>
     <string name="settings_language_system">Sistem varsayılanı (%1$s)</string>
     <string name="settings_open_in_night_mode">PDF\'leri ve belgeleri her zaman gece modunda aç</string>
     <string name="settings_open_in_night_mode_body">Her PDF\'i ve belgeyi gece modu açık olarak açar.</string>
@@ -502,7 +502,7 @@
 
     <!-- Voice comments: the microphone was refused before -->
     <string name="voice_mic_title">Mikrofon kullanılsın mı?</string>
-    <string name="voice_mic_rationale">Artefact\'ın sesli yorum kaydetmek için mikrofona ihtiyacı var. Buna uygulamanın ayarlarından izin verebilirsiniz.</string>
+    <string name="voice_mic_rationale">FileBox\'ın sesli yorum kaydetmek için mikrofona ihtiyacı var. Buna uygulamanın ayarlarından izin verebilirsiniz.</string>
     <string name="voice_open_settings">Ayarları aç</string>
     <string name="voice_not_now">Şimdi değil</string>
 
@@ -587,7 +587,7 @@
     <string name="sign_remove_id_title">Dijital kimlik kaldırılsın mı?</string>
     <string name="sign_remove">Kaldır</string>
     <!-- Translator note: %1$s is the person's name on the digital ID -->
-    <string name="sign_remove_id_message">%1$s adlı kişinin dijital kimliği Artefact\'tan kaldırılır. Bu kimlikle daha önce imzalanmış belgeler imzalarını korur.</string>
+    <string name="sign_remove_id_message">%1$s adlı kişinin dijital kimliği FileBox\'tan kaldırılır. Bu kimlikle daha önce imzalanmış belgeler imzalarını korur.</string>
 
     <!-- Digital signatures: the password of a digital ID file being added -->
     <string name="sign_add">Ekle</string>
@@ -606,7 +606,7 @@
     <string name="sign_password_again">Şifre tekrar</string>
     <string name="sign_password_short">Şifre en az 8 karakter olmalı.</string>
     <string name="sign_password_mismatch">Şifreler eşleşmiyor.</string>
-    <string name="sign_password_note">Artefact şifreyi saklamaz ve kurtaramaz: Her imzalamada şifreyi yazmanız gerekir.</string>
+    <string name="sign_password_note">FileBox şifreyi saklamaz ve kurtaramaz: Her imzalamada şifreyi yazmanız gerekir.</string>
 
     <!-- Digital signatures: tapping an empty signature field -->
     <string name="sign_add_your_signature">İmzanızı ekleyin</string>
@@ -994,11 +994,11 @@
     <!-- Messages: notices at the bottom of the screen, progress, errors -->
     <!-- ================================================================== -->
     <!-- Messages: opening documents -->
-    <string name="msg_engine_not_started">Artefact başlatılamadı.</string>
+    <string name="msg_engine_not_started">FileBox başlatılamadı.</string>
     <string name="msg_file_moved">Bu dosya taşınmış veya silinmiş.</string>
-    <string name="msg_opened_own_copy">Artefact\'ın kopyası açıldı. Orijinali değiştirmek için dosyayı bulunduğu uygulamadan tekrar açın.</string>
+    <string name="msg_opened_own_copy">FileBox\'ın kopyası açıldı. Orijinali değiştirmek için dosyayı bulunduğu uygulamadan tekrar açın.</string>
     <!-- "Open file" is the name of the button on Home that picks a file. -->
-    <string name="msg_file_access_lost">Artefact bu dosyayı artık açamıyor. Dosyayı bulunduğu uygulamadan ya da Dosya aç ile tekrar açın.</string>
+    <string name="msg_file_access_lost">FileBox bu dosyayı artık açamıyor. Dosyayı bulunduğu uygulamadan ya da Dosya aç ile tekrar açın.</string>
 
     <!-- Messages: undo and redo. %1$s is the name of the edit, as the engine gives it (for example "Add comment"). -->
     <string name="msg_undone">%1$s geri alındı</string>
@@ -1127,7 +1127,7 @@
     <string name="photo_font_sample">Aa</string>
     <string name="photo_font_choose">Yazı tipi</string>
     <string name="photo_font_add">Yazı tipi ekle…</string>
-    <string name="photo_font_unusable">Bu dosya, Artefact\'ın kullanabileceği bir yazı tipi değil</string>
+    <string name="photo_font_unusable">Bu dosya, FileBox\'ın kullanabileceği bir yazı tipi değil</string>
     <string name="photo_not_saved">Resim kaydedilemedi.</string>
     <!-- Draw tool: lines drawn are turned into neat shapes. -->
     <string name="msg_snap_to_shape_on">Şekle yaslama açık</string>
@@ -1188,7 +1188,7 @@
     <!-- %1$s is the name of the person the digital ID belongs to. -->
     <string name="msg_id_added">%1$s adlı kişinin dijital kimliği eklendi</string>
     <!-- %1$s is the reason the file was refused. -->
-    <string name="msg_id_unusable">Artefact bu dosyayı dijital kimlik olarak kullanamıyor: %1$s</string>
+    <string name="msg_id_unusable">FileBox bu dosyayı dijital kimlik olarak kullanamıyor: %1$s</string>
     <string name="msg_busy_creating_id">Dijital kimliğiniz oluşturuluyor…</string>
     <string name="msg_id_created">Dijital kimlik oluşturuldu</string>
     <string name="msg_busy_signing">İmzalanıyor…</string>
@@ -1220,7 +1220,7 @@
 
     <!-- Messages: forms -->
     <string name="msg_form_cleared">Form temizlendi</string>
-    <string name="msg_button_submit">Bu düğme formu çevrimiçi gönderir; Artefact bunu yapmaz.</string>
+    <string name="msg_button_submit">Bu düğme formu çevrimiçi gönderir; FileBox bunu yapmaz.</string>
     <!-- Words remembered from form fields, offered while typing. -->
     <string name="msg_suggestions_cleared">Öneriler temizlendi</string>
 
@@ -1243,10 +1243,10 @@
     <string name="msg_busy_exporting_images">Görüntüler dışa aktarılıyor…</string>
     <!-- %1$d is the page being exported, %2$d how many pages there are. -->
     <string name="msg_busy_exporting_page">Sayfa %1$d/%2$d dışa aktarılıyor…</string>
-    <!-- Pictures/Artefact is a folder on the phone: keep it as it is. -->
+    <!-- Pictures/FileBox is a folder on the phone: keep it as it is. -->
     <plurals name="msg_images_saved">
-        <item quantity="one">%1$d görüntü Pictures/Artefact klasörüne kaydedildi</item>
-        <item quantity="other">%1$d görüntü Pictures/Artefact klasörüne kaydedildi</item>
+        <item quantity="one">%1$d görüntü Pictures/FileBox klasörüne kaydedildi</item>
+        <item quantity="other">%1$d görüntü Pictures/FileBox klasörüne kaydedildi</item>
     </plurals>
     <string name="msg_busy_creating_pdf">PDF oluşturuluyor…</string>
     <!-- Create PDF takes at most this many files at once. -->
@@ -1318,7 +1318,7 @@
     <!-- Translator note: notification button that stops reading aloud -->
     <string name="service_action_stop">Durdur</string>
 
-    <!-- Artefact's own screens (the desk, files, tools, settings) -->
+    <!-- FileBox's own screens (the desk, files, tools, settings) -->
     <string name="desk_page_of">Sayfa %1$d/%2$d</string>
     <string name="desk_photos_to_pdf">Fotoğraflardan PDF\'e</string>
     <string name="dock_create">Oluştur</string>
@@ -1397,9 +1397,9 @@
     <string name="settings_forms">Formlar</string>
     <string name="settings_about">Hakkında</string>
     <string name="settings_credits_title">Dostlarla yapıldı</string>
-    <string name="settings_credits_body">Artefact açık kaynak üzerine kuruludur: storytold\'un PdfCraft, WordCraft, DeckCraft, GridCraft ve LightCraft motorları, ArtCraft Ekibi\'nin PdfCraft for Android uygulaması ve Kyant0\'ın sıvı camı.</string>
+    <string name="settings_credits_body">FileBox açık kaynak üzerine kuruludur: storytold\'un PdfCraft, WordCraft, DeckCraft, GridCraft ve LightCraft motorları, ArtCraft Ekibi\'nin PdfCraft for Android uygulaması ve Kyant0\'ın sıvı camı.</string>
     <string name="licences_row">Açık kaynakla yapıldı</string>
-    <string name="licences_intro">Artefact bu açık kaynak çalışmalar üzerine kuruludur. Lisansını görmek için birine dokunun; ok, kaynağını açar.</string>
+    <string name="licences_intro">FileBox bu açık kaynak çalışmalar üzerine kuruludur. Lisansını görmek için birine dokunun; ok, kaynağını açar.</string>
     <string name="licences_engines">Belge motorları</string>
     <string name="licences_interface">Arayüz</string>
     <string name="licences_type">Yazı tipleri</string>
@@ -1414,7 +1414,7 @@
     <string name="licences_role_sheets">Elektronik tablolar ve formülleri</string>
     <string name="licences_role_photos">Resimlerinizi işler ve düzenler</string>
     <string name="licences_role_ocr">Taramalardaki metni tanır</string>
-    <string name="licences_role_app">Artefact\'ın doğduğu Android uygulaması</string>
+    <string name="licences_role_app">FileBox\'ın doğduğu Android uygulaması</string>
     <string name="licences_role_glass">Sıvı cam</string>
     <string name="licences_role_tracker">Cam kaydırıcıların sıkışıp esnemesi</string>
     <string name="licences_role_toolkit">Arayüz araç takımı</string>
@@ -1438,7 +1438,7 @@
     <string name="desk_filter_pdfs">PDF\'ler</string>
     <string name="desk_filter_images">Görüntüler</string>
     <string name="desk_filter_audio">Ses</string>
-    <string name="desk_title_all">Artefact\'larınız</string>
+    <string name="desk_title_all">FileBox\'larınız</string>
     <string name="desk_title_notes">Notlarınız</string>
     <string name="desk_title_todo">Yapılacaklar Listeleri</string>
     <string name="desk_title_pdfs">PDF\'leriniz</string>
@@ -1553,7 +1553,7 @@
     <string name="welcome_promise_eyebrow">Sözümüz</string>
     <string name="welcome_promise_title">Sizin,</string>
     <string name="welcome_promise_accent">yalnızca sizin.</string>
-    <string name="welcome_promise_body">Artefact ücretsiz ve açık kaynaklıdır, herkes için.</string>
+    <string name="welcome_promise_body">FileBox ücretsiz ve açık kaynaklıdır, herkes için.</string>
     <string name="welcome_promise_1">Asla reklam yok</string>
     <string name="welcome_promise_2">Hesap açmak yok</string>
     <string name="welcome_promise_3">Dosyalarınız telefonunuzdan asla çıkmaz</string>
@@ -1562,8 +1562,8 @@
     <!-- Quick Preview: a file another app opens, shown in a floating card over that app -->
     <string name="preview_title">Hızlı Önizleme</string>
     <string name="preview_close">Kapat</string>
-    <string name="preview_expand">Artefact\'ta aç</string>
-    <string name="preview_open_in_app">Artefact\'ta aç</string>
+    <string name="preview_expand">FileBox\'ta aç</string>
+    <string name="preview_open_in_app">FileBox\'ta aç</string>
     <string name="preview_open">Aç</string>
     <string name="preview_edit">Düzenle</string>
     <string name="preview_edit_picture">Resmi düzenle</string>
@@ -1760,7 +1760,7 @@
     <string name="files_none_device_title">Klasörlerinizde dosya yok</string>
     <string name="files_none_device_body">Eklediğiniz klasörlerdeki PDF\'ler, belgeler, slaytlar, tablolar ve görüntüler burada görünür.</string>
     <string name="files_looking">Dosyalar aranıyor…</string>
-    <string name="files_device_body">Dosyalarınızın listeleneceği klasörleri seçin; örneğin Belgeler ya da İndirilenler içindeki bir klasör (Android, uygulamaların İndirilenler klasörünün tamamını listelemesine izin vermez). Artefact yalnızca seçtiğiniz klasörleri görür; başka bir yerden açtığınız dosyalar da Son kullanılanlar\'da kalır.</string>
+    <string name="files_device_body">Dosyalarınızın listeleneceği klasörleri seçin; örneğin Belgeler ya da İndirilenler içindeki bir klasör (Android, uygulamaların İndirilenler klasörünün tamamını listelemesine izin vermez). FileBox yalnızca seçtiğiniz klasörleri görür; başka bir yerden açtığınız dosyalar da Son kullanılanlar\'da kalır.</string>
     <string name="tool_split">Böl</string>
     <string name="home_about_split">Bir PDF\'i birden çok dosyaya ayırın</string>
     <string name="tools_split_action">Böl</string>
@@ -1833,10 +1833,10 @@
     <string name="fill_tab_photo">Fotoğraf</string>
     <string name="scan_from_gallery">Galeriden ekle</string>
     <string name="lock_app">Uygulama kilidi</string>
-    <string name="lock_app_body">Artefact açılırken parmak izinizi, yüzünüzü veya telefon PIN\'inizi iste</string>
-    <string name="lock_locked">Artefact kilitli</string>
+    <string name="lock_app_body">FileBox açılırken parmak izinizi, yüzünüzü veya telefon PIN\'inizi iste</string>
+    <string name="lock_locked">FileBox kilitli</string>
     <string name="lock_unlock">Kilidi aç</string>
-    <string name="lock_unlock_title">Artefact\'ın kilidini aç</string>
+    <string name="lock_unlock_title">FileBox\'ın kilidini aç</string>
     <string name="lock_note_open">Kilitli notu aç</string>
     <string name="lock_note_lock">Notu kilitle</string>
     <string name="lock_note_unlock">Notun kilidini aç</string>
@@ -1907,7 +1907,7 @@
     <string name="whatsnew_fixed_accent">hatalar</string>
     <string name="whatsnew_fixed_body">Hataları bildiren herkese teşekkürler.</string>
     <string name="whatsnew_done_eyebrow">Her şey hazır</string>
-    <string name="whatsnew_done_title">Artefact\'ın</string>
+    <string name="whatsnew_done_title">FileBox\'ın</string>
     <string name="whatsnew_done_accent">keyfini çıkarın</string>
     <string name="whatsnew_done_body">Pull request\'leri için Kzyube, Suryakarthik-1, the-abhishekroy, Behdad-kanaani, HiccupHaddock30 ve FeiLiuEM\'e, sorun bildiren ve test eden herkese teşekkürler.</string>
     <string name="whatsnew_done">Hadi başlayalım</string>
@@ -1933,7 +1933,7 @@
     <string name="whatsnew_f_library">Kitaplığınızı dışa aktarın</string>
     <string name="whatsnew_f_library_body">Notları, klasörleri ve medyalarını Ayarlar\'dan ZIP olarak kaydedin.</string>
     <string name="whatsnew_f_audio">Müziğiniz çalmaya devam eder</string>
-    <string name="whatsnew_f_audio_body">Siz okurken ve Artefact arka plandayken ses devam eder.</string>
+    <string name="whatsnew_f_audio_body">Siz okurken ve FileBox arka plandayken ses devam eder.</string>
     <string name="whatsnew_e_home">İstediğiniz gibi ana ekran</string>
     <string name="whatsnew_e_home_body">Klasörler filtresi, kategoriler arasında kaydırma ve + yanındaki kısayolu seçme.</string>
     <string name="whatsnew_e_files">Daha hızlı Dosyalar</string>
@@ -1953,7 +1953,7 @@
     <string name="whatsnew_e_smooth">Daha akıcı ana ekran</string>
     <string name="whatsnew_e_smooth_body">Kart menüleri kaydırırken artık takılmıyor.</string>
     <string name="whatsnew_e_languages">Türkçe</string>
-    <string name="whatsnew_e_languages_body">Artefact artık Türkçe konuşuyor ve tüm diller tamamlandı.</string>
+    <string name="whatsnew_e_languages_body">FileBox artık Türkçe konuşuyor ve tüm diller tamamlandı.</string>
     <string name="whatsnew_x_crop">Bir PDF\'nin tüm sayfalarını kırpmak yeniden çalışıyor.</string>
     <string name="whatsnew_x_rotate">PDF metni yatay moda geçince net kalıyor.</string>
     <string name="whatsnew_x_retyped">Yeniden yazılan PDF metni artık görünmez olmuyor.</string>
@@ -1964,7 +1964,7 @@
     <string name="whatsnew_x_photo_save">Kaydetme başarısız olursa fotoğraf düzenlemeleri korunuyor.</string>
     <string name="whatsnew_x_wallpaper">Metin özel duvar kâğıtlarının üzerinde rahatça okunuyor.</string>
     <string name="whatsnew_x_quick_todo">Hızlı yapılacaklar listesi ana ekranın üzerinde siyah yanıp sönme olmadan açılıyor.</string>
-    <string name="crash_last_time">Artefact geçen sefer beklenmedik şekilde kapandı</string>
+    <string name="crash_last_time">FileBox geçen sefer beklenmedik şekilde kapandı</string>
     <string name="crash_share">Raporu paylaş</string>
     <string name="quick_todo_add_tile">Hızlı Ayarlar\'da Yapılacaklar kutucuğu</string>
     <string name="quick_todo_tile_added">Yapılacaklar kutucuğu eklendi. Listenizi herhangi bir ekranın üzerinde açmak için aşağı kaydırın</string>
@@ -1986,7 +1986,7 @@
     <string name="export_highlight_txt">Düz metin (.txt)</string>
     <string name="export_highlights_empty">Vurgulanmış veya altı çizilmiş metin çıkarılamadı.</string>
     <string name="preview_preferred_apps">Hızlı Önizleme için tercih edilen uygulamalar</string>
-    <string name="preview_choose_apps">Aç için uygulamaları seçin. Doğrudan Artefact\'ta açmak için hepsini temizleyin.</string>
+    <string name="preview_choose_apps">Aç için uygulamaları seçin. Doğrudan FileBox\'ta açmak için hepsini temizleyin.</string>
     <string name="preview_no_preferred">Tercih ettiğiniz uygulamaların hiçbiri bu dosyayı açamıyor.</string>
     <string name="web_preview">Bağlantıyı önizle</string>
     <string name="web_open">Tarayıcıda aç</string>

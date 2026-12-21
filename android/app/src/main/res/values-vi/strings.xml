@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Artefact strings in Vietnamese. Untranslated strings fall back to US English. -->
+<!-- FileBox strings in Vietnamese. Untranslated strings fall back to US English. -->
 <resources>
     <string name="toolbar_eraser_size">Kích thước tẩy</string>
     <string name="toolbar_eraser_radius_pt">Bán kính: %1$d pt</string>
-    <string name="open_with">Mở bằng Artefact</string>
+    <string name="open_with">Mở bằng FileBox</string>
 
     <!-- Shared: buttons and words used on many screens -->
     <string name="common_ok">OK</string>
@@ -142,7 +142,7 @@
     <string name="home_no_results">Không có kết quả</string>
     <string name="home_no_results_body">Kiểm tra chính tả hoặc thử tên ngắn hơn.</string>
     <string name="home_report_problem">Báo cáo sự cố hoặc đề xuất tính năng</string>
-    <string name="home_leaving_title">Rời Artefact</string>
+    <string name="home_leaving_title">Rời FileBox</string>
     <string name="home_continue">Tiếp tục</string>
     <string name="home_leaving_body">Trang web sẽ mở trong trình duyệt của bạn.</string>
 
@@ -298,7 +298,7 @@
     <string name="settings_read_aloud_language">Ngôn ngữ đọc thành tiếng</string>
     <string name="settings_read_aloud_language_body">Chọn ngôn ngữ dùng để đọc tài liệu thành tiếng.</string>
     <string name="settings_language">Ngôn ngữ ứng dụng</string>
-    <string name="settings_language_body">Chọn ngôn ngữ hiển thị trong Artefact.</string>
+    <string name="settings_language_body">Chọn ngôn ngữ hiển thị trong FileBox.</string>
     <string name="settings_language_system">Mặc định hệ thống (%1$s)</string>
     <string name="settings_open_in_night_mode">Luôn mở PDF và tài liệu ở chế độ ban đêm</string>
     <string name="settings_toolbar_labels">Nhãn thanh công cụ</string>
@@ -348,14 +348,14 @@
     <string name="app_language_simplified_chinese" translatable="false">简体中文</string>
 
     <!-- The rest of the app -->
-    <string name="home_device_files_body_long">Chọn các thư mục để liệt kê PDF, như Documents hoặc một thư mục bên trong Download (Android không cho ứng dụng liệt kê cả thư mục Download). Artefact chỉ thấy các thư mục bạn chọn, còn tệp bạn mở từ bất kỳ đâu vẫn nằm trong Gần đây.</string>
+    <string name="home_device_files_body_long">Chọn các thư mục để liệt kê PDF, như Documents hoặc một thư mục bên trong Download (Android không cho ứng dụng liệt kê cả thư mục Download). FileBox chỉ thấy các thư mục bạn chọn, còn tệp bạn mở từ bất kỳ đâu vẫn nằm trong Gần đây.</string>
     <string name="home_about_find_fields">Biến chỗ trống của biểu mẫu vẽ tay thành ô để điền</string>
     <string name="home_about_unlock">Lưu bản sao của PDF được bảo vệ để mở mà không cần mật khẩu</string>
     <string name="msg_no_password">PDF này không có mật khẩu để gỡ</string>
     <string name="home_keyboard_shortcuts_body">Khi có bàn phím: N hoặc Page Down để sang trang sau, P hoặc Page Up để về trang trước, phím mũi tên để cuộn, Ctrl+P để in, Ctrl và + hoặc − để thu phóng.</string>
     <string name="home_status_bar_in_documents_body">Thanh trạng thái hiện cùng thanh công cụ. Khi bạn chạm để ẩn chúng, trang dùng toàn bộ màn hình, kể cả quanh máy ảnh.</string>
     <string name="home_search_count_body">Tìm trong tài liệu cho biết bạn đang ở kết quả nào và có bao nhiêu kết quả, như 3 trên 12.</string>
-    <string name="home_legal_notice">Artefact được xây dựng trên engine Rust của PdfCraft do storytold làm, và trên PdfCraft cho Android do ArtCraft Team làm. MIT OR Apache-2.0. Artefact không liên kết với Adobe; Acrobat là nhãn hiệu của Adobe Inc.</string>
+    <string name="home_legal_notice">FileBox được xây dựng trên engine Rust của PdfCraft do storytold làm, và trên PdfCraft cho Android do ArtCraft Team làm. MIT OR Apache-2.0. FileBox không liên kết với Adobe; Acrobat là nhãn hiệu của Adobe Inc.</string>
     <string name="tools_about_passwords_body">Bản sao được mã hóa bằng AES-256. Hãy giữ mật khẩu cẩn thận: không thể khôi phục nó. Để gỡ mật khẩu sau này, mở bản sao bằng mật khẩu đó rồi chọn Gỡ mật khẩu.</string>
     <string name="tools_export_not_allowed">Cài đặt bảo mật của tài liệu này không cho xuất văn bản. Hãy xuất hình ảnh các trang thay thế.</string>
     <string name="msg_no_text_to_export">PDF này không có văn bản để xuất. Hãy nhận dạng văn bản trước.</string>
@@ -375,13 +375,13 @@
     <string name="root_licence_ocrs_terms">CC-BY-SA-4.0, Robert Knight; huấn luyện trên HierText</string>
     <string name="root_licence_rust">hayro, lopdf, boa và các thư viện Rust khác của engine</string>
     <string name="root_licence_rust_terms">MIT, Apache-2.0 và các giấy phép tương thích; xem NOTICE trong mã nguồn</string>
-    <string name="msg_link_not_followed">Liên kết này dẫn tới một tệp mà Artefact không mở được từ đây</string>
+    <string name="msg_link_not_followed">Liên kết này dẫn tới một tệp mà FileBox không mở được từ đây</string>
     <string name="settings_open_in_night_mode_body">Mở mỗi PDF và tài liệu với chế độ ban đêm đã bật.</string>
     <string name="settings_home_categories_body">Chọn các thẻ hiện trên màn hình chính và thứ tự của chúng. Tắt hết để có màn hình chính đơn giản hơn, không có thẻ.</string>
     <string name="viewer_night_mode_on">Đã bật chế độ ban đêm</string>
     <string name="viewer_night_mode_off">Đã tắt chế độ ban đêm</string>
     <string name="sheet_not_found">Không tìm thấy</string>
-    <string name="voice_mic_rationale">Artefact cần micrô để ghi nhận xét bằng giọng nói. Bạn có thể cho phép trong cài đặt của ứng dụng.</string>
+    <string name="voice_mic_rationale">FileBox cần micrô để ghi nhận xét bằng giọng nói. Bạn có thể cho phép trong cài đặt của ứng dụng.</string>
     <string name="sign_place_hint">Kéo một khung ở chỗ cần ký</string>
     <string name="sign_section_id">Danh tính số</string>
     <string name="sign_no_id">Bạn chưa có danh tính số. Hãy thêm tệp .p12 hoặc .pfx bạn được cấp, hoặc tự tạo một cái.</string>
@@ -410,7 +410,7 @@
     <string name="sign_remove_id_description">Gỡ danh tính số của %1$s</string>
     <string name="sign_remove_id_title">Gỡ danh tính số?</string>
     <string name="sign_remove">Gỡ</string>
-    <string name="sign_remove_id_message">Danh tính số của %1$s sẽ bị gỡ khỏi Artefact. Các tài liệu đã ký bằng nó vẫn giữ chữ ký.</string>
+    <string name="sign_remove_id_message">Danh tính số của %1$s sẽ bị gỡ khỏi FileBox. Các tài liệu đã ký bằng nó vẫn giữ chữ ký.</string>
     <string name="sign_add">Thêm</string>
     <string name="sign_id_password_prompt">Nhập mật khẩu bảo vệ %1$s.</string>
     <string name="sign_create_about">Danh tính số tạo ở đây là tự ký: tài liệu bạn ký bằng nó sẽ cho thấy mọi thay đổi sau khi ký, nhưng không ai khác xác nhận đó là bạn. Để có điều đó, hãy dùng tệp danh tính do một tổ chức hoặc cơ quan cấp chứng chỉ cấp cho bạn.</string>
@@ -423,7 +423,7 @@
     <string name="sign_password_again">Nhập lại mật khẩu</string>
     <string name="sign_password_short">Mật khẩu cần ít nhất 8 ký tự.</string>
     <string name="sign_password_mismatch">Mật khẩu không khớp.</string>
-    <string name="sign_password_note">Artefact không giữ mật khẩu và không thể khôi phục nó: bạn nhập lại mỗi lần ký.</string>
+    <string name="sign_password_note">FileBox không giữ mật khẩu và không thể khôi phục nó: bạn nhập lại mỗi lần ký.</string>
     <string name="sign_add_your_signature">Thêm chữ ký của bạn</string>
     <string name="sign_signatures">Chữ ký</string>
     <string name="sign_none">Tài liệu này không có chữ ký.</string>
@@ -677,10 +677,10 @@
     <string name="forms_reset">Đặt lại</string>
     <string name="forms_previous_field">Ô trước</string>
     <string name="forms_next_field">Ô sau</string>
-    <string name="msg_engine_not_started">Artefact không khởi động được.</string>
+    <string name="msg_engine_not_started">FileBox không khởi động được.</string>
     <string name="msg_file_moved">Tệp này đã bị di chuyển hoặc xóa.</string>
-    <string name="msg_opened_own_copy">Đã mở bản sao của Artefact. Để sửa bản gốc, hãy mở lại nó từ ứng dụng chứa nó.</string>
-    <string name="msg_file_access_lost">Artefact không còn mở được tệp này. Hãy mở lại nó từ ứng dụng chứa nó, hoặc bằng Mở tệp.</string>
+    <string name="msg_opened_own_copy">Đã mở bản sao của FileBox. Để sửa bản gốc, hãy mở lại nó từ ứng dụng chứa nó.</string>
+    <string name="msg_file_access_lost">FileBox không còn mở được tệp này. Hãy mở lại nó từ ứng dụng chứa nó, hoặc bằng Mở tệp.</string>
     <string name="msg_undone">Đã hoàn tác %1$s</string>
     <string name="msg_redone">Đã làm lại %1$s</string>
     <string name="msg_tool_blocked_security">Công cụ này không dùng được do cài đặt bảo mật của tài liệu.</string>
@@ -806,7 +806,7 @@
     <string name="photo_font_sample">Aa</string>
     <string name="photo_font_choose">Phông chữ</string>
     <string name="photo_font_add">Thêm phông chữ…</string>
-    <string name="photo_font_unusable">Tệp đó không phải phông chữ Artefact dùng được</string>
+    <string name="photo_font_unusable">Tệp đó không phải phông chữ FileBox dùng được</string>
     <string name="photo_not_saved">Không lưu được ảnh.</string>
     <string name="msg_snap_to_shape_on">Đã bật tự khớp hình</string>
     <string name="msg_search_image_only">Chữ trong tệp này là hình ảnh nên chưa tìm kiếm được.</string>
@@ -839,7 +839,7 @@
     <string name="msg_sign_read_only">Tài liệu này không thể thay đổi nên không thể ký.</string>
     <string name="msg_id_cannot_sign">Danh tính số này không ký được tài liệu. %1$s</string>
     <string name="msg_id_added">Đã thêm danh tính số của %1$s</string>
-    <string name="msg_id_unusable">Artefact không dùng được tệp này làm danh tính số: %1$s</string>
+    <string name="msg_id_unusable">FileBox không dùng được tệp này làm danh tính số: %1$s</string>
     <string name="msg_busy_creating_id">Đang tạo danh tính số của bạn…</string>
     <string name="msg_id_created">Đã tạo danh tính số</string>
     <string name="msg_busy_signing">Đang ký…</string>
@@ -862,7 +862,7 @@
     <string name="msg_picture_unreadable">Không đọc được hình ảnh.</string>
     <string name="msg_gif_not_supported">Không thể thêm ảnh GIF.</string>
     <string name="msg_form_cleared">Đã xóa biểu mẫu</string>
-    <string name="msg_button_submit">Nút này gửi biểu mẫu lên mạng, điều mà Artefact không làm.</string>
+    <string name="msg_button_submit">Nút này gửi biểu mẫu lên mạng, điều mà FileBox không làm.</string>
     <string name="msg_suggestions_cleared">Đã xóa các gợi ý</string>
     <string name="msg_that_file_unreadable">Không đọc được tệp đó.</string>
     <string name="msg_named_file_unreadable">Không đọc được %1$s.</string>
@@ -879,8 +879,8 @@
     <string name="msg_busy_exporting_images">Đang xuất hình ảnh…</string>
     <string name="msg_busy_exporting_page">Đang xuất trang %1$d trên %2$d…</string>
     <plurals name="msg_images_saved">
-        <item quantity="one">Đã lưu %1$d hình ảnh vào Pictures/Artefact</item>
-        <item quantity="other">Đã lưu %1$d hình ảnh vào Pictures/Artefact</item>
+        <item quantity="one">Đã lưu %1$d hình ảnh vào Pictures/FileBox</item>
+        <item quantity="other">Đã lưu %1$d hình ảnh vào Pictures/FileBox</item>
     </plurals>
     <string name="msg_busy_creating_pdf">Đang tạo PDF…</string>
     <plurals name="msg_create_first_files">
@@ -997,9 +997,9 @@
     <string name="settings_forms">Biểu mẫu</string>
     <string name="settings_about">Giới thiệu</string>
     <string name="settings_credits_title">Cùng bạn bè xây dựng</string>
-    <string name="settings_credits_body">Artefact được xây dựng trên mã nguồn mở: các engine PdfCraft, WordCraft, DeckCraft, GridCraft và LightCraft của storytold, PdfCraft cho Android của ArtCraft Team, và kính lỏng của Kyant0.</string>
+    <string name="settings_credits_body">FileBox được xây dựng trên mã nguồn mở: các engine PdfCraft, WordCraft, DeckCraft, GridCraft và LightCraft của storytold, PdfCraft cho Android của ArtCraft Team, và kính lỏng của Kyant0.</string>
     <string name="licences_row">Xây dựng bằng mã nguồn mở</string>
-    <string name="licences_intro">Artefact dựa trên các dự án mã nguồn mở này. Chạm vào một dự án để xem giấy phép; mũi tên sẽ mở mã nguồn.</string>
+    <string name="licences_intro">FileBox dựa trên các dự án mã nguồn mở này. Chạm vào một dự án để xem giấy phép; mũi tên sẽ mở mã nguồn.</string>
     <string name="licences_engines">Engine tài liệu</string>
     <string name="licences_interface">Giao diện</string>
     <string name="licences_type">Phông chữ</string>
@@ -1014,7 +1014,7 @@
     <string name="licences_role_sheets">Bảng tính và công thức</string>
     <string name="licences_role_photos">Xử lý và chỉnh sửa ảnh của bạn</string>
     <string name="licences_role_ocr">Nhận dạng văn bản trong bản quét</string>
-    <string name="licences_role_app">Ứng dụng Android mà Artefact phát triển từ đó</string>
+    <string name="licences_role_app">Ứng dụng Android mà FileBox phát triển từ đó</string>
     <string name="licences_role_glass">Kính lỏng</string>
     <string name="licences_role_tracker">Hiệu ứng co giãn của nút kéo bằng kính</string>
     <string name="licences_role_toolkit">Bộ công cụ giao diện</string>
@@ -1036,7 +1036,7 @@
     <string name="desk_filter_pdfs">PDF</string>
     <string name="desk_filter_images">Hình ảnh</string>
     <string name="desk_filter_audio">Âm thanh</string>
-    <string name="desk_title_all">Artefact của bạn</string>
+    <string name="desk_title_all">FileBox của bạn</string>
     <string name="desk_title_notes">Ghi chú của bạn</string>
     <string name="desk_title_todo">Danh sách việc cần làm</string>
     <string name="desk_title_pdfs">PDF của bạn</string>
@@ -1143,15 +1143,15 @@
     <string name="welcome_promise_eyebrow">Lời hứa của chúng tôi</string>
     <string name="welcome_promise_title">Của bạn, và</string>
     <string name="welcome_promise_accent">chỉ của bạn.</string>
-    <string name="welcome_promise_body">Artefact miễn phí và mã nguồn mở, cho tất cả mọi người.</string>
+    <string name="welcome_promise_body">FileBox miễn phí và mã nguồn mở, cho tất cả mọi người.</string>
     <string name="welcome_promise_1">Không bao giờ có quảng cáo</string>
     <string name="welcome_promise_2">Không cần tạo tài khoản</string>
     <string name="welcome_promise_3">Tệp của bạn không bao giờ rời khỏi điện thoại</string>
     <string name="settings_show_welcome">Xem lại màn hình chào mừng</string>
     <string name="preview_title">Xem trước nhanh</string>
     <string name="preview_close">Đóng</string>
-    <string name="preview_expand">Mở trong Artefact</string>
-    <string name="preview_open_in_app">Mở trong Artefact</string>
+    <string name="preview_expand">Mở trong FileBox</string>
+    <string name="preview_open_in_app">Mở trong FileBox</string>
     <string name="preview_open">Mở</string>
     <string name="preview_edit">Sửa</string>
     <string name="preview_edit_picture">Sửa ảnh</string>
@@ -1281,7 +1281,7 @@
     <string name="files_none_device_title">Không có tệp trong thư mục của bạn</string>
     <string name="files_none_device_body">PDF, tài liệu, trang chiếu, bảng tính và hình ảnh trong các thư mục bạn đã thêm sẽ hiện ở đây.</string>
     <string name="files_looking">Đang tìm tệp…</string>
-    <string name="files_device_body">Chọn các thư mục để liệt kê tệp, như Documents hoặc một thư mục bên trong Download (Android không cho ứng dụng liệt kê cả thư mục Download). Artefact chỉ thấy các thư mục bạn chọn, còn tệp bạn mở từ bất kỳ đâu vẫn nằm trong Gần đây.</string>
+    <string name="files_device_body">Chọn các thư mục để liệt kê tệp, như Documents hoặc một thư mục bên trong Download (Android không cho ứng dụng liệt kê cả thư mục Download). FileBox chỉ thấy các thư mục bạn chọn, còn tệp bạn mở từ bất kỳ đâu vẫn nằm trong Gần đây.</string>
     <string name="tool_split">Tách</string>
     <string name="home_about_split">Một PDF thành nhiều tệp</string>
     <string name="tools_split_action">Tách</string>
@@ -1354,10 +1354,10 @@
     <string name="fill_tab_photo">Ảnh</string>
     <string name="scan_from_gallery">Thêm từ thư viện ảnh</string>
     <string name="lock_app">Khóa ứng dụng</string>
-    <string name="lock_app_body">Yêu cầu vân tay, khuôn mặt hoặc mã PIN điện thoại khi mở Artefact</string>
-    <string name="lock_locked">Artefact đã bị khóa</string>
+    <string name="lock_app_body">Yêu cầu vân tay, khuôn mặt hoặc mã PIN điện thoại khi mở FileBox</string>
+    <string name="lock_locked">FileBox đã bị khóa</string>
     <string name="lock_unlock">Mở khóa</string>
-    <string name="lock_unlock_title">Mở khóa Artefact</string>
+    <string name="lock_unlock_title">Mở khóa FileBox</string>
     <string name="lock_note_open">Mở ghi chú đã khóa</string>
     <string name="lock_note_lock">Khóa ghi chú</string>
     <string name="lock_note_unlock">Mở khóa ghi chú</string>
@@ -1422,7 +1422,7 @@
     <string name="whatsnew_fixed_body">Cảm ơn mọi người đã báo lỗi.</string>
     <string name="whatsnew_done_eyebrow">Xong rồi</string>
     <string name="whatsnew_done_title">Tận hưởng</string>
-    <string name="whatsnew_done_accent">Artefact</string>
+    <string name="whatsnew_done_accent">FileBox</string>
     <string name="whatsnew_done_body">Cảm ơn Kzyube, Suryakarthik-1, the-abhishekroy, Behdad-kanaani, HiccupHaddock30 và FeiLiuEM vì các pull request, và mọi người đã báo lỗi và thử nghiệm.</string>
     <string name="whatsnew_done">Bắt đầu thôi</string>
     <string name="whatsnew_try">Thử ngay</string>
@@ -1447,7 +1447,7 @@
     <string name="whatsnew_f_library">Xuất thư viện</string>
     <string name="whatsnew_f_library_body">Lưu ghi chú, thư mục và nội dung của chúng thành tệp ZIP từ Cài đặt.</string>
     <string name="whatsnew_f_audio">Nhạc vẫn phát</string>
-    <string name="whatsnew_f_audio_body">Âm thanh tiếp tục khi bạn đọc và khi Artefact chạy nền.</string>
+    <string name="whatsnew_f_audio_body">Âm thanh tiếp tục khi bạn đọc và khi FileBox chạy nền.</string>
     <string name="whatsnew_e_home">Trang chủ theo cách của bạn</string>
     <string name="whatsnew_e_home_body">Bộ lọc Thư mục, vuốt giữa các danh mục và chọn lối tắt cạnh nút +.</string>
     <string name="whatsnew_e_files">Tệp nhanh hơn</string>
@@ -1467,7 +1467,7 @@
     <string name="whatsnew_e_smooth">Trang chủ mượt hơn</string>
     <string name="whatsnew_e_smooth_body">Menu thẻ không còn giật khi cuộn.</string>
     <string name="whatsnew_e_languages">Tiếng Thổ Nhĩ Kỳ</string>
-    <string name="whatsnew_e_languages_body">Artefact giờ có tiếng Thổ Nhĩ Kỳ, và mọi ngôn ngữ đều đầy đủ.</string>
+    <string name="whatsnew_e_languages_body">FileBox giờ có tiếng Thổ Nhĩ Kỳ, và mọi ngôn ngữ đều đầy đủ.</string>
     <string name="whatsnew_x_crop">Cắt tất cả trang của PDF hoạt động trở lại.</string>
     <string name="whatsnew_x_rotate">Chữ trong PDF vẫn sắc nét khi xoay ngang.</string>
     <string name="whatsnew_x_retyped">Chữ PDF được gõ lại không còn bị ẩn.</string>
@@ -1478,7 +1478,7 @@
     <string name="whatsnew_x_photo_save">Chỉnh sửa ảnh được giữ lại nếu lưu thất bại.</string>
     <string name="whatsnew_x_wallpaper">Chữ dễ đọc trên hình nền tùy chỉnh.</string>
     <string name="whatsnew_x_quick_todo">Việc cần làm nhanh mở trên màn hình chính mà không lóe đen.</string>
-    <string name="crash_last_time">Lần trước Artefact đã đóng đột ngột</string>
+    <string name="crash_last_time">Lần trước FileBox đã đóng đột ngột</string>
     <string name="crash_share">Chia sẻ báo cáo</string>
     <string name="quick_todo_add_tile">Ô Việc cần làm trong Cài đặt nhanh</string>
     <string name="quick_todo_tile_added">Đã thêm ô Việc cần làm. Vuốt xuống để mở danh sách trên mọi màn hình</string>

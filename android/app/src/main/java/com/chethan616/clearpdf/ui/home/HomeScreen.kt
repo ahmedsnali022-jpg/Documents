@@ -208,7 +208,7 @@ val DeskDockClearance = 128.dp
  * the title, no chips, and the folder's notes and documents as the cards, in an order of their own.
  */
 @Composable
-fun HomeScreen(vm: AppViewModel, desk: DeskState, folderId: String? = null) {
+fun DeskHomeScreen(vm: AppViewModel, desk: DeskState, folderId: String? = null) {
     var filter by rememberSaveable { mutableStateOf(DeskFilter.All) }
     val inFolder = folderId != null
     val folder = folderId?.let { id -> vm.folders.all.firstOrNull { it.id == id } }
