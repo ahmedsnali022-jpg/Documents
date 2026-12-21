@@ -21,6 +21,13 @@ pub fn size_points(name: &str) -> Option<(f64, f64)> {
 
 /// Set every page of `doc` on a `width × height` sheet, `margin` points in from each edge.
 pub fn fit_pages(doc: &mut Document, width: f64, height: f64, margin: f64) -> Result<(), OrganizeError> {
+    let count = pages(doc)?.len();
+    fit_selected(doc, &(0..count).collect::<Vec<_>>(), width, height, margin)
+}
+
+/// The same for the pages at `targets` (0-based indexes in page order): what Resize Pages needs,
+/// so a document can be given one size page by page, or only the pages that are the wrong size.
+pub fn fit_selected(doc: &mut Document, targets: &[usize], width: f64, height: f64, margin: f64) -> Result<(), OrganizeError> {
     if !(width.is_finite() && height.is_finite()) || width <= 0.0 || height <= 0.0 {
         return Err(OrganizeError::NoSuchPage(0));
     }
@@ -28,7 +35,9 @@ pub fn fit_pages(doc: &mut Document, width: f64, height: f64, margin: f64) -> Re
     // A page's crop box is the page as its reader shows it, so a page trimmed of its white margin
     // fits by what is left of it: trimming and then choosing one page size keeps the trim.
     let boxes = crate::boxes::page_boxes(doc)?;
-    for (at, page) in pages(doc)?.into_iter().enumerate() {
+    let all = pages(doc)?;
+    for &at in targets {
+        let page = all.get(at).cloned().ok_or(OrganizeError::NoSuchPage(at))?;
         let object = doc.get(page.obj);
         let Some(dict) = doc.dict(&object) else { continue };
         let (x0, y0, pw, ph) = match boxes.get(at).map(|b| b[1]) {

@@ -456,6 +456,7 @@ impl Automation {
             }
             "page_set_box" => self.page_set_box(&a)?,
             "page_trim" => self.page_trim(&a)?,
+            "page_resize" => self.page_resize(&a)?,
             "page_transition_set" => self.page_transition_set(&a)?,
             "doc_create" => self.doc_create(&a)?,
             "xfa_to_static" => self.apply(&a, Edit::XfaToStatic)?,
@@ -1801,6 +1802,38 @@ impl Automation {
         };
         let applied = self.apply(a, Edit::SetPageBox { pages: targets, which: PageBox::Crop, spec: BoxSpec::Rects(user) })?;
         out["applied"] = json!(true);
+        if let Some(undo) = applied.get("undo") {
+            out["undo"] = undo.clone();
+        }
+        out["page_sizes"] = json!(self.doc(a)?.info.pages.iter().map(|p| [p.width, p.height]).collect::<Vec<_>>());
+        Ok(out)
+    }
+
+    /// Resize Pages: every chosen page's content scaled to fit a sheet of the chosen size, its
+    /// aspect ratio kept and centred, so a mixed document (photos beside A4 pages) comes out one size.
+    fn page_resize(&mut self, a: &Args) -> Result<Value> {
+        let n = self.doc(a)?.info.pages.len();
+        let pages = match a.opt_ints("pages")? {
+            Some(_) => self.pages(a, "pages")?,
+            None => (0..n).collect(),
+        };
+        let (mut w, mut h) = match a.opt_str("page_size")? {
+            Some(name) => pdfcraft_organize::size_points(name)
+                .ok_or_else(|| ToolError::InvalidArgs(format!("page_size must be A4, A5, A3, Letter or Legal, not {name:?}")))?,
+            None => match (a.opt_num("width")?, a.opt_num("height")?) {
+                (None, None) => pdfcraft_organize::size_points("A4").ok_or_else(|| ToolError::InvalidArgs("A4 is not a size".into()))?,
+                (Some(w), Some(h)) if w > 0.0 && h > 0.0 => (w, h),
+                _ => return Err(ToolError::InvalidArgs("give a page_size, or both width and height in points".into())),
+            },
+        };
+        match a.opt_str("orientation")?.as_deref() {
+            None | Some("portrait") => {}
+            Some("landscape") => std::mem::swap(&mut w, &mut h),
+            Some(o) => return Err(ToolError::InvalidArgs(format!("orientation must be portrait or landscape, not {o:?}"))),
+        }
+        let margin = a.opt_num("margin")?.unwrap_or(0.0);
+        let mut out = json!({ "pages": pages.iter().map(|p| p + 1).collect::<Vec<_>>(), "width": w, "height": h, "margin": margin });
+        let applied = self.apply(a, Edit::ResizePages { pages, width: w, height: h, margin })?;
         if let Some(undo) = applied.get("undo") {
             out["undo"] = undo.clone();
         }

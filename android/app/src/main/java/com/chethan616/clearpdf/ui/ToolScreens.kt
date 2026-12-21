@@ -493,6 +493,102 @@ fun SplitScreen(vm: AppViewModel, doc: OpenDocument) {
 }
 
 /**
+ * Page numbers, stamped into the pages so they print and travel with the file: what the number
+ * says, where on the page it sits, and which number the first page carries.
+ */
+@Composable
+fun PageNumbersScreen(vm: AppViewModel, doc: OpenDocument) {
+    val c = pdfColors
+    var format by remember { mutableStateOf(0) }
+    var place by remember { mutableStateOf(0) }
+    var start by remember { mutableStateOf(1) }
+    // the engine's tokens: <<1>> is the page's number, <<n>> the page count
+    val formats = listOf(
+        stringResource(R.string.tools_numbers_plain) to "<<1>>",
+        stringResource(R.string.tools_numbers_of) to "<<1 of n>>",
+        stringResource(R.string.tools_numbers_page_of) to "<<Page 1 of n>>",
+        stringResource(R.string.tools_numbers_slash) to "<<1/n>>",
+    )
+    val places = listOf(
+        stringResource(R.string.tools_numbers_bottom_center) to "footer_center",
+        stringResource(R.string.tools_numbers_bottom_right) to "footer_right",
+        stringResource(R.string.tools_numbers_bottom_left) to "footer_left",
+        stringResource(R.string.tools_numbers_top_right) to "header_right",
+    )
+    ToolPage(stringResource(R.string.tool_page_numbers), { vm.toolScreen = null }, stringResource(R.string.tools_numbers_action), true, {
+        vm.numberPages(doc, formats[format].second, places[place].second, start)
+    }) {
+        OutlinedFileCard(vm, doc)
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+            Text(stringResource(R.string.tools_numbers_format), color = c.label, fontSize = 15.sp, modifier = Modifier.padding(start = 24.dp, top = 24.dp, bottom = 4.dp))
+            formats.forEachIndexed { i, (label, _) -> ToolChoice(format == i, label, null) { format = i } }
+            Text(stringResource(R.string.tools_numbers_place), color = c.label, fontSize = 15.sp, modifier = Modifier.padding(start = 24.dp, top = 20.dp, bottom = 4.dp))
+            places.forEachIndexed { i, (label, _) -> ToolChoice(place == i, label, null) { place = i } }
+            Text(stringResource(R.string.tools_numbers_start), color = c.label, fontSize = 15.sp, modifier = Modifier.padding(start = 24.dp, top = 20.dp, bottom = 2.dp))
+            Row(Modifier.padding(start = 56.dp, top = 2.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                com.chethan616.clearpdf.ui.glass.GlassCircle(onClick = { if (start > 1) start-- }, size = 44.dp, label = stringResource(R.string.tools_numbers_fewer)) {
+                    com.chethan616.clearpdf.ui.glass.GlassIcon(LucideIcons.Minus, null, Modifier.size(18.dp))
+                }
+                Text(start.toString(), color = c.label, fontSize = 18.sp, modifier = Modifier.padding(horizontal = 18.dp))
+                com.chethan616.clearpdf.ui.glass.GlassCircle(onClick = { if (start < 9999) start++ }, size = 44.dp, label = stringResource(R.string.tools_numbers_more)) {
+                    com.chethan616.clearpdf.ui.glass.GlassIcon(LucideIcons.Plus, null, Modifier.size(18.dp))
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Watermark: a word across every page, diagonal and faint enough to read the page through, behind
+ * the page's own content. Re-applying replaces the watermark rather than stacking a second one.
+ */
+@Composable
+fun WatermarkScreen(vm: AppViewModel, doc: OpenDocument) {
+    val c = pdfColors
+    var words by remember { mutableStateOf("") }
+    val presets = listOf("DRAFT", "CONFIDENTIAL", "COPY", "SAMPLE")
+    ToolPage(stringResource(R.string.tool_watermark), { vm.toolScreen = null }, stringResource(R.string.tools_watermark_action), words.isNotBlank(), {
+        vm.watermark(doc, words.trim())
+    }) {
+        OutlinedFileCard(vm, doc)
+        Text(stringResource(R.string.tools_watermark_text), color = c.label, fontSize = 15.sp, modifier = Modifier.padding(start = 24.dp, top = 24.dp, bottom = 8.dp))
+        PdfField(words, { words = it.take(40) }, stringResource(R.string.tools_watermark_hint), modifier = Modifier.padding(horizontal = 24.dp))
+        Row(
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            presets.forEach { p -> GlassTextButton({ words = p }) { Text(p, color = c.label, fontSize = 13.sp) } }
+        }
+        Text(stringResource(R.string.tools_watermark_look), color = c.text, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 24.dp))
+    }
+}
+
+/**
+ * Resize Pages: one sheet size for the whole document. Each page's content is scaled to fit, never
+ * cropped, so a document of mixed sizes (photos beside A4 pages) comes out one size.
+ */
+@Composable
+fun ResizeScreen(vm: AppViewModel, doc: OpenDocument) {
+    val c = pdfColors
+    var paper by remember { mutableStateOf(0) }
+    var landscape by remember { mutableStateOf(false) }
+    val papers = listOf("A4", "A5", "A3", "Letter", "Legal")
+    ToolPage(stringResource(R.string.tool_resize), { vm.toolScreen = null }, stringResource(R.string.tools_resize_action), true, {
+        vm.resizePages(doc, papers[paper], landscape)
+    }) {
+        OutlinedFileCard(vm, doc)
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+            Text(stringResource(R.string.tools_resize_size), color = c.label, fontSize = 15.sp, modifier = Modifier.padding(start = 24.dp, top = 24.dp, bottom = 4.dp))
+            papers.forEachIndexed { i, name -> ToolChoice(paper == i, name, null) { paper = i } }
+            Text(stringResource(R.string.tools_resize_orientation), color = c.label, fontSize = 15.sp, modifier = Modifier.padding(start = 24.dp, top = 20.dp, bottom = 4.dp))
+            ToolChoice(!landscape, stringResource(R.string.tools_resize_portrait), null) { landscape = false }
+            ToolChoice(landscape, stringResource(R.string.tools_resize_landscape), null) { landscape = true }
+            Text(stringResource(R.string.tools_resize_note), color = c.text, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp))
+        }
+    }
+}
+
+/**
  * Create PDF's first page: where the files come from (the photos, or any file through the
  * system's picker), and a scan to make a new one. Choosing closes this page.
  */
@@ -557,6 +653,9 @@ fun ToolScreenHost(vm: AppViewModel, screen: ToolScreen) {
         is ToolScreen.Trim -> TrimScreen(vm, screen.doc)
         is ToolScreen.Export -> ExportScreen(vm, screen.doc)
         is ToolScreen.Split -> SplitScreen(vm, screen.doc)
+        is ToolScreen.PageNumbers -> PageNumbersScreen(vm, screen.doc)
+        is ToolScreen.Watermark -> WatermarkScreen(vm, screen.doc)
+        is ToolScreen.Resize -> ResizeScreen(vm, screen.doc)
         ToolScreen.Codes -> GlassToolBackground { com.chethan616.clearpdf.ui.qr.CodeToolkit(vm) }
         ToolScreen.Scan -> ScanScreen(vm)
         ToolScreen.Create -> CreateSourcesScreen(vm)

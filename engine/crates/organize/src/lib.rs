@@ -17,7 +17,7 @@ mod attachments;
 mod boxes;
 mod dedupe;
 mod fit;
-pub use fit::{fit_pages, size_points};
+pub use fit::{fit_pages, fit_selected, size_points};
 mod trim;
 pub use trim::{SAFETY_PAD, TrimLevel, trimmed};
 mod import;

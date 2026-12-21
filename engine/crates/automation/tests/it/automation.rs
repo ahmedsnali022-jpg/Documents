@@ -150,6 +150,39 @@ fn workdir(test: &str) -> PathBuf {
     dir
 }
 
+/// Resize Pages: every page lands on a sheet of the chosen size, its content scaled rather than
+/// cropped, and the text still reads; one page at a time and a landscape sheet too.
+#[test]
+fn page_resize_puts_pages_on_the_chosen_sheet() {
+    let dir = workdir("page-resize");
+    let mut a = auto(&dir);
+    let doc = ok(&mut a, "doc_open", json!({"path": "a.pdf"}))["doc"].as_u64().unwrap();
+    // the fixture's pages are 200×300 pt
+    let r = ok(&mut a, "page_resize", json!({"doc": doc, "page_size": "A4"}));
+    assert_eq!(r["pages"], json!([1, 2, 3]), "{r}");
+    let a4 = [595.276_f32, 841.89];
+    for size in r["page_sizes"].as_array().unwrap() {
+        let (w, h) = (size[0].as_f64().unwrap(), size[1].as_f64().unwrap());
+        assert!((w - f64::from(a4[0])).abs() < 0.01 && (h - f64::from(a4[1])).abs() < 0.01, "not A4: {size}");
+    }
+    // the text is scaled with the page, not dropped: it still reads, on every page
+    let text = ok(&mut a, "text_extract", json!({"doc": doc}))["pages"].as_array().unwrap().clone();
+    assert_eq!(text.len(), 3, "{text:?}");
+    assert!(text.iter().any(|p| p["text"].as_str().unwrap_or_default().contains("Page 2")), "{text:?}");
+    // one page only, on a landscape Letter sheet: the other two keep the size they had
+    let r = ok(&mut a, "page_resize", json!({"doc": doc, "pages": [2], "page_size": "Letter", "orientation": "landscape"}));
+    let sizes = r["page_sizes"].as_array().unwrap();
+    let (w, h) = (sizes[1][0].as_f64().unwrap(), sizes[1][1].as_f64().unwrap());
+    assert!((w - 792.0).abs() < 0.01 && (h - 612.0).abs() < 0.01, "page 2 is not landscape Letter: {w}×{h}");
+    assert!((sizes[0][0].as_f64().unwrap() - f64::from(a4[0])).abs() < 0.01, "page 1 moved: {sizes:?}");
+    // undo puts it back
+    ok(&mut a, "edit_undo", json!({"doc": doc}));
+    let info = ok(&mut a, "doc_info", json!({"doc": doc}));
+    let page2 = &info["pages"][1];
+    assert!((page2["width"].as_f64().unwrap() - f64::from(a4[0])).abs() < 0.01, "undo did not restore page 2: {page2}");
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
 #[test]
 fn workdir_call_sites_do_not_delete_each_other() {
     let first = workdir("same-tag");

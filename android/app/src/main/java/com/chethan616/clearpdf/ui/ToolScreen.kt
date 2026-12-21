@@ -10,6 +10,9 @@ sealed class ToolScreen {
     class Trim(val doc: OpenDocument) : ToolScreen()
     class Export(val doc: OpenDocument) : ToolScreen()
     class Split(val doc: OpenDocument) : ToolScreen()
+    class PageNumbers(val doc: OpenDocument) : ToolScreen()
+    class Watermark(val doc: OpenDocument) : ToolScreen()
+    class Resize(val doc: OpenDocument) : ToolScreen()
     data object Codes : ToolScreen()
     data object Scan : ToolScreen()
 }

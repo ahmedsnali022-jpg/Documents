@@ -1591,6 +1591,9 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     }
     fun openCrop(doc: OpenDocument) { toolScreen = ToolScreen.Crop(doc) }
     fun openTrim(doc: OpenDocument) { toolScreen = ToolScreen.Trim(doc) }
+    fun openPageNumbers(doc: OpenDocument) { toolScreen = ToolScreen.PageNumbers(doc) }
+    fun openWatermark(doc: OpenDocument) { toolScreen = ToolScreen.Watermark(doc) }
+    fun openResize(doc: OpenDocument) { toolScreen = ToolScreen.Resize(doc) }
     fun startScan() { toolScreen = ToolScreen.Scan }
 
     val importedOcr = ImportedOcr(getApplication())
@@ -2940,6 +2943,37 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             val n = r.optInt("trimmed", 0)
             if (n == 0) tell(text(R.string.msg_trim_none))
             else tell(getApplication<Application>().resources.getQuantityString(R.plurals.msg_trimmed, n, n))
+        }
+    }
+
+    /**
+     * Page numbers, stamped into the page where [place] says (footer_center and the like) in the
+     * shape [token] names, starting at [start]. Re-applying replaces the numbers rather than
+     * stacking a second set, as Acrobat's Update does.
+     */
+    fun numberPages(doc: OpenDocument, token: String, place: String, start: Int) {
+        val args = mutableMapOf<String, Any?>("start_number" to start, "replace" to true, place to token)
+        runTool(doc, "doc_header_footer", args) {
+            toolScreen = null
+            tell(text(R.string.msg_pages_numbered))
+        }
+    }
+
+    /** A diagonal watermark across every page, faint enough to read the page through. */
+    fun watermark(doc: OpenDocument, words: String) {
+        val args = mapOf<String, Any?>("text" to words, "opacity" to 0.25, "rotation" to 45.0, "behind" to true, "replace" to true)
+        runTool(doc, "doc_watermark", args) {
+            toolScreen = null
+            tell(text(R.string.msg_watermarked))
+        }
+    }
+
+    /** Resize Pages: every page's content scaled onto a sheet of [size], turned when [landscape]. */
+    fun resizePages(doc: OpenDocument, size: String, landscape: Boolean) {
+        val args = mapOf<String, Any?>("page_size" to size, "orientation" to if (landscape) "landscape" else "portrait")
+        runTool(doc, "page_resize", args) {
+            toolScreen = null
+            tell(text(R.string.msg_resized))
         }
     }
 
@@ -4432,6 +4466,9 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             FileTool.Protect -> openProtect(doc)
             FileTool.Crop -> openCrop(doc)
             FileTool.Trim -> openTrim(doc)
+            FileTool.PageNumbers -> openPageNumbers(doc)
+            FileTool.Watermark -> openWatermark(doc)
+            FileTool.Resize -> openResize(doc)
             FileTool.Ocr -> recognizeText(doc)
             FileTool.ToText -> exportDocument(doc, "txt")
             FileTool.FindFields -> detectFields(doc)
