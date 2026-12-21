@@ -18,6 +18,8 @@ mod boxes;
 mod dedupe;
 mod fit;
 pub use fit::{fit_pages, size_points};
+mod trim;
+pub use trim::{SAFETY_PAD, TrimLevel, trimmed};
 mod import;
 mod labels;
 mod outline;

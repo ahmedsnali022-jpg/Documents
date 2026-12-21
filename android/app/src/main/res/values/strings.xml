@@ -813,6 +813,20 @@
     <string name="tool_find_fields">Find form fields</string>
     <string name="msg_busy_finding_fields">Looking for places to fill in…</string>
     <string name="msg_no_fields_found">No places to fill in were found on this document</string>
+    <string name="common_tool_trim">Trim</string>
+    <string name="home_about_trim">Trim the white margins</string>
+    <string name="trim_title">Trim margins</string>
+    <string name="trim_light">Light</string>
+    <string name="trim_medium">Medium</string>
+    <string name="trim_strong">Strong</string>
+    <string name="trim_content">Content</string>
+    <string name="trim_before">Before</string>
+    <string name="trim_after">After</string>
+    <string name="msg_trim_none">Nothing to trim: every page is already tight.</string>
+    <plurals name="msg_trimmed">
+        <item quantity="one">Trimmed %1$d page.</item>
+        <item quantity="other">Trimmed %1$d pages.</item>
+    </plurals>
     <plurals name="msg_fields_found">
         <item quantity="one">%1$d field found. Tap it to fill it in.</item>
         <item quantity="other">%1$d fields found. Tap one to fill it in.</item>

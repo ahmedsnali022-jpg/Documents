@@ -454,6 +454,7 @@ impl Automation {
                 self.apply(&a, Edit::DuplicatePages { pages, at })?
             }
             "page_set_box" => self.page_set_box(&a)?,
+            "page_trim" => self.page_trim(&a)?,
             "page_transition_set" => self.page_transition_set(&a)?,
             "doc_create" => self.doc_create(&a)?,
             "xfa_to_static" => self.apply(&a, Edit::XfaToStatic)?,
@@ -1733,6 +1734,79 @@ impl Automation {
             _ => return Err(ToolError::InvalidArgs("pass only one of margins, rect, or rect_fractions".into())),
         };
         let mut out = self.apply(a, Edit::SetPageBox { pages, which, spec })?;
+        out["page_sizes"] = json!(self.doc(a)?.info.pages.iter().map(|p| [p.width, p.height]).collect::<Vec<_>>());
+        Ok(out)
+    }
+
+    /// Trim the white margin off pages: measure each page's ink, keep the level's margin around
+    /// it, and move the page's crop box there. `apply: false` only measures, for a preview.
+    fn page_trim(&mut self, a: &Args) -> Result<Value> {
+        use pdfcraft_engine::{BoxSpec, PageBox};
+        use pdfcraft_organize::trim::{TrimLevel, trimmed};
+        let id = self.doc(a)?.id;
+        let n = self.doc(a)?.info.pages.len();
+        let pages = match a.opt_ints("pages")? {
+            Some(_) => self.pages(a, "pages")?,
+            None => (0..n).collect(),
+        };
+        let level = match a.opt_str("level")? {
+            None => TrimLevel::Medium,
+            Some(l) => {
+                TrimLevel::from_name(l).ok_or_else(|| ToolError::InvalidArgs(format!("unknown level {l:?} (light, medium, strong, content)")))?
+            }
+        };
+        let apply = a.opt_bool("apply")?.unwrap_or(true);
+        // Sizes first: the renderer borrows the session while it measures a page.
+        let sizes: Vec<(f32, f32)> = self.doc(a)?.info.pages.iter().map(|p| (p.width, p.height)).collect();
+        let mut keep: Vec<Option<[f32; 4]>> = Vec::with_capacity(pages.len());
+        let mut ink: Vec<Option<[f32; 4]>> = Vec::with_capacity(pages.len());
+        let mut skipped = Vec::new();
+        for &i in &pages {
+            let found = pdfcraft_render::ink::ink_bounds(self.renderer(id)?, i).map_err(failed)?;
+            let rect = trimmed(level, sizes[i], found);
+            if rect.is_none() {
+                skipped.push(i + 1);
+            }
+            ink.push(found);
+            keep.push(rect);
+        }
+        let fraction = |r: Option<[f32; 4]>, (w, h): (f32, f32)| match r {
+            Some([l, t, right, bottom]) => json!([l / w, t / h, right / w, bottom / h]),
+            None => Value::Null,
+        };
+        let mut out = json!({
+            "level": level.name(),
+            "pages": pages.iter().map(|p| p + 1).collect::<Vec<_>>(),
+            "trimmed": pages.len() - skipped.len(),
+            "skipped": skipped,
+            "rects": pages.iter().zip(&keep).map(|(&i, r)| fraction(*r, sizes[i])).collect::<Vec<_>>(),
+            "ink": pages.iter().zip(&ink).map(|(_, r)| match r {
+                Some([l, t, right, bottom]) => json!([l, t, right, bottom]),
+                None => Value::Null,
+            }).collect::<Vec<_>>(),
+        });
+        if !apply {
+            return Ok(out);
+        }
+        // The pages that trim, in the tool's own order: the crop box moves to each one's rect.
+        let targets: Vec<usize> = pages.iter().zip(&keep).filter(|(_, r)| r.is_some()).map(|(&p, _)| p).collect();
+        if targets.is_empty() {
+            out["applied"] = json!(false);
+            return Ok(out);
+        }
+        let user: Vec<[f64; 4]> = {
+            let infos = &self.doc(a)?.info.pages;
+            pages
+                .iter()
+                .zip(&keep)
+                .filter_map(|(&i, r)| r.map(|r| infos[i].view_rect_to_user(r).map(f64::from)))
+                .collect()
+        };
+        let applied = self.apply(a, Edit::SetPageBox { pages: targets, which: PageBox::Crop, spec: BoxSpec::Rects(user) })?;
+        out["applied"] = json!(true);
+        if let Some(undo) = applied.get("undo") {
+            out["undo"] = undo.clone();
+        }
         out["page_sizes"] = json!(self.doc(a)?.info.pages.iter().map(|p| [p.width, p.height]).collect::<Vec<_>>());
         Ok(out)
     }

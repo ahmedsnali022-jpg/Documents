@@ -25,19 +25,15 @@ pub fn fit_pages(doc: &mut Document, width: f64, height: f64, margin: f64) -> Re
         return Err(OrganizeError::NoSuchPage(0));
     }
     let margin = margin.max(0.0).min(width / 4.0).min(height / 4.0);
-    for page in pages(doc)? {
+    // A page's crop box is the page as its reader shows it, so a page trimmed of its white margin
+    // fits by what is left of it: trimming and then choosing one page size keeps the trim.
+    let boxes = crate::boxes::page_boxes(doc)?;
+    for (at, page) in pages(doc)?.into_iter().enumerate() {
         let object = doc.get(page.obj);
         let Some(dict) = doc.dict(&object) else { continue };
-        let (x0, y0, pw, ph) = match dict.get(b"MediaBox").map(|o| doc.resolve(o)) {
-            Some(boxed) => match &*boxed {
-                Object::Array(a) if a.len() >= 4 => {
-                    let at = |i: usize| doc.resolve(&a[i]).as_f64().unwrap_or(0.0);
-                    let (x0, y0, x1, y1) = (at(0), at(1), at(2), at(3));
-                    (x0.min(x1), y0.min(y1), (x1 - x0).abs().max(1.0), (y1 - y0).abs().max(1.0))
-                }
-                _ => (0.0, 0.0, 612.0, 792.0),
-            },
-            None => (0.0, 0.0, 612.0, 792.0),
+        let (x0, y0, pw, ph) = match boxes.get(at).map(|b| b[1]) {
+            Some([cx0, cy0, cx1, cy1]) if cx1 > cx0 && cy1 > cy0 => (cx0, cy0, cx1 - cx0, cy1 - cy0),
+            _ => (0.0, 0.0, 612.0, 792.0),
         };
         // fit inside the margins, never stretched, never cropped
         let scale = ((width - 2.0 * margin) / pw).min((height - 2.0 * margin) / ph);

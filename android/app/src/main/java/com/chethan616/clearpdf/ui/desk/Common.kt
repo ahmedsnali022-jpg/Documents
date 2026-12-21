@@ -93,6 +93,7 @@ object ToolCatalog {
     val Combine = ToolDef("combine", LucideIcons.Combine, R.string.common_tool_combine, R.string.home_about_combine, Candy.Sky, setOf("Create", "Edit")) { it.pickFiles(FilePickKind.Combine) }
     val Organize = ToolDef("organize", LucideIcons.LayoutGrid, R.string.common_tool_organize, R.string.home_about_organize, Candy.Lime, setOf("Edit")) { it.toolForFile(FileTool.Organize) }
     val Crop = ToolDef("crop", LucideIcons.Crop, R.string.common_tool_crop, R.string.home_about_crop, Candy.Mint, setOf("Edit")) { it.toolForFile(FileTool.Crop) }
+    val Trim = ToolDef("trim", LucideIcons.Crop, R.string.common_tool_trim, R.string.home_about_trim, Candy.Mint, setOf("Edit")) { it.toolForFile(FileTool.Trim) }
     /** One PDF into several (#170): single pages, every few pages, or at its bookmarks. */
     val Split = ToolDef("split", LucideIcons.Scissors, R.string.tool_split, R.string.home_about_split, Candy.Tangerine, setOf("Edit")) { it.toolForFile(FileTool.Split) }
     val Compress = ToolDef("compress", LucideIcons.FileArchive, R.string.common_tool_compress, R.string.home_about_compress, Candy.Mint, setOf("Convert")) { it.toolForFile(FileTool.Compress) }
@@ -111,7 +112,7 @@ object ToolCatalog {
     // is a tile of its own
     val Codes = ToolDef("codes", LucideIcons.QrCodeScanner, R.string.code_title, R.string.code_about, Candy.Sky, setOf("Create", "Read")) { it.toolScreen = com.chethan616.clearpdf.ui.ToolScreen.Codes }
     // Photos to PDF sits beside Combine files: both turn several files into one document
-    val All = listOf(Edit, FillSign, Codes, Scan, Combine, Photos, Split, Comment, ReadAloud, Organize, Compress, Export, Crop, Protect, Create, EditPhoto)
+    val All = listOf(Edit, FillSign, Codes, Scan, Combine, Photos, Split, Comment, ReadAloud, Organize, Compress, Export, Crop, Trim, Protect, Create, EditPhoto)
 }
 
 /**
