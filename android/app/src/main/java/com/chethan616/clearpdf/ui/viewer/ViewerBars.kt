@@ -393,6 +393,10 @@ fun QuickToolbar(
     more: List<QuickTool> = emptyList(),
     /** What each tool is called on this document ("Edit Word" on a Word document). */
     labelOf: (QuickTool) -> Int = { it.label },
+    /** Whether a tool applies to this document: one that does not stays in the menu, dimmed. */
+    enabledOf: (QuickTool) -> Boolean = { true },
+    /** Rows after the tools: actions that are not tools, such as Share. */
+    extra: List<GlassMenuItem> = emptyList(),
 ) {
     val width = LocalConfiguration.current.screenWidthDp
     // Leave room for a readable label and keep the remaining actions in More.
@@ -465,15 +469,16 @@ fun QuickToolbar(
         }
     }
     menuAt?.let { anchor ->
-        // the fixed group order, then the order the tools were declared in; never the user's own
-        val rows = overflow.sortedWith(compareBy<QuickTool>({ it.group?.ordinal ?: Int.MAX_VALUE }, { it.ordinal }))
-        GlassMenu(anchor, { menuAt = null }, rows.map { tool ->
+        // the order the caller gave (a fixed group order for a PDF's More, his own order for an
+        // office document's one button), then the rows that are not tools
+        GlassMenu(anchor, { menuAt = null }, overflow.map { tool ->
             GlassMenuItem(
-                stringResource(tool.title), tool.icon,
+                stringResource(labelOf(tool)), tool.icon,
                 section = tool.group?.let { stringResource(it.label) },
                 trail = if (tool.subTools) MenuTrail.Chevron else MenuTrail.None,
+                enabled = enabledOf(tool),
             ) { onTool(tool) }
-        })
+        } + extra)
     }
 }
 

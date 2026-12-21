@@ -324,6 +324,8 @@ data class GlassMenuItem(
     val section: String? = null,
     /** What the row's right edge shows: nothing, a chevron, or a switch. */
     val trail: MenuTrail = MenuTrail.None,
+    /** Shown but not offered: the tool does not apply to this file. */
+    val enabled: Boolean = true,
     val onClick: () -> Unit,
 )
 
@@ -363,30 +365,20 @@ private val MenuDarkWash = Color(0xFF101014).copy(alpha = 0.54f)
 @Composable
 fun MenuCard(modifier: Modifier = Modifier, shape: androidx.compose.ui.graphics.Shape = RoundedRectangle(24.dp), content: @Composable ColumnScope.() -> Unit) {
     val c = clear
-    val luminance = rememberGlassLuminance()
-    GlassCard(
-        // unseen for the frame or two it takes to read what is behind it (see [GlassLuminance]);
-        // a hairline rim and a soft shadow keep its edge where the card crosses from a white page
-        // onto the dark ground behind it, where a wash alone has no edge at all
+    // Solid, never glass: a menu sits over the document being read, and the translucent card let the
+    // page show through its rows, which made them hard to read (his report). Same shape, rim and
+    // elevation as before, in both themes.
+    Column(
         modifier
             .graphicsLayer {
-                alpha = if (luminance == null || luminance.measured) 1f else 0f
                 shadowElevation = 10.dp.toPx()
                 this.shape = shape
                 clip = false
             }
+            .background(if (c.dark) Color(0xFF17171B) else Color.White, shape)
             .border(1.dp, if (c.dark) Color.White.copy(alpha = 0.16f) else c.ink.copy(alpha = 0.10f), shape),
-        shape = shape,
-        wash = if (c.dark) MenuDarkWash else MenuLightWash,
-        blur = 16.dp,
-        // the user's own glass (Settings ▸ Liquid glass), lifted or dimmed a touch for its ink, as every
-        // other surface (it used to be a fixed frost of its own); Adaptive luminance adds the rest
-        styleOverride = GlassSettings.style.copy(brightness = GlassSettings.style.brightness + if (c.dark) -0.3f else 0.08f),
-        luminance = luminance,
-    ) {
-        val ink = adaptiveInk(luminance, c.ink)
-        CompositionLocalProvider(LocalGlassInk provides ink, LocalMenuInk provides ink) { content() }
-    }
+        content = content,
+    )
 }
 
 /** The small heading that starts a menu's section: [GlassMenuItem.section] puts one above its row. */
@@ -459,7 +451,8 @@ internal fun MenuRows(items: List<GlassMenuItem>, onChoose: (GlassMenuItem) -> U
         val switching = item.trail is MenuTrail.Switch
         Row(
             Modifier.fillMaxWidth()
-                .then(if (switching) Modifier else Modifier.pressable({ onChoose(item) }))
+                .then(if (switching || !item.enabled) Modifier else Modifier.pressable({ onChoose(item) }))
+                .graphicsLayer { alpha = if (item.enabled) 1f else 0.38f }
                 .heightIn(min = 48.dp)
                 .padding(horizontal = 16.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,

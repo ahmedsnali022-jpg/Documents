@@ -518,12 +518,25 @@ fun ViewerScreen(vm: AppViewModel, doc: OpenDocument) {
                                 com.chethan616.clearpdf.ui.theme.clear.clean,
                             ),
                         )
+                        // An office document keeps one button: its tools and Share in one menu, in
+                        // his order. A PDF keeps its dock.
+                        val officeMenu = if (doc.isOffice) {
+                            listOf(QuickTool.Print, QuickTool.SaveAs, QuickTool.ExportPdf, QuickTool.ReadAloud, QuickTool.Edit)
+                        } else {
+                            emptyList()
+                        }
                         QuickToolbar(
-                            tools = layout.dock,
+                            tools = if (doc.isOffice) emptyList() else layout.dock,
                             onTool = { vm.runQuickTool(doc, it) },
                             labels = vm.toolbarLabels,
-                            more = layout.more,
+                            more = if (doc.isOffice) officeMenu else layout.more,
                             labelOf = { labelFor(it, doc) },
+                            enabledOf = { it.appliesTo(docKind(doc)) },
+                            extra = if (doc.isOffice) listOf(
+                                com.chethan616.clearpdf.ui.glass.GlassMenuItem(
+                                    stringResource(R.string.common_share), LucideIcons.Share2,
+                                ) { vm.share(doc) },
+                            ) else emptyList(),
                         )
                     } else {
                         ToolSubToolbar(vm, doc)
