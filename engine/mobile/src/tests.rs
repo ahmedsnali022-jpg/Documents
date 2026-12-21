@@ -818,10 +818,10 @@ fn typing_into_an_ltr_paragraph_keeps_its_margin_and_line_height() {
     chars.insert(usize::try_from(para.offset).unwrap_or(0), 'Z');
     let typed: String = chars.into_iter().collect();
     s.word_replace_paragraph(id, typed.clone()).unwrap();
-    s.word_set_caret_offset(id, para.offset as u32 + 1);
+    s.word_set_caret_offset(id, para.offset + 1).unwrap();
     let lines = lines_of(&s, id);
     assert_eq!(lines[2], typed, "the character went in at the tap, not at the end: {lines:?}");
-    assert_eq!(s.word_caret_offset(id), para.offset as u32 + 1, "the caret follows the typed character");
+    assert_eq!(s.word_caret_offset(id), para.offset + 1, "the caret follows the typed character");
     let line_h = before.y1 - before.y0;
     assert!(line_h > 0.0 && (after.y1 - after.y0) >= line_h - 0.5, "the line box shrank: {before:?} -> {after:?}");
 }
