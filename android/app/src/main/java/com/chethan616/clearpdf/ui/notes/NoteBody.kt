@@ -199,7 +199,9 @@ internal fun NoteBody(
                 // the line's links stay drawn over the field, unseen while he types in it: a tap on a
                 // link opens it even then, and a tap anywhere else still puts the caret in the line
                 val links = remember(value.text) { noteWebLinks(value.text) }
-                val drawn = remember(value.text, links, lineStyle, linkColour) {
+                // keyed on the words alone: a style that is a new instance every recomposition would
+                // rebuild the drawn line mid-tap and the link would never see the finger lift
+                val drawn = remember(value.text, linkColour) {
                     if (links.isEmpty()) null else buildAnnotatedString {
                         append(value.text)
                         for ((range, url) in links) {
