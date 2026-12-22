@@ -239,7 +239,7 @@ impl WordDocument {
     /// draws the moment the tap lands, so he sees where he is before he types. Reading the
     /// selection instead gives the end of the paragraph the tap selected.
     pub(crate) fn caret_at_tap(&self, page: u32, x: f32, y: f32) -> Option<WordCaret> {
-        let s = self.lock();
+        let mut s = self.lock();
         let layout = s.session.layout();
         let pos = hit_line(&layout, page as usize, x, y)?;
         let c = layout.caret_on(&pos, page as usize)?;
