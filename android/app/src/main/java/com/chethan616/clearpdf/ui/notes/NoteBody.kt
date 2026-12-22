@@ -250,7 +250,25 @@ internal fun NoteBody(
                             }
                             .then(if (drawn == null) Modifier else Modifier.alpha(if (focused == i) 1f else 0f)),
                     )
-                    if (drawn != null) Text(drawn, style = lineStyle, modifier = Modifier.alpha(if (focused == i) 0f else 1f))
+                    if (drawn != null) {
+                        // the tap is read from the laid-out line itself, so a finger anywhere on a
+                        // link opens it whatever the field under it is doing
+                        var laid by remember { mutableStateOf<androidx.compose.ui.text.TextLayoutResult?>(null) }
+                        Text(
+                            drawn,
+                            style = lineStyle,
+                            onTextLayout = { laid = it },
+                            modifier = Modifier
+                                .alpha(if (focused == i) 0f else 1f)
+                                .pointerInput(drawn) {
+                                    detectTapGestures { at ->
+                                        val layout = laid ?: return@detectTapGestures
+                                        val offset = runCatching { layout.getOffsetForPosition(at) }.getOrNull() ?: return@detectTapGestures
+                                        links.firstOrNull { offset >= it.first.first && offset <= it.first.last }?.let { onLink(it.second) }
+                                    }
+                                },
+                        )
+                    }
                 }
             }
         }
