@@ -868,6 +868,88 @@ fn a_tap_on_a_mixed_line_lands_where_it_was_put() {
     assert!(mid > 0 && (mid as usize) < para.text.chars().count() + 1, "a tap in the digits is inside the paragraph: {mid} of {para:?}");
 }
 
+/// A tap in an Arabic word lands inside that word: the offset the app is given counts characters,
+/// not the bytes WordCraft keeps them in (two bytes a letter in Arabic), so a tap in the middle of a line
+/// does not come back about twice as far along it, where the text would then be typed.
+#[test]
+fn a_tap_inside_an_arabic_word_lands_inside_it() {
+    let s = MobileSession::new();
+    let path = word_file_rtl("سعر 2026 دولار للجرام\nصفحة أخرى", "TapArabic.docx");
+    let id = s.open(path, None).unwrap().id;
+    let para = tap_at_char(&s, id, 0);
+    assert_eq!(para.text, "سعر 2026 دولار للجرام");
+    for word in ["سعر", "دولار", "للجرام"] {
+        let from = para.text.find(word).unwrap();
+        let first = para.text.get(..from).map_or(0, |t| t.chars().count());
+        let last = first + word.chars().count();
+        for k in first..=last {
+            let tap = tap_at_char(&s, id, k as u32);
+            let got = tap.offset as usize;
+            assert!((first..=last).contains(&got), "a tap at character {k} of {word} ({first}..={last}) gave {got}");
+            assert_eq!(tap.text, para.text, "the paragraph the tap opened");
+        }
+    }
+    // and the end of the line, which a right-to-left paragraph draws at its left edge
+    let len = para.text.chars().count();
+    assert_eq!(tap_at_char(&s, id, len as u32).offset as usize, len);
+}
+
+/// A tap between two words, and a tap at the end of a line, put the caret exactly there: not a
+/// character before it or after it.
+#[test]
+fn a_tap_between_two_words_and_at_a_line_end_lands_exactly_there() {
+    let s = MobileSession::new();
+    let id = s.open(word_file("Alpha beta gamma\nDelta epsilon zeta", "Boundaries.docx"), None).unwrap().id;
+    let para = tap_at_char(&s, id, 0);
+    assert_eq!(para.text, "Alpha beta gamma");
+    // the space between "Alpha" and "beta", and the one before "gamma"
+    for at in [5u32, 10] {
+        assert_eq!(tap_at_char(&s, id, at).offset, at, "a tap between two words");
+    }
+    // the end of the line
+    let len = para.text.chars().count() as u32;
+    assert_eq!(tap_at_char(&s, id, len).offset, len, "a tap at the end of the line");
+}
+
+/// Typing after a tap in an Arabic paragraph goes in at the character that was tapped: the offset
+/// the app is given is the one it hands back with the text it types, in the same units.
+#[test]
+fn typing_after_a_tap_in_an_arabic_paragraph_goes_in_where_it_was_tapped() {
+    let s = MobileSession::new();
+    let path = word_file_rtl("سعر 2026 دولار للجرام\nصفحة أخرى", "TypedArabic.docx");
+    let id = s.open(path, None).unwrap().id;
+    let para = tap_at_char(&s, id, 0);
+    // a tap two characters into "دولار"
+    let word = para.text.find("دولار").unwrap();
+    let at = para.text.get(..word).map_or(0, |t| t.chars().count()) + 2;
+    let tap = tap_at_char(&s, id, at as u32);
+    let off = tap.offset as usize;
+    assert!((at..=at + 3).contains(&off), "the tap landed inside the word it was put in: {off} for {at}");
+    // what the app does with it: the paragraph's text with the typed letter at that offset
+    let mut chars: Vec<char> = para.text.chars().collect();
+    chars.insert(off, 'X');
+    let typed: String = chars.into_iter().collect();
+    s.word_replace_paragraph(id, typed.clone()).unwrap();
+    s.word_set_caret_offset(id, (off + 1) as u32).unwrap();
+    let lines = lines_of(&s, id);
+    assert_eq!(lines.first().map(String::as_str), Some(typed.as_str()), "the letter went in at {off}: {lines:?}");
+    assert_eq!(s.word_caret_offset(id) as usize, off + 1, "the caret follows the typed letter");
+}
+
+/// The caret the document draws at character `at` of its paragraph: the page, and the point a tap
+/// has to be put at to mean that character.
+fn caret_at_char(s: &MobileSession, id: u64, at: u32) -> WordCaret {
+    s.word_set_caret_offset(id, at).unwrap();
+    s.word_caret(id).unwrap()
+}
+
+/// A tap at the point the document draws character `at`'s caret at, as the app sends it: the page
+/// point, through [`MobileSession::word_paragraph_at`].
+fn tap_at_char(s: &MobileSession, id: u64, at: u32) -> WordParagraph {
+    let c = caret_at_char(s, id, at);
+    s.word_paragraph_at(id, c.page, c.x, c.top + c.height / 2.0).unwrap().unwrap()
+}
+
 /// Typing into an English paragraph through the engine: the paragraph keeps the page's left margin
 /// and its own line height, and it stays one paragraph.
 #[test]

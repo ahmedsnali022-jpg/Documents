@@ -995,12 +995,13 @@ impl MobileSession {
         d.as_word().ok_or(MobileError::NoDocument(doc))?.replace_paragraph(&text)
     }
 
-    /// Where the caret sits inside its paragraph, in characters: typing goes there, not to the end.
+    /// Where the caret sits inside its paragraph, in UTF-16 code units (what the app's text field
+    /// counts): typing goes there, not to the end.
     pub fn word_caret_offset(&self, doc: u64) -> u32 {
         self.office(doc).and_then(|d| d.as_word().map(|w| w.caret_offset())).unwrap_or(0)
     }
 
-    /// Put the caret `off` characters into its paragraph.
+    /// Put the caret `off` UTF-16 code units into its paragraph.
     pub fn word_set_caret_offset(&self, doc: u64, off: u32) -> Result<(), MobileError> {
         let d = self.office(doc).ok_or(MobileError::NoDocument(doc))?;
         d.as_word().ok_or(MobileError::NoDocument(doc))?.set_caret_offset(off);

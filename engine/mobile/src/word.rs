@@ -36,7 +36,8 @@ pub struct WordParagraph {
     pub y0: f32,
     pub x1: f32,
     pub y1: f32,
-    /// Where the tap landed inside the paragraph, in characters: typing starts there, not at the end.
+    /// Where the tap landed inside the paragraph, in UTF-16 code units (what the app's text field
+    /// counts, and so where its caret and its typing go), not in the bytes WordCraft counts.
     pub offset: u32,
 }
 
@@ -159,20 +160,27 @@ impl WordDocument {
         Ok(Some(WordParagraph { text, page: page_of, x0: b[0], y0: b[1], x1: b[2], y1: b[3], offset }))
     }
 
-    /// Where the caret sits inside its paragraph, in characters from the paragraph's start: what
-    /// typing needs so a paragraph is edited where it was tapped, not at its end.
+    /// Where the caret sits inside its paragraph, in UTF-16 code units from the paragraph's start:
+    /// what typing needs so a paragraph is edited where it was tapped, not at its end, and what
+    /// the app's text field counts its own selection in.
     pub(crate) fn caret_offset(&self) -> u32 {
         let s = self.lock();
-        u32::try_from(s.session.sel.focus.off).unwrap_or(0)
+        let f = s.session.sel.focus.clone();
+        let units = s.session.doc.para_at(&f).map_or(0, |p| utf16_offset(&p.text, f.off));
+        u32::try_from(units).unwrap_or(0)
     }
 
-    /// Put the caret at [off] characters into its paragraph, clamped to the paragraph's length.
+    /// Put the caret at [off] UTF-16 code units into its paragraph, clamped to the paragraph's
+    /// length. WordCraft counts bytes, so a tap in an Arabic paragraph (two bytes a letter) has to
+    /// be taken back into them here, or the caret lands about twice as far along the line.
     pub(crate) fn set_caret_offset(&self, off: u32) {
         let mut s = self.lock();
         let f = s.session.sel.focus.clone();
-        let len = s.session.doc.para_at(&f).map_or(0, |p| p.len());
-        let off = (off as usize).min(len);
-        s.session.sel = wordcraft_engine::Selection::caret(wordcraft_engine::doc::Pos { off, ..f });
+        let byte = match s.session.doc.para_at(&f) {
+            Some(p) => byte_offset(&p.text, off as usize),
+            None => 0,
+        };
+        s.session.sel = wordcraft_engine::Selection::caret(wordcraft_engine::doc::Pos { off: byte, ..f });
     }
 
     /// Replace the text of the paragraph the caret is in, in place: what the app types into while a
@@ -371,6 +379,37 @@ fn page_of(layout: &DocLayout, page: u32) -> Result<&Page, MobileError> {
         .ok_or_else(|| MobileError::Render(format!("page {} is out of range: the document has {n} pages", u64::from(page) + 1)))
 }
 
+/// The characters WordCraft counts a paragraph's text in: bytes. The app's text field counts
+/// UTF-16 code units (Compose's `TextRange`, which is what its caret and its selection are), so
+/// every offset that crosses between the engine and the app goes through these three, or a tap in
+/// Arabic lands twice as far along the line as it was put.
+fn utf16_len(text: &str) -> usize {
+    text.chars().map(char::len_utf16).sum()
+}
+
+/// Byte offset `byte` in `text` as a UTF-16 offset, rounding back to a character boundary (a byte
+/// offset from the engine always is one; a tap that was clamped might not be).
+fn utf16_offset(text: &str, byte: usize) -> usize {
+    let mut byte = byte.min(text.len());
+    while byte > 0 && !text.is_char_boundary(byte) {
+        byte -= 1;
+    }
+    utf16_len(text.get(..byte).unwrap_or_default())
+}
+
+/// UTF-16 offset `units` in `text` as a byte offset: the start of the character that offset falls
+/// in, and the end of the text past the last one.
+fn byte_offset(text: &str, units: usize) -> usize {
+    let mut seen = 0;
+    for (i, c) in text.char_indices() {
+        if seen >= units {
+            return i;
+        }
+        seen += c.len_utf16();
+    }
+    text.len()
+}
+
 /// The glyphs of `draws` (and of the groups in them) as text glyphs, in page points. Glyphs that
 /// show only white space are left out: the text layer puts word spaces back from the gaps.
 /// Known limit: text in turned or rotated boxes is left out of the text layer.
@@ -457,6 +496,33 @@ mod tests {
         assert_eq!(glyph_texts(2, "fi", &[0..2, 0..2]), ["fi", ""]);
         assert_eq!(glyph_texts(2, "ab", &[]), ["a", "b"]);
         assert_eq!(glyph_texts(2, "abc", &[]), ["abc", ""]);
+    }
+
+    /// The app counts UTF-16 code units, WordCraft counts bytes: an Arabic letter is two bytes, so
+    /// without the conversion a tap comes back about twice as far along the line as it was put.
+    #[test]
+    fn offsets_cross_between_bytes_and_the_fields_utf16_units() {
+        let arabic = "سعر 2026 دولار";
+        assert_eq!(arabic.chars().count(), 14);
+        assert_eq!(arabic.len(), 22);
+        assert_eq!(utf16_offset(arabic, 0), 0);
+        assert_eq!(utf16_offset(arabic, "سعر".len()), 3);
+        assert_eq!(utf16_offset(arabic, arabic.len()), 14);
+        // a byte offset inside a letter rounds back to the start of that letter
+        assert_eq!(utf16_offset(arabic, 5), 2);
+        assert_eq!(byte_offset(arabic, 3), "سعر".len());
+        assert_eq!(byte_offset(arabic, 14), arabic.len());
+        assert_eq!(byte_offset(arabic, 99), arabic.len());
+        // an emoji is two UTF-16 units, as Compose's TextRange counts it, and four bytes
+        let emoji = "a😀b";
+        assert_eq!(utf16_offset(emoji, 5), 3);
+        assert_eq!(utf16_offset(emoji, emoji.len()), 4);
+        assert_eq!(byte_offset(emoji, 3), 5);
+        assert_eq!(byte_offset(emoji, 4), emoji.len());
+        // and the two are inverses everywhere a caret can be
+        for k in 0..=14 {
+            assert_eq!(utf16_offset(arabic, byte_offset(arabic, k)), k);
+        }
     }
 
     #[test]
