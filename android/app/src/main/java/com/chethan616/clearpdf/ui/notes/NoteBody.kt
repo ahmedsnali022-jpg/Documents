@@ -196,9 +196,9 @@ internal fun NoteBody(
                         modifier = Modifier.width(if (numbers == NoteNumbers.Numbers) 30.dp else 18.dp),
                     )
                 }
-                val links = remember(value.text, focused == i) {
-                    if (focused == i) emptyList() else noteWebLinks(value.text)
-                }
+                // the line's links stay drawn over the field, unseen while he types in it: a tap on a
+                // link opens it even then, and a tap anywhere else still puts the caret in the line
+                val links = remember(value.text) { noteWebLinks(value.text) }
                 val drawn = remember(value.text, links, lineStyle, linkColour) {
                     if (links.isEmpty()) null else buildAnnotatedString {
                         append(value.text)
@@ -237,9 +237,9 @@ internal fun NoteBody(
                                     true
                                 } else false
                             }
-                            .then(if (drawn == null) Modifier else Modifier.alpha(0f)),
+                            .then(if (drawn == null) Modifier else Modifier.alpha(if (focused == i) 1f else 0f)),
                     )
-                    if (drawn != null) Text(drawn, style = lineStyle)
+                    if (drawn != null) Text(drawn, style = lineStyle, modifier = Modifier.alpha(if (focused == i) 0f else 1f))
                 }
             }
         }
