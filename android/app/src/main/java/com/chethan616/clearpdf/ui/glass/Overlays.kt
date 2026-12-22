@@ -166,18 +166,20 @@ fun GlassDialog(
                             horizontalArrangement = Arrangement.spacedBy(10.dp, if (centered) Alignment.CenterHorizontally else Alignment.End),
                         ) {
                             val each = if (centered) Modifier.weight(1f) else Modifier
+                            // solid buttons whose words come from their own fill: a white word on a
+                            // white pill is what a translucent one gave him in the read-only dialog
                             if (dismiss != null) {
-                                GlassPill(onClick = { (onDismissButton ?: onDismiss)() }, height = 46.dp, modifier = each) {
-                                    Text(dismiss, style = ClearType.BodyStrong, color = c.ink, maxLines = 1)
-                                }
+                                SolidButton(dismiss, { (onDismissButton ?: onDismiss)() }, modifier = each, weight = ButtonWeight.Secondary)
                             }
                             if (confirm != null) {
-                                GlassPill(
-                                    onClick = { if (confirmEnabled) onConfirm() },
-                                    tint = if (confirmEnabled) tint else c.inkFaint,
-                                    height = 46.dp,
+                                SolidButton(
+                                    confirm,
+                                    { if (confirmEnabled) onConfirm() },
                                     modifier = each,
-                                ) { Text(confirm, style = ClearType.BodyStrong, color = Color.White, maxLines = 1) }
+                                    weight = if (destructive) ButtonWeight.Destructive else ButtonWeight.Primary,
+                                    fill = if (confirmEnabled) tint else c.inkFaint,
+                                    enabled = confirmEnabled,
+                                )
                             }
                         }
                     }
@@ -673,7 +675,7 @@ fun GlassToast(text: String, action: String?, onAction: () -> Unit, modifier: Mo
         if (action != null) {
             Spacer(Modifier.width(10.dp))
             GlassPill(onClick = onAction, tint = Candy.Sky, height = 38.dp, horizontalPadding = 14.dp) {
-                Text(action, style = ClearType.Label, color = Color.White)
+                Text(action, style = ClearType.Label, color = inkOn(Candy.Sky))
             }
         }
     }

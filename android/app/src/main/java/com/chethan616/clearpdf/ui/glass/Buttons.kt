@@ -9,6 +9,11 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.runtime.setValue
 
 import androidx.compose.ui.graphics.graphicsLayer
+import com.chethan616.clearpdf.ui.theme.ClearType
+import com.chethan616.clearpdf.ui.theme.Candy
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.material3.Text
 
 import androidx.compose.ui.layout.boundsInWindow
 
@@ -443,4 +448,48 @@ fun SolidPill(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         content = content,
     )
+}
+
+/** What a filled button's words are: dark on a light fill, white on a dark one, from the fill itself. */
+fun inkOn(fill: Color): Color = if (fill.luminance() > 0.55f) Color(0xFF14161B) else Color.White
+
+/** The three weights a button comes in, so every screen's buttons read the same way. */
+enum class ButtonWeight { Primary, Secondary, Destructive }
+
+/**
+ * A button on a solid pill, its words coloured from its own fill: a filled accent or tomato button
+ * for the thing to do, a raised surface button for the other one. Nothing here is translucent and no
+ * colour is written in, so it reads in both themes over any surface.
+ */
+@Composable
+fun SolidButton(
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    weight: ButtonWeight = ButtonWeight.Secondary,
+    fill: Color = Color.Unspecified,
+    enabled: Boolean = true,
+    height: Dp = 46.dp,
+) {
+    val c = clear
+    val surface = when {
+        fill.isSpecified -> fill
+        weight == ButtonWeight.Primary -> c.accent
+        weight == ButtonWeight.Destructive -> Candy.Tomato
+        else -> c.surfaceRaised
+    }
+    val ink = inkOn(surface).let { if (enabled) it else it.copy(alpha = 0.55f) }
+    Box(
+        modifier
+            .height(height)
+            .clip(Capsule)
+            .background(surface)
+            .then(if (weight == ButtonWeight.Secondary && !fill.isSpecified) Modifier.border(1.dp, c.line, Capsule) else Modifier)
+            .pressable(if (enabled) onClick else {}, pressedScale = 0.94f)
+            .padding(horizontal = 18.dp)
+            .semantics { contentDescription = label },
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(label, color = ink, style = ClearType.BodyStrong, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
 }

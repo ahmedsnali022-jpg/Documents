@@ -674,13 +674,19 @@ fun Modifier.barTopLine(): Modifier = this
 @Composable
 fun SubToolbar(content: @Composable () -> Unit) {
     val scroll = rememberScrollState()
+    val c = clear
     BoxWithConstraints(Modifier.fillMaxWidth().height(BottomBarHeight).padding(horizontal = 12.dp, vertical = 8.dp), contentAlignment = Alignment.Center) {
-        val ink = rememberGlassInk(clear.ink)
+        // solid, and the ink is the theme's own: sampling the glass for the labels left them dark
+        // on a dark bar, which is what he could not read
         Row(
-            Modifier.widthIn(max = maxWidth).fillMaxHeight().then(ink.modifier).glassBar(edge = ink.edge, lift = ink.lift).horizontalScroll(scroll).padding(horizontal = 8.dp),
+            Modifier.widthIn(max = maxWidth).fillMaxHeight()
+                .clip(Capsule)
+                .background(c.solidPanel)
+                .border(1.dp, c.line, Capsule)
+                .horizontalScroll(scroll).padding(horizontal = 8.dp),
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically,
-        ) { CompositionLocalProvider(LocalSubToolbarScroll provides scroll, LocalGlassInk provides ink.color) { content() } }
+        ) { CompositionLocalProvider(LocalSubToolbarScroll provides scroll, LocalGlassInk provides c.ink) { content() } }
     }
 }
 

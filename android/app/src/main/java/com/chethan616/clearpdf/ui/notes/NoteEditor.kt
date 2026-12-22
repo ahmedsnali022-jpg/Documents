@@ -291,7 +291,7 @@ fun NoteEditor(vm: AppViewModel, id: String) {
                     // the body reads in the app's own ink, whatever paper the note wears: a muted
                     // tone on a dark page was hard to read for the words he writes himself
                     val style = ClearType.Body.copy(
-                        fontSize = 18.sp, lineHeight = 30.sp,
+                        fontSize = 18.sp, lineHeight = 23.sp,
                         color = c.ink, fontFamily = look.fontFamily(),
                         shadow = legibleShadow(c),
                     )
@@ -331,13 +331,13 @@ fun NoteEditor(vm: AppViewModel, id: String) {
                         decorationBox = { inner ->
                             Column {
                                 Box {
-                                    if (body.text.isEmpty()) Text(stringResource(R.string.notes_body_hint), style = ClearType.Body.copy(fontSize = 18.sp, lineHeight = 30.sp, shadow = legibleShadow(c)), color = c.ink.copy(alpha = 0.66f))
+                                    if (body.text.isEmpty()) Text(stringResource(R.string.notes_body_hint), style = ClearType.Body.copy(fontSize = 18.sp, lineHeight = 23.sp, shadow = legibleShadow(c)), color = c.ink.copy(alpha = 0.66f))
                                     Box(if (linked == null) Modifier else Modifier.alpha(0f)) { inner() }
                                     if (linked != null) Text(linked, style = style)
                                 }
                                 if (reading) {
                                     Text(
-                                        stringResource(R.string.notes_body_hint), style = ClearType.Body.copy(fontSize = 18.sp, lineHeight = 30.sp, shadow = legibleShadow(c)), color = c.ink.copy(alpha = 0.66f),
+                                        stringResource(R.string.notes_body_hint), style = ClearType.Body.copy(fontSize = 18.sp, lineHeight = 23.sp, shadow = legibleShadow(c)), color = c.ink.copy(alpha = 0.66f),
                                         modifier = Modifier.padding(top = 30.dp).pressable({
                                             val text = body.text + "\n\n"
                                             body = TextFieldValue(text, TextRange(text.length))
@@ -657,13 +657,30 @@ private class MarkdownLite(
             }
             if (end > start) {
                 val rtl = own?.rtl ?: noteLineRtl(line)
+                // the line's leading is 1.3 of its own size: a heading or a bigger line grows with it,
+                // and a size chosen for one line never leaves a gap under it
+                val headingSize = when {
+                    line.startsWith("# ") -> 26f
+                    line.startsWith("## ") -> 22f
+                    line.startsWith("### ") -> 20f
+                    line.startsWith("####") -> 18.5f
+                    else -> 0f
+                }
+                val leading = (own?.size ?: headingSize.takeIf { it > 0f } ?: 18f) * 1.3f
                 val align = when (own?.align) {
                     NoteAlign.Right -> androidx.compose.ui.text.style.TextAlign.Right
                     NoteAlign.Centre -> androidx.compose.ui.text.style.TextAlign.Center
                     NoteAlign.Left -> androidx.compose.ui.text.style.TextAlign.Left
                     null -> androidx.compose.ui.text.style.TextAlign.Start
                 }
-                paragraphs += Triple(start, end, ParagraphStyle(textAlign = align, textDirection = if (rtl == true) TextDirection.Rtl else TextDirection.Ltr))
+                paragraphs += Triple(
+                    start, end,
+                    ParagraphStyle(
+                        textAlign = align,
+                        textDirection = if (rtl == true) TextDirection.Rtl else TextDirection.Ltr,
+                        lineHeight = leading.sp,
+                    ),
+                )
             }
             if (numbers != NoteNumbers.Off && line.isNotBlank()) {
                 prefixes[start] = if (numbers == NoteNumbers.Numbers) "${numberStart + prefixes.size}. " else "\u2022 "

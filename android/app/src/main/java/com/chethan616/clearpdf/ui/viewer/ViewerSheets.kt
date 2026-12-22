@@ -400,7 +400,7 @@ fun BookmarksSheet(vm: AppViewModel, doc: OpenDocument) {
                     Text(stringResource(R.string.sheet_bookmarks_empty), style = ClearType.Body, color = clear.inkSoft, textAlign = TextAlign.Center)
                     Spacer(Modifier.height(16.dp))
                     com.chethan616.clearpdf.ui.glass.GlassPill(onClick = { vm.toggleBookmark(doc) }, tint = Candy.Tangerine, height = 44.dp) {
-                        Text(stringResource(R.string.sheet_add_a_bookmark), style = ClearType.BodyStrong, color = Color.White)
+                        Text(stringResource(R.string.sheet_add_a_bookmark), style = ClearType.BodyStrong, color = com.chethan616.clearpdf.ui.glass.inkOn(Candy.Tangerine))
                     }
                 }
             } else {
