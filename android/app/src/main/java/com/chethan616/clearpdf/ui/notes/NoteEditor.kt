@@ -269,20 +269,29 @@ fun NoteEditor(vm: AppViewModel, id: String) {
                 }
             } else {
                 item(key = "body") {
+                    // the body reads in the app's own ink, whatever paper the note wears: a muted
+                    // tone on a dark page was hard to read for the words he writes himself
                     val style = ClearType.Body.copy(
                         fontSize = 18.sp, lineHeight = 30.sp,
-                        color = look.inkColour(c.ink).copy(alpha = 0.94f), fontFamily = look.fontFamily(),
+                        color = c.ink, fontFamily = look.fontFamily(),
                         shadow = legibleShadow(c),
                     )
                     val linkColor = if (c.clean) c.tone(Tone.Paper).accent else Candy.Sky
                     val linked = remember(id, body.text, bodyFocused, c.ink, linkColor) {
                         val links = if (bodyFocused) emptyList() else noteWebLinks(body.text)
-                        if (links.isEmpty()) null else buildAnnotatedString {
-                            append(MarkdownLite(c.ink).filter(AnnotatedString(body.text)).text)
-                            for ((range, url) in links) {
-                                addLink(LinkAnnotation.Clickable(url, TextLinkStyles(style = SpanStyle(color = linkColor, textDecoration = TextDecoration.Underline))) {
-                                    preview = url
-                                }, range.first, range.last + 1)
+                        if (links.isEmpty()) null else {
+                            // the drawn text has the Markdown marks taken out, so a link's place is
+                            // mapped through the same transformation the field draws with
+                            val tr = MarkdownLite(c.ink).filter(AnnotatedString(body.text))
+                            buildAnnotatedString {
+                                append(tr.text)
+                                for ((range, url) in links) {
+                                    val from = tr.offsetMapping.originalToTransformed(range.first)
+                                    val to = tr.offsetMapping.originalToTransformed(range.last + 1)
+                                    if (to > from) addLink(LinkAnnotation.Clickable(url, TextLinkStyles(style = SpanStyle(color = linkColor, textDecoration = TextDecoration.Underline))) {
+                                        preview = url
+                                    }, from, to)
+                                }
                             }
                         }
                     }
@@ -352,8 +361,8 @@ fun NoteEditor(vm: AppViewModel, id: String) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (isList) {
-                ToolButton(LucideIcons.Plus, stringResource(R.string.notes_add_item), primary = true) { val n = checkItem(""); updateItems { it + n }; focusItem = n.id }
-                ToolButton(LucideIcons.BrushCleaning, stringResource(R.string.notes_clear_done)) {
+                ToolButton(LucideIcons.Plus, stringResource(R.string.notes_add_item), stringResource(R.string.note_bar_add), primary = true) { val n = checkItem(""); updateItems { it + n }; focusItem = n.id }
+                ToolButton(LucideIcons.BrushCleaning, stringResource(R.string.notes_clear_done), stringResource(R.string.note_bar_clear)) {
                     val current = vm.notes.get(id)
                     if (current != null && current.items.any { it.done }) {
                         vm.notes.put(current.archiveCompleted())
@@ -363,12 +372,12 @@ fun NoteEditor(vm: AppViewModel, id: String) {
                     }
                 }
             } else {
-                ToolButton(LucideIcons.Bold, stringResource(R.string.notes_bold), primary = true) { body = toggleBold(body) }
-                ToolButton(LucideIcons.Heading, stringResource(R.string.notes_heading)) { body = toggleHeading(body) }
-                ToolButton(LucideIcons.Network, stringResource(R.string.mindmap_title)) { mindMap = true }
+                ToolButton(LucideIcons.Bold, stringResource(R.string.notes_bold), stringResource(R.string.notes_bold), primary = true) { body = toggleBold(body) }
+                ToolButton(LucideIcons.Heading, stringResource(R.string.notes_heading), stringResource(R.string.notes_heading)) { body = toggleHeading(body) }
+                ToolButton(LucideIcons.Network, stringResource(R.string.mindmap_title), stringResource(R.string.note_bar_map)) { mindMap = true }
             }
-            ToolButton(LucideIcons.Camera, stringResource(R.string.notes_take_photo)) { commit(); vm.takeNotePhoto() }
-            ToolButton(LucideIcons.ImagePlus, stringResource(R.string.notes_add_photo)) { commit(); vm.pickNotePhoto() }
+            ToolButton(LucideIcons.Camera, stringResource(R.string.notes_take_photo), stringResource(R.string.note_bar_photo)) { commit(); vm.takeNotePhoto() }
+            ToolButton(LucideIcons.ImagePlus, stringResource(R.string.notes_add_photo), stringResource(R.string.note_bar_add)) { commit(); vm.pickNotePhoto() }
         }
     }
 
@@ -499,9 +508,13 @@ private fun ItemRow(item: CheckItem, focus: Boolean, onChange: (String) -> Unit,
     }
 }
 
-/** A toolbar circle; the first is white, as the mock's. */
+/**
+ * A toolbar circle; the first is white, as the mock's. Each carries a one-word caption under it:
+ * a bare B and T left him asking what they did.
+ */
 @Composable
-private fun ToolButton(icon: ImageVector, label: String, primary: Boolean = false, onClick: () -> Unit) {
+private fun ToolButton(icon: ImageVector, label: String, caption: String = "", primary: Boolean = false, onClick: () -> Unit) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
     if (primary) {
         Box(
             Modifier.size(56.dp).pressable(onClick, pressedScale = 0.86f).clip(CircleShape).background(Color.White).semantics { contentDescription = label },
@@ -512,24 +525,84 @@ private fun ToolButton(icon: ImageVector, label: String, primary: Boolean = fals
             GlassIcon(icon, null, Modifier.size(21.dp), tint = Color.White)
         }
     }
+    if (caption.isNotEmpty()) {
+        Text(caption, color = clear.ink.copy(alpha = 0.8f), fontSize = 9.sp, lineHeight = 11.sp, maxLines = 1, modifier = Modifier.padding(top = 3.dp))
+    }
+    }
 }
 
-/** Format note text while keeping every character at its original cursor offset. */
+/**
+ * Format note text while keeping every character at its original cursor offset. The marks are not
+ * drawn at all: `**bold**` reads as bold, `*italic*` as italic, a heading's `#` goes and its line is
+ * set larger and heavier, and a "- " line starts with a bullet instead of the dash. He wrote Markdown
+ * to get the formatting, not to read the symbols.
+ */
 private class MarkdownLite(private val ink: Color) : VisualTransformation {
     override fun filter(text: AnnotatedString): TransformedText {
         val s = text.text
-        val out = buildAnnotatedString {
-            appendMarkdownInline(s, SpanStyle(color = ink.copy(alpha = 0.22f)))
-            var at = 0
-            s.split('\n').forEach { line ->
-                if (line.startsWith("# ")) {
-                    addStyle(SpanStyle(fontWeight = FontWeight.ExtraBold, fontSize = 24.sp, color = ink), at, at + line.length)
-                    addStyle(SpanStyle(color = ink.copy(alpha = 0.22f)), at, at + 2)
-                }
-                at += line.length + 1
+        val hidden = BooleanArray(s.length)
+        val swapped = HashMap<Int, Char>()
+        val styles = ArrayList<Triple<Int, Int, SpanStyle>>()
+        fun hide(a: Int, b: Int) {
+            for (i in a until b) if (i in hidden.indices) hidden[i] = true
+        }
+        fun lineEnd(after: Int): Int = s.indexOf('\n', after).let { if (it < 0) s.length else it }
+
+        Regex("""\*\*(.+?)\*\*""").findAll(s).forEach { m ->
+            styles += Triple(m.range.first + 2, m.range.last - 1, SpanStyle(fontWeight = FontWeight.Bold))
+            hide(m.range.first, m.range.first + 2)
+            hide(m.range.last - 1, m.range.last + 1)
+        }
+        Regex("""(?<![*\w])\*(?!\*)([^*\n]+?)\*(?!\*)""").findAll(s).forEach { m ->
+            styles += Triple(m.range.first + 1, m.range.last, SpanStyle(fontStyle = androidx.compose.ui.text.font.FontStyle.Italic))
+            hide(m.range.first, m.range.first + 1)
+            hide(m.range.last, m.range.last + 1)
+        }
+        Regex("""`([^`\n]+)`""").findAll(s).forEach { m ->
+            styles += Triple(m.range.first + 1, m.range.last, SpanStyle(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace))
+            hide(m.range.first, m.range.first + 1)
+            hide(m.range.last, m.range.last + 1)
+        }
+        Regex("""~~([^~\n]+?)~~""").findAll(s).forEach { m ->
+            styles += Triple(m.range.first + 2, m.range.last - 1, SpanStyle(textDecoration = TextDecoration.LineThrough))
+            hide(m.range.first, m.range.first + 2)
+            hide(m.range.last - 1, m.range.last + 1)
+        }
+        // a heading's "### " goes; its line is set as a heading
+        Regex("""(?m)^(#{1,6}) """).findAll(s).forEach { m ->
+            val level = m.groupValues[1].length
+            hide(m.range.first, m.range.last + 1)
+            val size = when (level) { 1 -> 26f; 2 -> 22f; 3 -> 20f; else -> 18.5f }
+            styles += Triple(m.range.last + 1, lineEnd(m.range.last + 1), SpanStyle(fontWeight = FontWeight.ExtraBold, fontSize = size.sp, color = ink))
+        }
+        // a bullet's dash becomes a dot; the character count stays, so the caret keeps its place
+        Regex("""(?m)^[-*+] """).findAll(s).forEach { m -> swapped[m.range.first] = '\u2022' }
+
+        val origToNew = IntArray(s.length + 1)
+        val newToOrig = ArrayList<Int>(s.length + 1)
+        val out = StringBuilder(s.length)
+        for (i in s.indices) {
+            origToNew[i] = out.length
+            if (!hidden[i]) {
+                out.append(swapped[i] ?: s[i])
+                newToOrig.add(i)
             }
         }
-        return TransformedText(out, OffsetMapping.Identity)
+        origToNew[s.length] = out.length
+        newToOrig.add(s.length)
+        val shown = buildAnnotatedString {
+            append(out.toString())
+            for ((a, b, st) in styles) {
+                val from = origToNew[a.coerceIn(0, s.length)]
+                val to = origToNew[b.coerceIn(0, s.length)]
+                if (to > from) addStyle(st, from, to)
+            }
+        }
+        val mapping = object : OffsetMapping {
+            override fun originalToTransformed(offset: Int): Int = origToNew[offset.coerceIn(0, s.length)]
+            override fun transformedToOriginal(offset: Int): Int = newToOrig[offset.coerceIn(0, newToOrig.size - 1)]
+        }
+        return TransformedText(shown, mapping)
     }
 }
 

@@ -873,6 +873,10 @@
     <string name="notes_body_hint">انقر هنا للمتابعة…</string>
     <string name="notes_add_item">إضافة عنصر</string>
     <string name="notes_clear_done">إزالة العناصر المكتملة</string>
+    <string name="note_bar_add">أضف</string>
+    <string name="note_bar_clear">نظّف</string>
+    <string name="note_bar_map">خريطة</string>
+    <string name="note_bar_photo">صورة</string>
     <string name="notes_bold">غامق</string>
     <string name="notes_heading">عنوان</string>
     <string name="notes_take_photo">التقط صورة</string>

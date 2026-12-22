@@ -1551,6 +1551,10 @@
     <string name="notes_body_hint">Tap here to continue…</string>
     <string name="notes_add_item">Add an item</string>
     <string name="notes_clear_done">Clear ticked items</string>
+    <string name="note_bar_add">Add</string>
+    <string name="note_bar_clear">Clear</string>
+    <string name="note_bar_map">Map</string>
+    <string name="note_bar_photo">Photo</string>
     <string name="notes_bold">Bold</string>
     <string name="notes_heading">Heading</string>
     <string name="notes_take_photo">Take a photo</string>
