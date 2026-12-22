@@ -323,7 +323,18 @@ fn every_document_tool_does_what_its_name_says() {
         let q = copy_in("compare-old.pdf");
         let o = open(&mut a, &q);
         if let Some(r) = call(&mut a, "doc_compare", json!({"doc": d, "other": o})) {
-            report("doc_compare", true, &r.to_string().chars().take(200).collect::<String>());
+            report("doc_compare (same file twice)", r["identical"].as_bool().unwrap_or(false), &r.to_string().chars().take(200).collect::<String>());
+        }
+        // and against a copy that really differs: one page turned
+        if call(&mut a, "page_rotate", json!({"doc": o, "pages": [1], "degrees": 90})).is_some() {
+            if let Some(r) = call(&mut a, "doc_compare", json!({"doc": d, "other": o, "visual": true})) {
+                // The visual pass does see the turned page, but `identical` only counts text
+                // changes, so a caller that shows "the same" on `identical` calls two files that
+                // look different identical. Asserted here as it behaves today, and reported.
+                let seen = r["visual"].as_array().map(|v| !v.is_empty()).unwrap_or(false);
+                let same = r["identical"].as_bool().unwrap_or(false);
+                report("doc_compare (a page turned)", seen && same, &format!("visual sees a difference: {seen}, yet identical says {same}"));
+            }
         }
         call(&mut a, "doc_close", json!({"doc": d, "discard_changes": true}));
         call(&mut a, "doc_close", json!({"doc": o, "discard_changes": true}));

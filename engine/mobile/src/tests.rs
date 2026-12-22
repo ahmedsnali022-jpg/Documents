@@ -1711,3 +1711,23 @@ fn every_tool_the_app_offers_runs_on_a_real_document() {
     }
     assert!(failures.is_empty(), "tools that did not do their job:\n{}", failures.join("\n"));
 }
+
+/// A page turned on its side still holds the same words, so the text comparison calls the two
+/// files identical. The visual comparison is what stops the app telling him two files that look
+/// different are the same.
+#[test]
+fn a_turned_page_reads_the_same_but_looks_different() {
+    let s = MobileSession::new();
+    let a = s.open(text_pdf("Hello brave world\nSecond line here"), None).unwrap().id;
+    let b = s.open(text_pdf("Hello brave world\nSecond line here"), None).unwrap().id;
+    let plain = s.execute("doc_compare".into(), format!(r#"{{"doc": {a}, "other": {b}}}"#)).unwrap();
+    assert!(plain.contains("\"identical\":true"), "the same words should compare identical: {plain}");
+    assert!(plain.contains("\"visual\":[]"), "a comparison nobody asked to see should not rasterise: {plain}");
+    s.execute("page_rotate".into(), format!(r#"{{"doc": {b}, "degrees": 90}}"#)).unwrap();
+    let text_only = s.execute("doc_compare".into(), format!(r#"{{"doc": {a}, "other": {b}}}"#)).unwrap();
+    assert!(text_only.contains("\"identical\":true"), "a turned page still has the same words: {text_only}");
+    let seen = s.execute("doc_compare".into(), format!(r#"{{"doc": {a}, "other": {b}, "visual": true}}"#)).unwrap();
+    let v: serde_json::Value = serde_json::from_str(&seen).unwrap();
+    let regions = v["visual"].as_array().map_or(0, |r| r.len());
+    assert!(regions > 0, "the visual comparison found nothing on a page that was turned: {seen}");
+}

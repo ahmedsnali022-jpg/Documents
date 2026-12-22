@@ -3200,7 +3200,14 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         val other = eng.tool("doc_open", mapOf("path" to f.absolutePath)).optLong("doc")
         compareOther = other
         compareName = files.displayNameRaw(uri)
-        compareResult = eng.tool("doc_compare", mapOf("doc" to doc.id, "other" to other))
+        // the text comparison knows nothing about a turned page, a swapped picture or a moved
+        // block, so when it finds no text change the pixels are compared too: two files that look
+        // different are never reported as the same
+        var r = eng.tool("doc_compare", mapOf("doc" to doc.id, "other" to other))
+        if (r.optBoolean("identical")) {
+            r = eng.tool("doc_compare", mapOf("doc" to doc.id, "other" to other, "visual" to true))
+        }
+        compareResult = r
         toolScreen = ToolScreen.Compare(doc)
     }
 

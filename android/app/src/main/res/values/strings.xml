@@ -2180,7 +2180,11 @@
     <string name="tools_compare_choose">Choose a file</string>
     <string name="tools_compare_change">Change</string>
     <string name="tools_compare_result">What changed</string>
-    <string name="tools_compare_same">The two versions read the same.</string>
+    <string name="tools_compare_same">No differences: the two files look the same.</string>
+    <plurals name="tools_compare_look_different">
+        <item quantity="one">No text changes, but %1$d page looks different: turned, moved, or a different picture.</item>
+        <item quantity="other">No text changes, but %1$d pages look different: turned, moved, or different pictures.</item>
+    </plurals>
     <string name="tools_compare_replaced">%1$d replaced</string>
     <string name="tools_compare_inserted">%1$d inserted</string>
     <string name="tools_compare_deleted">%1$d deleted</string>

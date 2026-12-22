@@ -547,8 +547,19 @@ fun CompareScreen(vm: AppViewModel, doc: OpenDocument) {
             }
             if (result != null) {
                 Text(stringResource(R.string.tools_compare_result), color = c.label, fontSize = 15.sp, modifier = Modifier.padding(start = 24.dp, top = 28.dp, bottom = 6.dp))
-                if (result.optBoolean("identical")) {
+                // the pages whose pixels differ, when the text comparison found nothing: a turned
+                // page or a different picture is a change, whatever the words say
+                val lookDifferent = remember(result) {
+                    val visual = result.optJSONArray("visual")
+                    if (visual == null) emptyList() else (0 until visual.length()).mapNotNull { visual.optJSONObject(it)?.optInt("page", 0) }.filter { it > 0 }.distinct()
+                }
+                if (result.optBoolean("identical") && lookDifferent.isEmpty()) {
                     Text(stringResource(R.string.tools_compare_same), color = c.label, fontSize = 15.sp, modifier = Modifier.padding(horizontal = 24.dp))
+                } else if (result.optBoolean("identical")) {
+                    Text(
+                        pluralStringResource(R.plurals.tools_compare_look_different, lookDifferent.size, lookDifferent.size),
+                        color = c.label, fontSize = 15.sp, modifier = Modifier.padding(horizontal = 24.dp),
+                    )
                 } else {
                     listOf(
                         stringResource(R.string.tools_compare_replaced, result.optInt("replaced")),
