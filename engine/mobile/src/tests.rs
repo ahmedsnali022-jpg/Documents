@@ -1638,9 +1638,9 @@ fn every_tool_the_app_offers_runs_on_a_real_document() {
     check("page_trim", r#""pages": [1], "level": "medium", "#, Some("\"applied\":true"));
     check("page_set_box", r#""pages": [1], "rect_fractions": [0.1, 0.1, 0.9, 0.9], "#, Some("\"page_sizes\""));
     check("page_resize", r#""page_size": "A4", "orientation": "landscape", "#, None);
-    check("doc_watermark", r#""text": "DRAFT", "opacity": 0.25, "rotation": 45.0, "behind": true, "replace": true, "font_size": 48.0, "color": "#888888", "#, None);
+    check("doc_watermark", r##""text": "DRAFT", "opacity": 0.25, "rotation": 45.0, "behind": true, "replace": true, "font_size": 48.0, "color": "#888888", "##, None);
     check("doc_header_footer", r#""footer_center": "<<1>>", "replace": true, "#, None);
-    check("page_add_text", r#""pages": [1], "at": [72.0, 72.0], "width": 200.0, "text": "Added text", "font": "helvetica", "size": 12.0, "color": "#000000", "#, None);
+    check("page_add_text", r##""pages": [1], "at": [72.0, 72.0], "width": 200.0, "text": "Added text", "font": "helvetica", "size": 12.0, "color": "#000000", "##, None);
     let image_args = format!(r#""pages": [1], "path": "{}", "rect": [100.0, 100.0, 300.0, 300.0], "#, png.to_string_lossy());
     check("page_add_image", &image_args, None);
     // the three that write a file: the output is the file, so it is checked on disk
