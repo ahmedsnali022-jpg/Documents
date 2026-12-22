@@ -171,7 +171,7 @@ impl WordDocument {
         let mut s = self.lock();
         let layout = s.session.layout();
         let Some(pos) = hit_line(&layout, page as usize, x, y) else { return false };
-        s.page_hint = page as usize;
+        s.session.page_hint = page as usize;
         s.session.sel = wordcraft_engine::Selection::caret(pos);
         true
     }
