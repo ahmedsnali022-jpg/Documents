@@ -136,7 +136,9 @@ impl WordDocument {
     /// The paragraph at point (`x`, `y`) of page `page`, selected (without its paragraph mark), with
     /// its text and box: what the app edits in place, as it edits a PDF's text.
     pub(crate) fn paragraph_at(&self, page: u32, x: f32, y: f32) -> Result<Option<WordParagraph>, MobileError> {
-        self.run("caret.set", &serde_json::json!({ "page": page, "x": x, "y": y }))?;
+        if !self.place_at_tap(page, x, y) {
+            return Ok(None);
+        }
         *self.tap.lock().unwrap_or_else(PoisonError::into_inner) = Some((page, x, y));
         // where in the paragraph the tap landed, before selecting the paragraph moves the focus to its end
         let offset = self.caret_offset();
@@ -158,6 +160,20 @@ impl WordDocument {
             b = [b[0].min(r[1]), b[1].min(r[2]), b[2].max(r[3]), b[3].max(r[4])];
         }
         Ok(Some(WordParagraph { text, page: page_of, x0: b[0], y0: b[1], x1: b[2], y1: b[3], offset }))
+    }
+
+    /// Put the caret where a tap at (`page`, `x`, `y`) puts it: in the line the tap is in, at the
+    /// character on that line nearest the tap. Word reads a click that way, line first and then
+    /// character, and it is what keeps a tap in a right-to-left line from opening the paragraph
+    /// below it: WordCraft's own hit test weighs a line's distance in x far more than its height,
+    /// so at the right margin of an Arabic line the next paragraph's shorter line can win.
+    fn place_at_tap(&self, page: u32, x: f32, y: f32) -> bool {
+        let mut s = self.lock();
+        let layout = s.session.layout();
+        let Some(pos) = hit_line(&layout, page as usize, x, y) else { return false };
+        s.page_hint = page as usize;
+        s.session.sel = wordcraft_engine::Selection::caret(pos);
+        true
     }
 
     /// Where the caret sits inside its paragraph, in UTF-16 code units from the paragraph's start:
@@ -190,7 +206,7 @@ impl WordDocument {
         // from the tap again: selecting a paragraph leaves the caret at its end, which is the next
         // paragraph's first character, and a second replacement would take that paragraph instead
         if let Some((page, x, y)) = *self.tap.lock().unwrap_or_else(PoisonError::into_inner) {
-            self.run("caret.set", &serde_json::json!({ "page": page, "x": x, "y": y }))?;
+            self.place_at_tap(page, x, y);
         }
         // the paragraph around the caret, then only its own text: from the paragraph's start to its
         // end, not the mark that ends it. Trimming the mark off by its character failed in a
@@ -377,6 +393,24 @@ fn page_of(layout: &DocLayout, page: u32) -> Result<&Page, MobileError> {
         .pages
         .get(page as usize)
         .ok_or_else(|| MobileError::Render(format!("page {} is out of range: the document has {n} pages", u64::from(page) + 1)))
+}
+
+/// The caret a tap at (`x`, `y`) on page `page` means: the line whose box holds the tap (the
+/// nearest line by height when it is between two), then the character on that line nearest `x`.
+fn hit_line(layout: &DocLayout, page: usize, x: f32, y: f32) -> Option<wordcraft_engine::doc::Pos> {
+    let p = layout.pages.get(page)?;
+    let lines = wordcraft_engine::layout::hit::page_lines(p, wordcraft_engine::doc::StoryRef::Body);
+    let above_or_below = |l: &wordcraft_engine::layout::hit::LineHit| {
+        if y < l.top {
+            l.top - y
+        } else if y > l.bottom {
+            y - l.bottom
+        } else {
+            0.0
+        }
+    };
+    let l = lines.iter().min_by(|a, b| above_or_below(a).total_cmp(&above_or_below(b)))?;
+    Some(wordcraft_engine::doc::Pos { story: l.story, path: l.path.clone(), off: l.para.off_at_x(l.li, x - l.x) })
 }
 
 /// The characters WordCraft counts a paragraph's text in: bytes. The app's text field counts
