@@ -235,6 +235,17 @@ impl WordDocument {
         Ok(())
     }
 
+    /// The caret a tap at (page, x, y) means, without touching the selection: what the editor
+    /// draws the moment the tap lands, so he sees where he is before he types. Reading the
+    /// selection instead gives the end of the paragraph the tap selected.
+    pub(crate) fn caret_at_tap(&self, page: u32, x: f32, y: f32) -> Option<WordCaret> {
+        let s = self.lock();
+        let layout = s.session.layout();
+        let pos = hit_line(&layout, page as usize, x, y)?;
+        let c = layout.caret_on(&pos, page as usize)?;
+        Some(WordCaret { page: u32::try_from(c.page).unwrap_or(u32::MAX), x: c.x, top: c.top, height: c.height, selection: Vec::new() })
+    }
+
     /// The caret (or the selection) as it is drawn.
     pub(crate) fn caret(&self) -> Option<WordCaret> {
         let mut s = self.lock();

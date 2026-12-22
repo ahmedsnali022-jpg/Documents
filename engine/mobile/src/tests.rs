@@ -1513,3 +1513,35 @@ fn photos_combined_into_a_pdf_show_their_pictures() {
         }
     }
 }
+
+/// Typing into a line that mixes Arabic, English and digits puts the character at the logical place
+/// the caret points at, in the document itself: at the start, between an Arabic and an English word,
+/// and at the end. Nothing is reordered to make the line look right.
+#[test]
+fn typing_at_a_boundary_in_a_mixed_line_stays_where_it_was_put() {
+    let s = MobileSession::new();
+    let path = word_file_rtl("سعر 2026 دولار Hello world\nصفحة أخرى", "MixedTyping.docx");
+    let id = s.open(path, None).unwrap().id;
+    let original = "سعر 2026 دولار Hello world";
+    for at in [0usize, 9, 14, original.chars().count()] {
+        s.word_command(id, "caret.docStart".into(), "{}".into()).unwrap();
+        s.word_set_caret_offset(id, 0).unwrap();
+        // the tap at the caret of `at`, then the letter typed there
+        let para = tap_at_char(&s, id, at as u32);
+        let off = para.offset as usize;
+        let mut chars: Vec<char> = original.chars().collect();
+        chars.insert(off.min(chars.len()), 'X');
+        let typed: String = chars.into_iter().collect();
+        s.word_replace_paragraph(id, typed.clone()).unwrap();
+        s.word_set_caret_offset(id, (off + 1) as u32).unwrap();
+        let saved = scratch().join("MixedTyping-saved.docx");
+        s.save_office(id, saved.to_string_lossy().into_owned()).unwrap();
+        let bytes = std::fs::read(&saved).unwrap();
+        let region = wordcraft_engine::Region::from_locale_vars(|_| None, || None);
+        let (doc, _) = wordcraft_engine::io::open_bytes_in("MixedTyping-saved.docx", &bytes, None, &region).unwrap();
+        let got = doc.para_at(&wordcraft_engine::doc::Pos::body(0, 0)).map(|p| p.plain_text()).unwrap_or_default();
+        assert_eq!(got, typed, "a tap at character {at} put the letter at {off}");
+        // and put it back, so the next case starts from the same line
+        s.word_replace_paragraph(id, original.into()).unwrap();
+    }
+}

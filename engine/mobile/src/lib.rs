@@ -1013,6 +1013,11 @@ impl MobileSession {
         self.office(doc).and_then(|d| d.as_word().and_then(|w| w.caret()))
     }
 
+    /// The caret a tap at (page, x, y) means, drawn at once and without moving the selection.
+    pub fn word_caret_at_tap(&self, doc: u64, page: u32, x: f32, y: f32) -> Option<WordCaret> {
+        self.office(doc).and_then(|d| d.as_word().and_then(|w| w.caret_at_tap(page, x, y)))
+    }
+
     /// Put `input` (text, a number or `=formula`) in a cell, as typing it in the formula bar does.
     pub fn sheet_set_cell(&self, doc: u64, sheet: u32, row: u32, col: u32, input: String) -> Result<(), MobileError> {
         let cell = CellSpan { row0: row, col0: col, row1: row, col1: col };

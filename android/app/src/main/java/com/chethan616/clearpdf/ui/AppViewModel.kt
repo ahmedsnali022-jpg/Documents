@@ -3754,7 +3754,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             }
                 .onSuccess {
                     wordParaInDoc = text
-                    refresh(doc)
+                    runCatching { eng.command { document(doc.id) } }.getOrNull()?.let { doc.update(it) }
                     refreshWordCaret(doc)
                 }
                 .onFailure { tell(it.userMessage) }
@@ -3808,6 +3808,8 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             commitWordPara(doc)
             val para = runCatching { eng.command { wordParagraphAt(doc.id, at.page.toUInt(), at.x, at.y) } }.getOrNull() ?: return@launch
             refreshWordCaret(doc)
+            runCatching { eng.command { wordCaretAtTap(doc.id, at.page.toUInt(), at.x, at.y) } }
+                .getOrNull()?.let { wordCaret = it }
             wordDraft = para.text
             wordParaInDoc = para.text
             wordCaretOffset = para.offset.toInt()
