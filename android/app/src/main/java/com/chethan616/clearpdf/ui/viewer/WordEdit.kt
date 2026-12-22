@@ -19,6 +19,10 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.material3.Text
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -206,8 +210,28 @@ fun WordEditDock(vm: AppViewModel, doc: OpenDocument) {
                 EditKey(LucideIcons.AlignRight, stringResource(R.string.word_align_right)) { vm.wordRun(doc, "para.alignRight") }
                 EditKey(LucideIcons.Heading, stringResource(R.string.word_heading)) { vm.wordRun(doc, "para.style", mapOf("style" to "Heading1")) }
                 EditKey(LucideIcons.Type, stringResource(R.string.word_body_text)) { vm.wordRun(doc, "para.normal") }
+                // the paragraph's own direction, as Word's: Arabic sets right-to-left by itself from
+                // its first strong letter, and this flips it when that guess is not what he wants
+                DirectionKey(rtl = vm.wordParaRtl, onFlip = { vm.wordFlipDirection(doc) })
             }
         }
+    }
+}
+
+/** The dock's direction key: RTL or LTR, in the same ink as the glyph keys. */
+@Composable
+private fun DirectionKey(rtl: Boolean, onFlip: () -> Unit) {
+    val inkColor = LocalGlassInk.current.takeIf { it.isSpecified } ?: InkOnLight
+    Box(
+        Modifier.size(40.dp).pressable(onFlip).semantics { contentDescription = if (rtl) "RTL" else "LTR" },
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            if (rtl) "RTL" else "LTR",
+            color = if (rtl) Candy.Sky else inkColor,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.Bold,
+        )
     }
 }
 

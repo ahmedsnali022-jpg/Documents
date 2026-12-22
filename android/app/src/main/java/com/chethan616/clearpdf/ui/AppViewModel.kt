@@ -3712,6 +3712,9 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
 
     /** The paragraph open for editing in place (as a PDF's paragraph is), and its text as typed. */
     var wordPara by mutableStateOf<com.chethan616.clearpdf.core.WordParagraph?>(null)
+
+    /** Whether the open paragraph runs right to left: the dock's direction key shows it. */
+    var wordParaRtl by mutableStateOf(false)
     var wordDraft by mutableStateOf("")
 
     /**
@@ -3789,6 +3792,12 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         refresh(doc)
     }
 
+    /** Flip the open paragraph's direction, as Word's RTL / LTR key does. */
+    fun wordFlipDirection(doc: OpenDocument) {
+        wordParaRtl = !wordParaRtl
+        wordRun(doc, if (wordParaRtl) "para.rtl" else "para.ltr")
+    }
+
     /** Run WordCraft command [command] on [doc], then show its result: the pages, caret and formatting. */
     fun wordRun(doc: OpenDocument, command: String, params: Map<String, Any?> = emptyMap()) {
         val eng = engine ?: return
@@ -3845,6 +3854,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         val eng = engine ?: return
         wordCaret = runCatching { eng.command { wordCaret(doc.id) } }.getOrNull()
         wordFormat = runCatching { org.json.JSONObject(eng.command { wordCommand(doc.id, "format.state", "") }) }.getOrDefault(org.json.JSONObject())
+        if (wordFormat.has("bidi")) wordParaRtl = wordFormat.optBoolean("bidi")
     }
 
     /** A presentation shown full screen, slide by slide. */
