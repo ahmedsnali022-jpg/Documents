@@ -931,14 +931,26 @@ fn typing_after_a_tap_in_an_arabic_paragraph_goes_in_where_it_was_tapped() {
     let typed: String = chars.into_iter().collect();
     s.word_replace_paragraph(id, typed.clone()).unwrap();
     s.word_set_caret_offset(id, (off + 1) as u32).unwrap();
-    let lines = lines_of(&s, id);
-    assert_eq!(lines.first().map(String::as_str), Some(typed.as_str()), "the letter went in at {off}: {lines:?}");
+    // the DOCUMENT's own text, read back from a saved file: the page's text layer is a different
+    // thing, it puts word spaces back from the gaps between glyphs, and in a line mixing a
+    // right-to-left run with a Latin number a space can come back one run over without anything
+    // being wrong with the text itself
+    let saved = scratch().join("TypedArabic-saved.docx");
+    s.save_office(id, saved.to_string_lossy().into_owned()).unwrap();
+    let bytes = std::fs::read(&saved).unwrap();
+    let region = wordcraft_engine::Region::from_locale_vars(|_| None, || None);
+    let (doc, _) = wordcraft_engine::io::open_bytes_in("TypedArabic-saved.docx", &bytes, None, &region).unwrap();
+    let para_text = doc.para_at(&wordcraft_engine::doc::Pos::body(0, 0)).map(|p| p.plain_text()).unwrap_or_default();
+    assert_eq!(para_text, typed, "the letter went in at {off}, in the document itself");
     assert_eq!(s.word_caret_offset(id) as usize, off + 1, "the caret follows the typed letter");
 }
 
-/// The caret the document draws at character `at` of its paragraph: the page, and the point a tap
-/// has to be put at to mean that character.
+/// The caret the document draws at character `at` of its FIRST paragraph: the page, and the point
+/// a tap has to be put at to mean that character. The caret goes back to the document's start
+/// first, because the offset is counted inside whatever paragraph the selection is already in, so
+/// one tap that opens another paragraph would make every later measurement in this test wrong.
 fn caret_at_char(s: &MobileSession, id: u64, at: u32) -> WordCaret {
+    s.word_command(id, "caret.docStart".into(), "{}".into()).unwrap();
     s.word_set_caret_offset(id, at).unwrap();
     s.word_caret(id).unwrap()
 }
@@ -948,6 +960,35 @@ fn caret_at_char(s: &MobileSession, id: u64, at: u32) -> WordCaret {
 fn tap_at_char(s: &MobileSession, id: u64, at: u32) -> WordParagraph {
     let c = caret_at_char(s, id, at);
     s.word_paragraph_at(id, c.page, c.x, c.top + c.height / 2.0).unwrap().unwrap()
+}
+
+/// Prints the tap table of an Arabic paragraph: for every character, the caret the layout draws and
+/// what a tap at that very point opens. For a look while the caret mapping is being fixed, not a check.
+#[test]
+#[ignore = "prints the tap table of an Arabic paragraph, for a look"]
+fn dump_arabic_taps() {
+    let s = MobileSession::new();
+    let path = word_file_rtl("سعر 2026 دولار للجرام\nصفحة أخرى", "TapDump.docx");
+    let id = s.open(path, None).unwrap().id;
+    let para = tap_at_char(&s, id, 0);
+    eprintln!("first paragraph {:?} box {:?}", para.text, (para.x0, para.y0, para.x1, para.y1));
+    let len = para.text.chars().count() as u32;
+    for k in 0..=len {
+        let c = caret_at_char(&s, id, k);
+        let tap = s.word_paragraph_at(id, c.page, c.x, c.top + c.height / 2.0).unwrap();
+        match tap {
+            Some(t) => eprintln!(
+                "char {k:2}: caret x {:7.2} top {:6.2} h {:5.2} -> {:?} off {} box {:?}",
+                c.x,
+                c.top,
+                c.height,
+                t.text,
+                t.offset,
+                (t.x0, t.y0, t.x1, t.y1)
+            ),
+            None => eprintln!("char {k:2}: caret x {:7.2} top {:6.2} h {:5.2} -> no paragraph", c.x, c.top, c.height),
+        }
+    }
 }
 
 /// Typing into an English paragraph through the engine: the paragraph keeps the page's left margin
