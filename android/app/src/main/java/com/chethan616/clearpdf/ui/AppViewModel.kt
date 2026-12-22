@@ -650,7 +650,13 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         onError: () -> Unit = {},
         onDone: (JSONObject) -> Unit = {},
     ) {
-        val eng = engine ?: return
+        val eng = engine
+        if (eng == null) {
+            // a tap that does nothing reads as a broken button, so say why instead of returning
+            tell(text(R.string.msg_document_not_ready))
+            onError()
+            return
+        }
         viewModelScope.launch {
             try {
                 val r = eng.tool(name, args + ("doc" to doc.id))
@@ -659,6 +665,12 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             } catch (e: MobileException) {
                 tell(e.userMessage)
                 // a grid that moved its pages in advance puts them back
+                onError()
+            } catch (e: Throwable) {
+                // a tool that did not run must never look like one that did, and its raw text
+                // never reaches the screen
+                android.util.Log.w("FileBox", "$name failed", e)
+                tell(text(R.string.msg_tool_failed))
                 onError()
             }
         }
@@ -2992,18 +3004,11 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     fun crop(doc: OpenDocument, page: Int?, rect: FloatArray) {
         val args = mutableMapOf<String, Any?>("rect_fractions" to rect.map { it.toDouble() })
         if (page != null) args["pages"] = listOf(page + 1)
-        // a page's shape is not something to change without being asked: a mistaken crop has to be
-        // undone from the document's history, which is not where a reader looks (F9)
-        ask(ConfirmRequest(
-            title = text(if (page == null) R.string.confirm_crop_all else R.string.confirm_crop_page),
-            confirm = text(R.string.common_tool_crop),
-            dismiss = text(R.string.common_cancel),
-            icon = LucideIcons.Crop,
-        )) {
-            runTool(doc, "page_set_box", args) {
-                toolScreen = null
-                tell(text(if (page == null) R.string.msg_crop_all else R.string.msg_crop_page))
-            }
+        // Save is the confirmation: he has already seen the box he drew, so a second question
+        // under it is one tap too many (and a question that cannot show leaves Save dead)
+        runTool(doc, "page_set_box", args) {
+            toolScreen = null
+            tell(text(if (page == null) R.string.msg_crop_all else R.string.msg_crop_page))
         }
     }
 
@@ -3015,7 +3020,8 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         runTool(doc, "page_trim", args) { r ->
             toolScreen = null
             val n = r.optInt("trimmed", 0)
-            if (n == 0) tell(text(R.string.msg_trim_none))
+            val applied = r.optBoolean("applied", true)
+            if (n == 0 || !applied) tell(text(R.string.msg_trim_none))
             else tell(getApplication<Application>().resources.getQuantityString(R.plurals.msg_trimmed, n, n))
         }
     }

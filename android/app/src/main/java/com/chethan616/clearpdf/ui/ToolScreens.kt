@@ -1111,7 +1111,6 @@ fun TrimScreen(vm: AppViewModel, doc: OpenDocument) {
             rect = if (a != null && a.length() == 4) floatArrayOf(a.getDouble(0).toFloat(), a.getDouble(1).toFloat(), a.getDouble(2).toFloat(), a.getDouble(3).toFloat()) else null
         }
     }
-    val ready = rect != null
     ToolScaffold(
         stringResource(if (allPages) R.string.tools_all_pages else R.string.trim_title),
         { vm.toolScreen = null },
@@ -1120,7 +1119,9 @@ fun TrimScreen(vm: AppViewModel, doc: OpenDocument) {
         {},
         viewerBands = true,
         trailing = {
-            ActionPill(stringResource(R.string.common_tool_trim), ready, {
+            // the guide is a preview: it can be missing (a page with no ink measures null) and the
+            // trim still has to run, so the pill is never dead
+            ActionPill(stringResource(R.string.common_tool_trim), true, {
                 vm.trim(doc, if (allPages) null else page, level)
             })
         },

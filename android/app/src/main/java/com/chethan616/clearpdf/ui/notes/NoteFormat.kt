@@ -73,7 +73,6 @@ internal fun NoteFormatSheet(
     numbers: NoteNumbers,
     numberStart: Int,
     heading: Boolean,
-    onPreview: (NoteFormatDraft) -> Unit,
     onApply: (NoteFormatDraft) -> Unit,
     onCancel: () -> Unit,
 ) {
@@ -81,9 +80,10 @@ internal fun NoteFormatSheet(
     var draft by remember {
         mutableStateOf(NoteFormatDraft(look, false, numbers, numberStart, heading))
     }
+    // the chips are the only thing a tap changes while he chooses: redrawing the note under the
+    // sheet on every tap is what made the colour look late. Apply lays it out once.
     fun choose(next: NoteFormatDraft) {
         draft = next
-        onPreview(next)
     }
     fun apply(next: NoteLine) = choose(draft.copy(line = next))
     GlassSheet(onDismiss = onCancel, title = stringResource(R.string.note_format_title), subtitle = stringResource(R.string.note_format_body)) {

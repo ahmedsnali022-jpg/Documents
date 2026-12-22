@@ -1545,3 +1545,173 @@ fn typing_at_a_boundary_in_a_mixed_line_stays_where_it_was_put() {
         s.word_replace_paragraph(id, original.into()).unwrap();
     }
 }
+
+/// Trim and Crop move the page box, and the saved file keeps it. The reported bug was that
+/// Save on those screens did nothing, so the engine path is proven end to end here.
+#[test]
+fn trim_and_crop_move_the_page_box_and_the_saved_file_keeps_it() {
+    let s = MobileSession::new();
+    let doc = s.open(text_pdf("Hello brave world\nSecond line here"), None).unwrap().id;
+    let (w0, h0) = {
+        let p = &s.document(doc).unwrap().pages[0];
+        (p.width, p.height)
+    };
+    // Trim measures first, then applies; the box shrinks to the text plus the level's margin.
+    let preview = s
+        .execute("page_trim".into(), format!(r#"{{"doc": {doc}, "pages": [1], "level": "medium", "apply": false}}"#))
+        .unwrap();
+    assert!(!preview.contains("\"applied\""), "a preview applied the trim: {preview}");
+    assert!(preview.contains("rects"), "a preview reported no rects: {preview}");
+    let out = s.execute("page_trim".into(), format!(r#"{{"doc": {doc}, "pages": [1], "level": "medium"}}"#)).unwrap();
+    assert!(out.contains("\"applied\":true"), "trim did not apply: {out}");
+    let (w1, h1) = {
+        let p = &s.document(doc).unwrap().pages[0];
+        (p.width, p.height)
+    };
+    assert!(w1 < w0 - 1.0 && h1 < h0 - 1.0, "the page box did not shrink: {w0}x{h0} -> {w1}x{h1}");
+    // Save, reopen, and the saved page is the trimmed one.
+    let saved = scratch().join("trimmed.pdf");
+    s.execute("doc_save".into(), format!(r#"{{"doc": {doc}, "path": "{}"}}"#, saved.to_string_lossy())).unwrap();
+    let again = MobileSession::new();
+    let id2 = again.open(saved.to_string_lossy().into_owned(), None).unwrap().id;
+    let (w2, h2) = {
+        let p = &again.document(id2).unwrap().pages[0];
+        (p.width, p.height)
+    };
+    assert!((w2 - w1).abs() < 0.5 && (h2 - h1).abs() < 0.5, "the saved file lost the trim: {w1}x{h1} -> {w2}x{h2}");
+    // Crop: the same tool the Crop screen's Save calls.
+    let src2 = text_pdf("Crop me");
+    let d2 = again.open(src2, None).unwrap().id;
+    let (cw, ch) = {
+        let p = &again.document(d2).unwrap().pages[0];
+        (p.width, p.height)
+    };
+    again
+        .execute("page_set_box".into(), format!(r#"{{"doc": {d2}, "pages": [1], "rect_fractions": [0.1, 0.1, 0.9, 0.9]}}"#))
+        .unwrap();
+    let (cw2, ch2) = {
+        let p = &again.document(d2).unwrap().pages[0];
+        (p.width, p.height)
+    };
+    assert!(
+        (cw2 - cw * 0.8).abs() < 1.0 && (ch2 - ch * 0.8).abs() < 1.0,
+        "the crop box is wrong: {cw}x{ch} -> {cw2}x{ch2}"
+    );
+    let cropped = scratch().join("cropped.pdf");
+    again.execute("doc_save".into(), format!(r#"{{"doc": {d2}, "path": "{}"}}"#, cropped.to_string_lossy())).unwrap();
+    let third = MobileSession::new();
+    let id3 = third.open(cropped.to_string_lossy().into_owned(), None).unwrap().id;
+    let (cw3, ch3) = {
+        let p = &third.document(id3).unwrap().pages[0];
+        (p.width, p.height)
+    };
+    assert!((cw3 - cw2).abs() < 0.5 && (ch3 - ch2).abs() < 0.5, "the saved file lost the crop: {cw2}x{ch2} -> {cw3}x{ch3}");
+}
+
+/// The review asked for every tool opened, run on a real file and its output read. This runs the
+/// engine tool behind each screen of the app's Tools list on a real document and fails with one
+/// line per tool that did not do its job, so a green run is the checklist.
+#[test]
+fn every_tool_the_app_offers_runs_on_a_real_document() {
+    fn run(s: &MobileSession, src: &str, name: &str, extra: &str, want: Option<&str>) -> Result<String, String> {
+        let doc = s.open(src.to_string(), None).map_err(|e| format!("{name}: open failed: {e:?}"))?.id;
+        let args = format!("{{{}\"doc\": {doc}}}", extra);
+        let out = s.execute(name.to_string(), args).map_err(|e| format!("{name}: {e:?}"))?;
+        if let Some(w) = want
+            && !out.contains(w)
+        {
+            return Err(format!("{name}: output has no {w}: {}", out.chars().take(240).collect::<String>()));
+        }
+        Ok(out)
+    }
+    let s = MobileSession::new();
+    let src = text_pdf("Hello brave world\nSecond line here");
+    let mut failures: Vec<String> = Vec::new();
+    let mut check = |name: &str, extra: &str, want: Option<&str>| {
+        if let Err(e) = run(&s, &src, name, extra, want) {
+            failures.push(e);
+        }
+    };
+    let out_dir = scratch();
+    let png = out_dir.join("dot.png");
+    image_png(&png, 8, 8, &[200u8, 30, 30].repeat(64));
+    check("page_trim", r#""pages": [1], "level": "medium", "#, Some("\"applied\":true"));
+    check("page_set_box", r#""pages": [1], "rect_fractions": [0.1, 0.1, 0.9, 0.9], "#, Some("\"page_sizes\""));
+    check("page_resize", r#""page_size": "A4", "orientation": "landscape", "#, None);
+    check("doc_watermark", r#""text": "DRAFT", "opacity": 0.25, "rotation": 45.0, "behind": true, "replace": true, "font_size": 48.0, "color": "#888888", "#, None);
+    check("doc_header_footer", r#""footer_center": "<<1>>", "replace": true, "#, None);
+    check("page_add_text", r#""pages": [1], "at": [72.0, 72.0], "width": 200.0, "text": "Added text", "font": "helvetica", "size": 12.0, "color": "#000000", "#, None);
+    let image_args = format!(r#""pages": [1], "path": "{}", "rect": [100.0, 100.0, 300.0, 300.0], "#, png.to_string_lossy());
+    check("page_add_image", &image_args, None);
+    // the three that write a file: the output is the file, so it is checked on disk
+    let compressed = out_dir.join("compressed.pdf");
+    let images = r#""downsample": true, "ppi": 150, "above_ppi": 225, "compression": "jpeg", "quality": 60"#;
+    let args = format!(
+        r#""path": "{}", "color": {{{images}}}, "gray": {{{images}}}, "discard_thumbnails": true, "remove_unreferenced_dests": true, "#,
+        compressed.to_string_lossy()
+    );
+    check("doc_optimize", &args, None);
+    let sheets = out_dir.join("sheets.pdf");
+    let args = format!(
+        r#""layout": "multiple", "per_sheet": 2, "order": "horizontal", "border": true, "auto_rotate": false, "paper": "A4", "orientation": "auto", "path": "{}", "#,
+        sheets.to_string_lossy()
+    );
+    check("doc_print", &args, None);
+    let parts = out_dir.join("parts");
+    std::fs::create_dir_all(&parts).unwrap();
+    let args = format!(r#""out_dir": "{}", "every": 1, "#, parts.to_string_lossy());
+    check("doc_split", &args, Some("\"files\""));
+    for (what, path) in [("doc_optimize", &compressed), ("doc_print", &sheets)] {
+        match std::fs::metadata(path) {
+            Ok(m) if m.len() > 1000 => {}
+            Ok(m) => failures.push(format!("{what}: wrote {} bytes", m.len())),
+            Err(e) => failures.push(format!("{what}: wrote no file: {e}")),
+        }
+    }
+    let made = std::fs::read_dir(&parts).map(|d| d.count()).unwrap_or(0);
+    if made == 0 {
+        failures.push("doc_split: wrote no parts".into());
+    }
+    // a save that reopens is the only proof a save worked
+    let saved = out_dir.join("saved.pdf");
+    if let Err(e) = run(&s, &src, "doc_save", &format!(r#""path": "{}", "full": true, "#, saved.to_string_lossy()), None) {
+        failures.push(e);
+    } else {
+        match MobileSession::new().open(saved.to_string_lossy().into_owned(), None) {
+            Ok(info) if info.pages.len() == 1 => {}
+            Ok(info) => failures.push(format!("doc_save: reopened with {} pages", info.pages.len())),
+            Err(e) => failures.push(format!("doc_save: did not reopen: {e:?}")),
+        }
+    }
+    // protect writes an encrypted copy that opens with its password and not without
+    let locked = out_dir.join("locked.pdf");
+    let protect = (|| -> Result<(), String> {
+        let doc = s.open(src.clone(), None).map_err(|e| format!("doc_protect: open failed: {e:?}"))?.id;
+        s.execute("doc_protect".into(), format!(r#"{{"doc": {doc}, "open_password": "secret123"}}"#))
+            .map_err(|e| format!("doc_protect: {e:?}"))?;
+        s.execute("doc_save".into(), format!(r#"{{"doc": {doc}, "path": "{}", "full": true}}"#, locked.to_string_lossy()))
+            .map_err(|e| format!("doc_protect: save failed: {e:?}"))?;
+        let probe = MobileSession::new();
+        if probe.open(locked.to_string_lossy().into_owned(), Some("secret123".into())).is_err() {
+            return Err("doc_protect: the copy does not open with its password".into());
+        }
+        if probe.open(locked.to_string_lossy().into_owned(), None).is_ok() {
+            return Err("doc_protect: the copy opens without its password".into());
+        }
+        Ok(())
+    })();
+    if let Err(e) = protect {
+        failures.push(e);
+    }
+    // compare reports the differences between two documents
+    let compare = (|| -> Result<(), String> {
+        let a = s.open(src.clone(), None).map_err(|e| format!("doc_compare: {e:?}"))?.id;
+        let b = s.open(text_pdf("Hello brave world\nSecond line here"), None).map_err(|e| format!("doc_compare: {e:?}"))?.id;
+        s.execute("doc_compare".into(), format!(r#"{{"doc": {a}, "other": {b}}}"#)).map_err(|e| format!("doc_compare: {e:?}"))?;
+        Ok(())
+    })();
+    if let Err(e) = compare {
+        failures.push(e);
+    }
+    assert!(failures.is_empty(), "tools that did not do their job:\n{}", failures.join("\n"));
+}

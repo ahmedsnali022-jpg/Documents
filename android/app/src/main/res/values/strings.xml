@@ -1022,6 +1022,8 @@
     <!-- Messages: notices at the bottom of the screen, progress, errors -->
     <!-- ================================================================== -->
     <!-- Messages: opening documents -->
+    <string name="msg_tool_failed">That didn\'t work, and the document is unchanged. Try again.</string>
+    <string name="msg_document_not_ready">The document isn\'t ready yet. Try again in a moment.</string>
     <string name="msg_engine_not_started">FileBox couldn\'t start.</string>
     <string name="msg_file_moved">This file has been moved or deleted.</string>
     <string name="msg_opened_own_copy">Opened FileBox\'s copy. To change the original, open it again from the app it\'s in.</string>

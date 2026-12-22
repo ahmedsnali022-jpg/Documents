@@ -148,8 +148,10 @@ fun NoteEditor(vm: AppViewModel, id: String) {
     var numbers by remember(id) { mutableStateOf(note.numbers) }
     var numberStart by remember(id) { mutableStateOf(note.numberStart) }
     var formatOpen by remember(id) { mutableStateOf(false) }
-    // what the Format sheet is about to do, shown on the note while he chooses and kept only on Apply
-    var formatDraft by remember(id) { mutableStateOf<NoteFormatDraft?>(null) }
+    // the line the Format sheet is about: taken when it opens, because the body's caret can move
+    // (or be lost when the sheet takes focus) while the sheet is up, and Apply must land on the
+    // line he opened it for
+    var formatLine by remember(id) { mutableStateOf(0) }
     // the note drawn as a mind map, over the whole screen
     var mindMap by remember(id) { mutableStateOf(false) }
     if (mindMap) com.chethan616.clearpdf.ui.glass.GlassOverlay { MindMapScreen(vm, title.text, body.text) { mindMap = false } }
@@ -304,17 +306,9 @@ fun NoteEditor(vm: AppViewModel, id: String) {
                     val linkColor = if (c.clean) c.tone(Tone.Paper).accent else Candy.Sky
                     NoteBody(
                         text = body.text,
-                        lines = formatDraft?.let { draft ->
-                            if (draft.whole) {
-                                val count = body.text.count { it == '\n' } + 1
-                                if (draft.line.blank) emptyMap() else (0 until count).associateWith { draft.line }
-                            } else {
-                                val at = noteLineIndex(body.text, body.selection.min)
-                                if (draft.line.blank) lines - at else lines + (at to draft.line)
-                            }
-                        } ?: lines,
-                        numbers = formatDraft?.numbers ?: numbers,
-                        numberStart = formatDraft?.numberStart ?: numberStart,
+                        lines = lines,
+                        numbers = numbers,
+                        numberStart = numberStart,
                         style = style,
                         hint = stringResource(R.string.notes_body_hint),
                         linkColour = linkColor,
@@ -405,7 +399,10 @@ fun NoteEditor(vm: AppViewModel, id: String) {
                     val (text, caret) = toggleNoteBold(body.text, body.selection.min until body.selection.max)
                     body = TextFieldValue(text, TextRange(caret.first.coerceIn(0, text.length)))
                 }
-                ToolButton(LucideIcons.ALargeSmall, stringResource(R.string.note_bar_format), stringResource(R.string.note_bar_format)) { formatOpen = true }
+                ToolButton(LucideIcons.ALargeSmall, stringResource(R.string.note_bar_format), stringResource(R.string.note_bar_format)) {
+                    formatLine = noteLineIndex(body.text, body.selection.min)
+                    formatOpen = true
+                }
                 ToolButton(LucideIcons.Network, stringResource(R.string.mindmap_title), stringResource(R.string.note_bar_map)) { mindMap = true }
             }
             ToolButton(LucideIcons.Camera, stringResource(R.string.notes_take_photo), stringResource(R.string.note_bar_photo)) { commit(); vm.takeNotePhoto() }
@@ -414,7 +411,7 @@ fun NoteEditor(vm: AppViewModel, id: String) {
     }
 
     if (formatOpen) {
-        val at = noteLineIndex(body.text, body.selection.min)
+        val at = formatLine
         val line = lines[at] ?: NoteLine()
         val lineText = body.text.split('\n').getOrNull(at).orEmpty()
         val isHeading = lineText.trimStart().startsWith("# ")
@@ -431,16 +428,15 @@ fun NoteEditor(vm: AppViewModel, id: String) {
             numbers = numbers,
             numberStart = numberStart,
             heading = isHeading,
-            onPreview = { formatDraft = it },
             onApply = { draft ->
+                // one write to the line model, then the note is laid out once
                 lines = withDraft(draft)
                 numbers = draft.numbers
                 numberStart = draft.numberStart
                 if (draft.heading != isHeading) body = toggleHeading(body)
-                formatDraft = null
                 formatOpen = false
             },
-            onCancel = { formatDraft = null; formatOpen = false },
+            onCancel = { formatOpen = false },
         )
     }
 
