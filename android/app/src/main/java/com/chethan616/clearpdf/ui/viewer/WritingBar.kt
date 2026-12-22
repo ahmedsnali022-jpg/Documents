@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -173,15 +174,15 @@ fun WritingBar(vm: AppViewModel, doc: OpenDocument) {
         when (ctl.tool) {
             ViewerTool.Markup -> {
                 SubDivider()
-                SubTool(LucideIcons.Underline, stringResource(R.string.common_tool_underline), ctl.markup == TextMarkup.Underline) { ctl.markup = TextMarkup.Underline }
-                SubTool(LucideIcons.Strikethrough, stringResource(R.string.toolbar_strikethrough), ctl.markup == TextMarkup.Strikethrough) { ctl.markup = TextMarkup.Strikethrough }
+                SubTool(LucideIcons.Underline, stringResource(R.string.common_tool_underline), ctl.markup == TextMarkup.Underline, { ctl.markup = TextMarkup.Underline })
+                SubTool(LucideIcons.Strikethrough, stringResource(R.string.toolbar_strikethrough), ctl.markup == TextMarkup.Strikethrough, { ctl.markup = TextMarkup.Strikethrough })
             }
             ViewerTool.Shape -> {
                 SubDivider()
-                SubTool(LucideIcons.Square, stringResource(R.string.shape_rectangle), ctl.shape == ShapeKind.Rectangle) { ctl.shape = ShapeKind.Rectangle }
-                SubTool(LucideIcons.Circle, stringResource(R.string.shape_oval), ctl.shape == ShapeKind.Oval) { ctl.shape = ShapeKind.Oval }
-                SubTool(LucideIcons.Minus, stringResource(R.string.shape_line), ctl.shape == ShapeKind.Line) { ctl.shape = ShapeKind.Line }
-                SubTool(LucideIcons.ArrowUpRight, stringResource(R.string.shape_arrow), ctl.shape == ShapeKind.Arrow) { ctl.shape = ShapeKind.Arrow }
+                SubTool(LucideIcons.Square, stringResource(R.string.shape_rectangle), ctl.shape == ShapeKind.Rectangle, { ctl.shape = ShapeKind.Rectangle })
+                SubTool(LucideIcons.Circle, stringResource(R.string.shape_oval), ctl.shape == ShapeKind.Oval, { ctl.shape = ShapeKind.Oval })
+                SubTool(LucideIcons.Minus, stringResource(R.string.shape_line), ctl.shape == ShapeKind.Line, { ctl.shape = ShapeKind.Line })
+                SubTool(LucideIcons.ArrowUpRight, stringResource(R.string.shape_arrow), ctl.shape == ShapeKind.Arrow, { ctl.shape = ShapeKind.Arrow })
             }
             ViewerTool.Text -> {
                 SubDivider()
@@ -190,7 +191,7 @@ fun WritingBar(vm: AppViewModel, doc: OpenDocument) {
             else -> {}
         }
         SubDivider()
-        SubTool(LucideIcons.SlidersHorizontal, stringResource(R.string.writing_bar_arrange), false) { arranging = true }
+        SubTool(LucideIcons.SlidersHorizontal, stringResource(R.string.writing_bar_arrange), false, { arranging = true })
     }
 
     if (arranging) {

@@ -471,7 +471,7 @@ fun SolidButton(
     enabled: Boolean = true,
     height: Dp = 46.dp,
 ) {
-    val c = clear
+    val c = com.chethan616.clearpdf.ui.pdfColors
     val surface = when {
         fill.isSpecified -> fill
         weight == ButtonWeight.Primary -> c.accent
@@ -484,8 +484,8 @@ fun SolidButton(
             .height(height)
             .clip(Capsule)
             .background(surface)
-            .then(if (weight == ButtonWeight.Secondary && !fill.isSpecified) Modifier.border(1.dp, c.line, Capsule) else Modifier)
-            .pressable(if (enabled) onClick else {}, pressedScale = 0.94f)
+            .then(if (weight == ButtonWeight.Secondary && !fill.isSpecified) Modifier.border(1.dp, c.divider, Capsule) else Modifier)
+            .pressable(if (enabled) onClick else ({ }), pressedScale = 0.94f)
             .padding(horizontal = 18.dp)
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
