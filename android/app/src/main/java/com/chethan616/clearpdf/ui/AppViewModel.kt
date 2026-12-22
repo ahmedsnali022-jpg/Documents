@@ -3829,13 +3829,10 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
                 wordCaretOffset = para.offset.toInt()
                 wordPara = para
             }
-            val place = Engine.toJson(mapOf("page" to at.page, "x" to at.x, "y" to at.y)).toString()
-            runCatching {
-                eng.command {
-                    wordCommand(doc.id, "caret.set", place)
-                    wordCommand(doc.id, "select.word", "")
-                }
-            }.onFailure { tell(it.userMessage) }
+            // the caret is already on the pressed point, placed by wordParagraphAt above: setting
+            // it again through WordCraft's own hit test would put it back on the wrong line
+            runCatching { eng.command { wordCommand(doc.id, "select.word", "") } }
+                .onFailure { tell(it.userMessage) }
             refreshWordCaret(doc)
         }
     }
