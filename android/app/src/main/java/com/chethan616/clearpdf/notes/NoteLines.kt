@@ -10,7 +10,7 @@ import org.json.JSONObject
  * the note's own words stay plain, and a line's look is stored beside them, keyed by its number.
  * Everything unset falls back to the note's own ink, size and language.
  */
-internal data class NoteLine(
+data class NoteLine(
     /** The line's colour as packed ARGB, or null for the note's own ink. */
     val colour: Int? = null,
     /** The line's size in sp, or null for the note's own size. */
@@ -24,10 +24,10 @@ internal data class NoteLine(
 }
 
 /** A line's own alignment, apart from the language's. */
-internal enum class NoteAlign { Right, Centre, Left }
+enum class NoteAlign { Right, Centre, Left }
 
 /** The marks a note's lines can carry: none, numbers from [Note.numberStart], or bullets. */
-internal enum class NoteNumbers { Off, Numbers, Bullets }
+enum class NoteNumbers { Off, Numbers, Bullets }
 
 /** The sizes a line can take, in sp: the note's own, or one of these. */
 internal val NoteLineSizes = listOf(14f, 18f, 24f, 30f)
@@ -163,8 +163,8 @@ private fun marked(s: String, marks: List<NoteMark>, caret: Int): Pair<String, I
  * they belong, so the note's own text keeps no stray `**` for the page to show.
  */
 internal fun toggleNoteBold(s: String, selection: IntRange): Pair<String, IntRange> {
-    val a: Int
-    val b: Int
+    var a: Int
+    var b: Int
     if (!selection.isEmpty()) {
         a = selection.first
         b = selection.last + 1
