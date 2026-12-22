@@ -1480,3 +1480,19 @@ fn photos_combined_into_a_pdf_show_their_pictures() {
         }
     }
 }
+/// TEMPORARY diagnostic (branch only, never merged): the round trip of every caret offset on an
+/// Arabic line, so the log says exactly which offsets come back wrong and by how much.
+#[test]
+fn diag_rtl_tap_round_trip() {
+    let s = MobileSession::new();
+    let path = word_file_rtl("سعر 2026 دولار للجرام\nصفحة أخرى", "DiagArabic.docx");
+    let id = s.open(path, None).unwrap().id;
+    let mut table = String::from("k | caret x,y | paragraph -> offset\n");
+    for k in 0..=23u32 {
+        s.word_set_caret_offset(id, k).unwrap();
+        let c = s.word_caret(id).unwrap();
+        let p = s.word_paragraph_at(id, c.page, c.x, c.top + c.height / 2.0).unwrap().unwrap();
+        table.push_str(&format!("{k:2} | {:8.2},{:8.2} | {:?} -> {}\n", c.x, c.top + c.height / 2.0, p.text, p.offset));
+    }
+    panic!("{table}");
+}
