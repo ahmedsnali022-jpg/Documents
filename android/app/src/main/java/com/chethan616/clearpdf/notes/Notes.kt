@@ -53,6 +53,12 @@ data class Note(
     /** The folder it is kept in (#192: a [Folder]'s id), or "" when it lies on the desk. */
     val folder: String = "",
     val archived: List<CheckItem> = emptyList(),
+    /** Each line's own colour, size and alignment, keyed by its line number (see [NoteLine]). */
+    val lines: Map<Int, NoteLine> = emptyMap(),
+    /** The marks the note's lines carry: none, numbers from [numberStart], or bullets. */
+    val numbers: NoteNumbers = NoteNumbers.Off,
+    /** The number the first numbered line takes. */
+    val numberStart: Int = 1,
 ) {
     fun archiveCompleted(): Note = copy(
         items = items.filterNot { it.done },
@@ -275,6 +281,9 @@ internal fun Note.toJson() = JSONObject().apply {
     if (thought != 0L) put("thought", thought)
     if (map.isNotEmpty()) put("map", map)
     if (folder.isNotEmpty()) put("folder", folder)
+    if (lines.isNotEmpty()) put("lines", JSONObject().apply { lines.forEach { (line, look) -> put(line.toString(), look.toJson()) } })
+    if (numbers != NoteNumbers.Off) put("numbers", numbers.name)
+    if (numberStart != 1) put("numberStart", numberStart)
 }
 
 private fun List<CheckItem>.toItemArray() = JSONArray().also { array ->
@@ -315,6 +324,14 @@ internal fun JSONObject.toNote(): Note {
         thought = optLong("thought"),
         map = optString("map"),
         folder = optString("folder"),
+        lines = optJSONObject("lines")?.let { rows ->
+            rows.keys().asSequence().mapNotNull { key ->
+                val line = key.toIntOrNull() ?: return@mapNotNull null
+                runCatching { line to rows.getJSONObject(key).toNoteLine() }.getOrNull()
+            }.toMap()
+        }.orEmpty(),
+        numbers = runCatching { NoteNumbers.valueOf(optString("numbers")) }.getOrDefault(NoteNumbers.Off),
+        numberStart = optInt("numberStart", 1),
     )
 }
 

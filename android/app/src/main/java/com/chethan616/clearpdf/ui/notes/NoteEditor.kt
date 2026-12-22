@@ -69,6 +69,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.ParagraphStyle
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
@@ -82,13 +83,24 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.chethan616.clearpdf.R
 import com.chethan616.clearpdf.notes.CheckItem
 import com.chethan616.clearpdf.notes.Note
+import com.chethan616.clearpdf.notes.NoteAlign
 import com.chethan616.clearpdf.notes.NoteKind
+import com.chethan616.clearpdf.notes.NoteLine
+import com.chethan616.clearpdf.notes.NoteNumbers
 import com.chethan616.clearpdf.notes.checkItem
+import com.chethan616.clearpdf.notes.noteBoldAt
+import com.chethan616.clearpdf.notes.noteBoldRanges
+import com.chethan616.clearpdf.notes.noteLineIndex
+import com.chethan616.clearpdf.notes.noteLineRtl
+import com.chethan616.clearpdf.notes.shiftNoteLines
+import com.chethan616.clearpdf.notes.toggleNoteBold
 import com.chethan616.clearpdf.ui.AppViewModel
 import com.chethan616.clearpdf.ui.LucideIcons
 import com.chethan616.clearpdf.ui.WebLinkPreview
@@ -130,6 +142,11 @@ fun NoteEditor(vm: AppViewModel, id: String) {
     val c = clear
     var title by remember(id) { mutableStateOf(TextFieldValue(note.title)) }
     var body by remember(id) { mutableStateOf(TextFieldValue(note.body)) }
+    // each line's own look, and the marks the lines carry: kept beside the words, not in them
+    var lines by remember(id) { mutableStateOf(note.lines) }
+    var numbers by remember(id) { mutableStateOf(note.numbers) }
+    var numberStart by remember(id) { mutableStateOf(note.numberStart) }
+    var formatOpen by remember(id) { mutableStateOf(false) }
     // the note drawn as a mind map, over the whole screen
     var mindMap by remember(id) { mutableStateOf(false) }
     if (mindMap) com.chethan616.clearpdf.ui.glass.GlassOverlay { MindMapScreen(vm, title.text, body.text) { mindMap = false } }
@@ -161,9 +178,11 @@ fun NoteEditor(vm: AppViewModel, id: String) {
 
     fun commit() {
         val n = vm.notes.get(id) ?: return
-        if (n.title != title.text || n.body != body.text) vm.notes.put(n.copy(title = title.text, body = body.text))
+        if (n.title != title.text || n.body != body.text || n.lines != lines || n.numbers != numbers || n.numberStart != numberStart) {
+            vm.notes.put(n.copy(title = title.text, body = body.text, lines = lines, numbers = numbers, numberStart = numberStart))
+        }
     }
-    LaunchedEffect(title.text, body.text) { commit() }
+    LaunchedEffect(title.text, body.text, lines, numbers, numberStart) { commit() }
     LaunchedEffect(id) { if (note.isEmpty) runCatching { titleFocus.requestFocus() } }
 
     Box(Modifier.fillMaxSize()) {
@@ -277,12 +296,12 @@ fun NoteEditor(vm: AppViewModel, id: String) {
                         shadow = legibleShadow(c),
                     )
                     val linkColor = if (c.clean) c.tone(Tone.Paper).accent else Candy.Sky
-                    val linked = remember(id, body.text, bodyFocused, c.ink, linkColor) {
+                    val linked = remember(id, body.text, bodyFocused, c.ink, linkColor, lines, numbers, numberStart) {
                         val links = if (bodyFocused) emptyList() else noteWebLinks(body.text)
                         if (links.isEmpty()) null else {
                             // the drawn text has the Markdown marks taken out, so a link's place is
                             // mapped through the same transformation the field draws with
-                            val tr = MarkdownLite(c.ink).filter(AnnotatedString(body.text))
+                            val tr = MarkdownLite(c.ink, lines, numbers, numberStart).filter(AnnotatedString(body.text))
                             buildAnnotatedString {
                                 append(tr.text)
                                 for ((range, url) in links) {
@@ -296,10 +315,17 @@ fun NoteEditor(vm: AppViewModel, id: String) {
                         }
                     }
                     BasicTextField(
-                        body, { body = continueNoteList(body, it) },
+                        body,
+                        { v ->
+                            val was = body.text
+                            val next = continueNoteList(body, v)
+                            // a line keeps its own look as the words move under it
+                            if (next.text != was) lines = shiftNoteLines(lines, was, next.text)
+                            body = next
+                        },
                         textStyle = style,
                         cursorBrush = SolidColor(Candy.Sky),
-                        visualTransformation = MarkdownLite(c.ink),
+                        visualTransformation = MarkdownLite(c.ink, lines, numbers, numberStart),
                         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                         modifier = Modifier.fillMaxWidth().heightIn(min = 220.dp).onFocusChanged { bodyFocused = it.isFocused }.focusRequester(bodyFocus),
                         decorationBox = { inner ->
@@ -372,13 +398,40 @@ fun NoteEditor(vm: AppViewModel, id: String) {
                     }
                 }
             } else {
-                ToolButton(LucideIcons.Bold, stringResource(R.string.notes_bold), stringResource(R.string.notes_bold), primary = true) { body = toggleBold(body) }
-                ToolButton(LucideIcons.Heading, stringResource(R.string.notes_heading), stringResource(R.string.notes_heading)) { body = toggleHeading(body) }
+                // B shows what the words at the caret are, not a button that always looks pressed
+                val boldAt = noteBoldAt(body.text, body.selection.min)
+                ToolButton(LucideIcons.Bold, stringResource(R.string.notes_bold), stringResource(R.string.notes_bold), on = boldAt) {
+                    val (text, caret) = toggleNoteBold(body.text, body.selection.min until body.selection.max)
+                    body = TextFieldValue(text, TextRange(caret.first.coerceIn(0, text.length)))
+                }
+                ToolButton(LucideIcons.ALargeSmall, stringResource(R.string.note_bar_format), stringResource(R.string.note_bar_format)) { formatOpen = true }
                 ToolButton(LucideIcons.Network, stringResource(R.string.mindmap_title), stringResource(R.string.note_bar_map)) { mindMap = true }
             }
             ToolButton(LucideIcons.Camera, stringResource(R.string.notes_take_photo), stringResource(R.string.note_bar_photo)) { commit(); vm.takeNotePhoto() }
             ToolButton(LucideIcons.ImagePlus, stringResource(R.string.notes_add_photo), stringResource(R.string.note_bar_add)) { commit(); vm.pickNotePhoto() }
         }
+    }
+
+    if (formatOpen) {
+        val at = noteLineIndex(body.text, body.selection.min)
+        val line = lines[at] ?: NoteLine()
+        val lineText = body.text.split('\n').getOrNull(at).orEmpty()
+        NoteFormatSheet(
+            look = line,
+            numbers = numbers,
+            numberStart = numberStart,
+            heading = lineText.trimStart().startsWith("# "),
+            onDismiss = { formatOpen = false },
+            onLine = { next ->
+                lines = lines.toMutableMap().apply { if (next.blank) remove(at) else put(at, next) }
+            },
+            onAll = { next ->
+                val count = body.text.count { it == '\n' } + 1
+                lines = if (next.blank) emptyMap() else (0 until count).associateWith { next }
+            },
+            onNumbers = { marks, start -> numbers = marks; numberStart = start },
+            onHeading = { body = toggleHeading(body) },
+        )
     }
 
     if (menu) {
@@ -513,9 +566,9 @@ private fun ItemRow(item: CheckItem, focus: Boolean, onChange: (String) -> Unit,
  * a bare B and T left him asking what they did.
  */
 @Composable
-private fun ToolButton(icon: ImageVector, label: String, caption: String = "", primary: Boolean = false, onClick: () -> Unit) {
+private fun ToolButton(icon: ImageVector, label: String, caption: String = "", primary: Boolean = false, on: Boolean = false, onClick: () -> Unit) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-    if (primary) {
+    if (primary || on) {
         Box(
             Modifier.size(56.dp).pressable(onClick, pressedScale = 0.86f).clip(CircleShape).background(Color.White).semantics { contentDescription = label },
             contentAlignment = Alignment.Center,
@@ -536,23 +589,32 @@ private fun ToolButton(icon: ImageVector, label: String, caption: String = "", p
  * drawn at all: `**bold**` reads as bold, `*italic*` as italic, a heading's `#` goes and its line is
  * set larger and heavier, and a "- " line starts with a bullet instead of the dash. He wrote Markdown
  * to get the formatting, not to read the symbols.
+ *
+ * Each line also takes its own look ([lines]: colour, size, alignment), its own way round from its
+ * first strong letter (an Arabic line runs right to left and sits on the right without being told),
+ * and the marks its note carries ([numbers]) drawn in front of it without becoming part of the text.
  */
-private class MarkdownLite(private val ink: Color) : VisualTransformation {
+private class MarkdownLite(
+    private val ink: Color,
+    private val lines: Map<Int, NoteLine> = emptyMap(),
+    private val numbers: NoteNumbers = NoteNumbers.Off,
+    private val numberStart: Int = 1,
+) : VisualTransformation {
     override fun filter(text: AnnotatedString): TransformedText {
         val s = text.text
         val hidden = BooleanArray(s.length)
         val swapped = HashMap<Int, Char>()
         val styles = ArrayList<Triple<Int, Int, SpanStyle>>()
+        val paragraphs = ArrayList<Triple<Int, Int, ParagraphStyle>>()
         fun hide(a: Int, b: Int) {
             for (i in a until b) if (i in hidden.indices) hidden[i] = true
         }
         fun lineEnd(after: Int): Int = s.indexOf('\n', after).let { if (it < 0) s.length else it }
 
-        Regex("""\*\*(.+?)\*\*""").findAll(s).forEach { m ->
-            styles += Triple(m.range.first + 2, m.range.last - 1, SpanStyle(fontWeight = FontWeight.Bold))
-            hide(m.range.first, m.range.first + 2)
-            hide(m.range.last - 1, m.range.last + 1)
-        }
+        // bold: a pair on one line, or a mark left open at one line's end and closed at another's,
+        // and the marks themselves never show
+        noteBoldRanges(s).forEach { r -> styles += Triple(r.first, r.last + 1, SpanStyle(fontWeight = FontWeight.Bold)) }
+        Regex("""\*\*""").findAll(s).forEach { m -> hide(m.range.first, m.range.last + 1) }
         Regex("""(?<![*\w])\*(?!\*)([^*\n]+?)\*(?!\*)""").findAll(s).forEach { m ->
             styles += Triple(m.range.first + 1, m.range.last, SpanStyle(fontStyle = androidx.compose.ui.text.font.FontStyle.Italic))
             hide(m.range.first, m.range.first + 1)
@@ -575,13 +637,57 @@ private class MarkdownLite(private val ink: Color) : VisualTransformation {
             val size = when (level) { 1 -> 26f; 2 -> 22f; 3 -> 20f; else -> 18.5f }
             styles += Triple(m.range.last + 1, lineEnd(m.range.last + 1), SpanStyle(fontWeight = FontWeight.ExtraBold, fontSize = size.sp, color = ink))
         }
+
+        // each line's own look, its way round and its alignment, and the marks in front of it
+        val prefixes = HashMap<Int, String>()
+        var lineNo = 0
+        var start = 0
+        while (start <= s.length) {
+            val end = lineEnd(start)
+            val line = s.substring(start, end)
+            val own = lines[lineNo]
+            if (own != null && (own.colour != null || own.size != null)) {
+                styles += Triple(
+                    start, end,
+                    SpanStyle(
+                        color = own.colour?.let { Color(it) } ?: Color.Unspecified,
+                        fontSize = own.size?.sp ?: TextUnit.Unspecified,
+                    ),
+                )
+            }
+            if (end > start) {
+                val rtl = own?.rtl ?: noteLineRtl(line)
+                val align = when (own?.align) {
+                    NoteAlign.Right -> androidx.compose.ui.text.style.TextAlign.Right
+                    NoteAlign.Centre -> androidx.compose.ui.text.style.TextAlign.Center
+                    NoteAlign.Left -> androidx.compose.ui.text.style.TextAlign.Left
+                    null -> androidx.compose.ui.text.style.TextAlign.Start
+                }
+                paragraphs += Triple(start, end, ParagraphStyle(textAlign = align, textDirection = if (rtl == true) TextDirection.Rtl else TextDirection.Ltr))
+            }
+            if (numbers != NoteNumbers.Off && line.isNotBlank()) {
+                prefixes[start] = if (numbers == NoteNumbers.Numbers) "${numberStart + prefixes.size}. " else "\u2022 "
+            }
+            lineNo++
+            start = end + 1
+        }
         // a bullet's dash becomes a dot; the character count stays, so the caret keeps its place
-        Regex("""(?m)^[-*+] """).findAll(s).forEach { m -> swapped[m.range.first] = '\u2022' }
+        Regex("""(?m)^[-*+] """).findAll(s).forEach { m -> if (!prefixes.containsKey(m.range.first)) swapped[m.range.first] = '\u2022' }
 
         val origToNew = IntArray(s.length + 1)
         val newToOrig = ArrayList<Int>(s.length + 1)
+        // where each marked line starts once its marks are drawn in front of it
+        val markedStarts = HashMap<Int, Int>()
         val out = StringBuilder(s.length)
         for (i in s.indices) {
+            val prefix = prefixes[i]
+            if (prefix != null) {
+                markedStarts[i] = out.length
+                for (ch in prefix) {
+                    out.append(ch)
+                    newToOrig.add(i)
+                }
+            }
             origToNew[i] = out.length
             if (!hidden[i]) {
                 out.append(swapped[i] ?: s[i])
@@ -597,6 +703,11 @@ private class MarkdownLite(private val ink: Color) : VisualTransformation {
                 val to = origToNew[b.coerceIn(0, s.length)]
                 if (to > from) addStyle(st, from, to)
             }
+            for ((a, b, para) in paragraphs) {
+                val from = markedStarts[a] ?: origToNew[a.coerceIn(0, s.length)]
+                val to = origToNew[b.coerceIn(0, s.length)]
+                if (to > from) addStyle(para, from, to)
+            }
         }
         val mapping = object : OffsetMapping {
             override fun originalToTransformed(offset: Int): Int = origToNew[offset.coerceIn(0, s.length)]
@@ -604,19 +715,6 @@ private class MarkdownLite(private val ink: Color) : VisualTransformation {
         }
         return TransformedText(shown, mapping)
     }
-}
-
-/** Wrap the selection in `**` (or unwrap it); with nothing selected, start bold at the cursor. */
-private fun toggleBold(v: TextFieldValue): TextFieldValue {
-    val s = v.text
-    val a = v.selection.min
-    val b = v.selection.max
-    if (a >= 2 && b + 2 <= s.length && s.substring(a - 2, a) == "**" && s.substring(b, b + 2) == "**") {
-        val t = s.removeRange(b, b + 2).removeRange(a - 2, a)
-        return TextFieldValue(t, TextRange(a - 2, b - 2))
-    }
-    val t = s.substring(0, a) + "**" + s.substring(a, b) + "**" + s.substring(b)
-    return TextFieldValue(t, TextRange(a + 2, b + 2))
 }
 
 /** Make the cursor's line a heading, or a heading plain again. */

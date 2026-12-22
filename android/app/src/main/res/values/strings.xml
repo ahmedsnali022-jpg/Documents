@@ -2200,4 +2200,42 @@
     <string name="confirm_flatten">Flatten everything drawn on the pages (signatures, marks, highlights) into the page itself? After this they cannot be moved or removed.</string>
     <string name="msg_flattened">Flattened into the page</string>
     <string name="files_error_engine">That did not work. The file may be damaged, or need something this app cannot do yet.</string>
+
+    <!-- A note's line: its own colour, size, alignment and marks -->
+    <string name="note_bar_format">Format</string>
+    <string name="note_format_title">Line</string>
+    <string name="note_format_body">Colour, size, alignment and marks for the line you are in, or for the whole note.</string>
+    <string name="note_format_this_line">This line</string>
+    <string name="note_format_whole">Whole note</string>
+    <string name="note_format_colour">Colour</string>
+    <string name="note_format_size">Size</string>
+    <string name="note_format_align">Alignment</string>
+    <string name="note_format_marks">Line marks</string>
+    <string name="note_format_style">Style</string>
+    <string name="note_format_ink">Ink</string>
+    <string name="note_format_reset">Reset this line</string>
+    <string name="note_format_auto">Automatic</string>
+    <string name="note_format_right">Right</string>
+    <string name="note_format_centre">Centre</string>
+    <string name="note_format_left">Left</string>
+    <string name="note_format_rtl">Right to left</string>
+    <string name="note_format_ltr">Left to right</string>
+    <string name="note_format_none">None</string>
+    <string name="note_format_numbers">1, 2, 3</string>
+    <string name="note_format_bullets">Bullets</string>
+    <string name="note_format_start">Start at %1$d</string>
+    <string name="note_format_body_text">Body text</string>
+    <string name="note_format_heading">Heading</string>
+    <string name="note_format_size_small">Small</string>
+    <string name="note_format_size_normal">Normal</string>
+    <string name="note_format_size_large">Large</string>
+    <string name="note_format_size_bigger">Bigger</string>
+    <string name="note_colour_red">Red</string>
+    <string name="note_colour_orange">Orange</string>
+    <string name="note_colour_yellow">Yellow</string>
+    <string name="note_colour_green">Green</string>
+    <string name="note_colour_teal">Teal</string>
+    <string name="note_colour_blue">Blue</string>
+    <string name="note_colour_violet">Violet</string>
+    <string name="note_colour_pink">Pink</string>
 </resources>
