@@ -1471,8 +1471,7 @@ fn photos_combined_into_a_pdf_show_their_pictures() {
         if let Some(size) = size {
             args["page_size"] = serde_json::json!(size);
         }
-        let made: serde_json::Value =
-            serde_json::from_str(&s.execute("doc_create_multiple".into(), args.to_string()).unwrap()).unwrap();
+        let made: serde_json::Value = serde_json::from_str(&s.execute("doc_create_multiple".into(), args.to_string()).unwrap()).unwrap();
         let doc = made["document"]["doc"].as_u64().unwrap_or_else(|| panic!("no document opened at {size:?}: {made}"));
         for page in 0..2u32 {
             let img = s.render_page(doc, page, 1.0, None).unwrap();
