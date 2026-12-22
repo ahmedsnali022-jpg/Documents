@@ -53,6 +53,11 @@ jobs:
         working-directory: engine
         run: cargo test -p artefact-mobile --locked
 
+      # every document tool the app offers, run on a real PDF and checked by opening what it made
+      - name: Tool audit
+        working-directory: engine
+        run: cargo test -p pdfcraft-automation --test audit_tools --locked
+
   app:
     name: App (Android)
     runs-on: ubuntu-24.04
