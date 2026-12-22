@@ -1557,9 +1557,7 @@ fn trim_and_crop_move_the_page_box_and_the_saved_file_keeps_it() {
         (p.width, p.height)
     };
     // Trim measures first, then applies; the box shrinks to the text plus the level's margin.
-    let preview = s
-        .execute("page_trim".into(), format!(r#"{{"doc": {doc}, "pages": [1], "level": "medium", "apply": false}}"#))
-        .unwrap();
+    let preview = s.execute("page_trim".into(), format!(r#"{{"doc": {doc}, "pages": [1], "level": "medium", "apply": false}}"#)).unwrap();
     assert!(!preview.contains("\"applied\""), "a preview applied the trim: {preview}");
     assert!(preview.contains("rects"), "a preview reported no rects: {preview}");
     let out = s.execute("page_trim".into(), format!(r#"{{"doc": {doc}, "pages": [1], "level": "medium"}}"#)).unwrap();
@@ -1586,17 +1584,12 @@ fn trim_and_crop_move_the_page_box_and_the_saved_file_keeps_it() {
         let p = &again.document(d2).unwrap().pages[0];
         (p.width, p.height)
     };
-    again
-        .execute("page_set_box".into(), format!(r#"{{"doc": {d2}, "pages": [1], "rect_fractions": [0.1, 0.1, 0.9, 0.9]}}"#))
-        .unwrap();
+    again.execute("page_set_box".into(), format!(r#"{{"doc": {d2}, "pages": [1], "rect_fractions": [0.1, 0.1, 0.9, 0.9]}}"#)).unwrap();
     let (cw2, ch2) = {
         let p = &again.document(d2).unwrap().pages[0];
         (p.width, p.height)
     };
-    assert!(
-        (cw2 - cw * 0.8).abs() < 1.0 && (ch2 - ch * 0.8).abs() < 1.0,
-        "the crop box is wrong: {cw}x{ch} -> {cw2}x{ch2}"
-    );
+    assert!((cw2 - cw * 0.8).abs() < 1.0 && (ch2 - ch * 0.8).abs() < 1.0, "the crop box is wrong: {cw}x{ch} -> {cw2}x{ch2}");
     let cropped = scratch().join("cropped.pdf");
     again.execute("doc_save".into(), format!(r#"{{"doc": {d2}, "path": "{}"}}"#, cropped.to_string_lossy())).unwrap();
     let third = MobileSession::new();
@@ -1638,9 +1631,17 @@ fn every_tool_the_app_offers_runs_on_a_real_document() {
     check("page_trim", r#""pages": [1], "level": "medium", "#, Some("\"applied\":true"));
     check("page_set_box", r#""pages": [1], "rect_fractions": [0.1, 0.1, 0.9, 0.9], "#, Some("\"page_sizes\""));
     check("page_resize", r#""page_size": "A4", "orientation": "landscape", "#, None);
-    check("doc_watermark", r##""text": "DRAFT", "opacity": 0.25, "rotation": 45.0, "behind": true, "replace": true, "font_size": 48.0, "color": "#888888", "##, None);
+    check(
+        "doc_watermark",
+        r##""text": "DRAFT", "opacity": 0.25, "rotation": 45.0, "behind": true, "replace": true, "font_size": 48.0, "color": "#888888", "##,
+        None,
+    );
     check("doc_header_footer", r#""footer_center": "<<1>>", "replace": true, "#, None);
-    check("page_add_text", r##""pages": [1], "at": [72.0, 72.0], "width": 200.0, "text": "Added text", "font": "helvetica", "size": 12.0, "color": "#000000", "##, None);
+    check(
+        "page_add_text",
+        r##""pages": [1], "at": [72.0, 72.0], "width": 200.0, "text": "Added text", "font": "helvetica", "size": 12.0, "color": "#000000", "##,
+        None,
+    );
     let image_args = format!(r#""pages": [1], "path": "{}", "rect": [100.0, 100.0, 300.0, 300.0], "#, png.to_string_lossy());
     check("page_add_image", &image_args, None);
     // the three that write a file: the output is the file, so it is checked on disk
@@ -1687,8 +1688,7 @@ fn every_tool_the_app_offers_runs_on_a_real_document() {
     let locked = out_dir.join("locked.pdf");
     let protect = (|| -> Result<(), String> {
         let doc = s.open(src.clone(), None).map_err(|e| format!("doc_protect: open failed: {e:?}"))?.id;
-        s.execute("doc_protect".into(), format!(r#"{{"doc": {doc}, "open_password": "secret123"}}"#))
-            .map_err(|e| format!("doc_protect: {e:?}"))?;
+        s.execute("doc_protect".into(), format!(r#"{{"doc": {doc}, "open_password": "secret123"}}"#)).map_err(|e| format!("doc_protect: {e:?}"))?;
         s.execute("doc_save".into(), format!(r#"{{"doc": {doc}, "path": "{}", "full": true}}"#, locked.to_string_lossy()))
             .map_err(|e| format!("doc_protect: save failed: {e:?}"))?;
         let probe = MobileSession::new();

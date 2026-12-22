@@ -3138,8 +3138,8 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
      * where the type is set larger than the body, bold lines kept bold, a rule between pages.
      */
     fun exportMarkdown(doc: OpenDocument) = job(text(R.string.msg_busy_exporting_to, "MD")) { eng ->
-        // a tool call a page: a long document stops at the first hundred pages rather than crawling
-        val pages = doc.pageCount.coerceAtMost(100)
+        // a tool call a page: every page, so a long document is never cut short without saying so
+        val pages = doc.pageCount
         val listed = ArrayList<org.json.JSONArray>(pages)
         val seen = HashMap<Float, Int>()
         for (p in 1..pages) {
