@@ -1,6 +1,8 @@
 package com.chethan616.clearpdf.ui
 
 import android.app.ActivityManager
+import com.chethan616.clearpdf.notes.insertBlock
+import com.chethan616.clearpdf.notes.withBodyBlocks
 import com.chethan616.clearpdf.ui.home.HomeShortcut
 import com.chethan616.clearpdf.ui.home.FileTool
 import com.chethan616.clearpdf.ui.viewer.FillElement
@@ -3252,9 +3254,9 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         val out = tempFile(format)
         val name = com.chethan616.clearpdf.notes.NoteExport.fileName(note, format)
         when (format) {
-            "docx" -> withContext(Dispatchers.IO) { out.writeBytes(com.chethan616.clearpdf.notes.NoteExport.docx(note)) }
-            "pdf" -> withContext(Dispatchers.IO) { com.chethan616.clearpdf.notes.NoteExportPdf.write(note, out) }
-            else -> withContext(Dispatchers.IO) { out.writeText(com.chethan616.clearpdf.notes.NoteExport.text(note)) }
+            "docx" -> withContext(Dispatchers.IO) { out.writeBytes(com.chethan616.clearpdf.notes.NoteExport.docx(note.withBodyBlocks())) }
+            "pdf" -> withContext(Dispatchers.IO) { com.chethan616.clearpdf.notes.NoteExportPdf.write(note.withBodyBlocks(), out) }
+            else -> withContext(Dispatchers.IO) { out.writeText(com.chethan616.clearpdf.notes.NoteExport.text(note.withBodyBlocks())) }
         }
         val mime = when (format) {
             "docx" -> "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
@@ -4226,6 +4228,18 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
 
     /** A picture for the open note: from the photo picker, or the camera. */
     val notePhotoPicks = Channel<Unit>(Channel.CONFLATED)
+
+    /** The line the caret is on in the open note: a picture, a sticker or a voice note goes there. */
+    var noteCaretLine by mutableStateOf(0)
+
+    /** Put [name]'s block on the line he is writing on, with an empty line under it to go on in. */
+    private fun addNoteBlock(id: String, name: String) {
+        val n = notes.get(id) ?: return
+        val next = n.insertBlock("![]($name)", noteCaretLine)
+        notes.put(next)
+        // the caret moves to the empty line under the block, so the next thing goes below it
+        noteCaretLine = (noteCaretLine + 2).coerceIn(0, next.body.count { it == '\n' })
+    }
     val noteCameraShots = Channel<File>(Channel.CONFLATED)
     private var noteShot: File? = null
 
@@ -4399,7 +4413,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         uri ?: return
         viewModelScope.launch {
             val name = notes.importImage(uri) ?: return@launch tell(text(R.string.common_file_unreadable))
-            notes.get(id)?.let { notes.put(it.copy(images = it.images + name)) }
+            addNoteBlock(id, name)
         }
     }
 
@@ -4411,7 +4425,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             f.delete()
             return
         }
-        notes.get(id)?.let { notes.put(it.copy(images = it.images + f.name)) }
+        addNoteBlock(id, f.name)
     }
 
     // ---- Home, Files, Search -----------------------------------------------------------------

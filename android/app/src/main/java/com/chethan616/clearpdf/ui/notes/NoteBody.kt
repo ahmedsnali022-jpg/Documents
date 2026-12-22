@@ -1,11 +1,15 @@
 package com.chethan616.clearpdf.ui.notes
 
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import com.chethan616.clearpdf.ui.glass.pressable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
@@ -46,9 +50,12 @@ import androidx.compose.ui.unit.sp
 import com.chethan616.clearpdf.notes.NoteAlign
 import com.chethan616.clearpdf.notes.NoteLine
 import com.chethan616.clearpdf.notes.NoteNumbers
+import com.chethan616.clearpdf.notes.noteBlockName
 import com.chethan616.clearpdf.notes.noteLineRtl
+import com.chethan616.clearpdf.ui.home.NoteImage
 import com.chethan616.clearpdf.ui.noteWebLinks
 import com.chethan616.clearpdf.ui.theme.Candy
+import com.chethan616.clearpdf.ui.glass.RoundedRectangle
 import com.chethan616.clearpdf.ui.theme.clear
 
 /**
@@ -73,6 +80,7 @@ internal fun NoteBody(
     onText: (String) -> Unit,
     onCaret: (line: Int, offset: Int) -> Unit,
     onLink: (String) -> Unit,
+    onImage: (String) -> Unit = {},
     modifier: Modifier = Modifier,
     trailing: (@Composable () -> Unit)? = null,
 ) {
@@ -118,9 +126,11 @@ internal fun NoteBody(
         emit()
     }
 
-    /** Backspace at the start of a line joins it to the line before, as one paragraph would. */
+    /** Backspace at the start of a line joins it to the line before, as one paragraph would; a
+     *  picture's line is not words, so the line under it does not swallow it. */
     fun joinUp(i: Int) {
         if (i == 0) return
+        if (noteBlockName(fields[i - 1].text) != null) return
         val before = fields[i - 1].text
         val next = fields.toMutableList()
         next[i - 1] = TextFieldValue(before + fields[i].text, TextRange(before.length))
@@ -166,6 +176,17 @@ internal fun NoteBody(
                 },
             )
             val marked = numbers != NoteNumbers.Off && value.text.isNotBlank()
+            val block = noteBlockName(value.text)
+            if (block != null) {
+                // a picture in the middle of the note: it stays on its own line, and the words go on under it
+                Box(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+                    NoteImage(
+                        block,
+                        Modifier.size(230.dp, 180.dp).clip(RoundedRectangle(18.dp)).pressable({ onImage(block) }, pressedScale = 0.97f),
+                    )
+                }
+                return@forEachIndexed
+            }
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
                 if (marked) {
                     Text(

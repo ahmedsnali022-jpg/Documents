@@ -101,6 +101,7 @@ import com.chethan616.clearpdf.notes.noteLineIndex
 import com.chethan616.clearpdf.notes.noteLineRtl
 import com.chethan616.clearpdf.notes.shiftNoteLines
 import com.chethan616.clearpdf.notes.toggleNoteBold
+import com.chethan616.clearpdf.notes.withBodyBlocks
 import com.chethan616.clearpdf.ui.AppViewModel
 import com.chethan616.clearpdf.ui.LucideIcons
 import com.chethan616.clearpdf.ui.WebLinkPreview
@@ -330,8 +331,11 @@ fun NoteEditor(vm: AppViewModel, id: String) {
                             val start = body.text.split('\n').take(line).sumOf { it.length + 1 }
                             val at = (start + offset).coerceIn(0, body.text.length)
                             if (body.selection.start != at) body = body.copy(selection = TextRange(at))
+                            // a picture added now goes on the line he is writing on, not at the end
+                            vm.noteCaretLine = line
                         },
                         onLink = { preview = it },
+                        onImage = { name -> vm.editingPhoto = id to name },
                         modifier = Modifier.fillMaxWidth().heightIn(min = 220.dp),
                         trailing = if (reading) {
                             {
@@ -753,12 +757,13 @@ private fun toggleHeading(v: TextFieldValue): TextFieldValue {
 
 /** A note to the share sheet as plain text. */
 private fun share(vm: AppViewModel, n: Note) {
+    val plain = n.withBodyBlocks()
     val text = buildString {
-        if (n.title.isNotBlank()) appendLine(n.title).appendLine()
-        if (n.kind == NoteKind.List) n.items.filter { it.text.isNotBlank() }.forEach { appendLine((if (it.done) "☑ " else "☐ ") + it.text) }
-        else append(n.body.replace("**", ""))
+        if (plain.title.isNotBlank()) appendLine(plain.title).appendLine()
+        if (plain.kind == NoteKind.List) plain.items.filter { it.text.isNotBlank() }.forEach { appendLine((if (it.done) "☑ " else "☐ ") + it.text) }
+        else append(plain.body.replace("**", ""))
     }.trim()
-    val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text).putExtra(Intent.EXTRA_SUBJECT, n.title)
+    val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text).putExtra(Intent.EXTRA_SUBJECT, plain.title)
     vm.intents.trySend(Intent.createChooser(send, null))
 }
 
