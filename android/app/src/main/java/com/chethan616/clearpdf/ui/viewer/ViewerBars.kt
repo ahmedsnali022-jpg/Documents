@@ -145,6 +145,9 @@ fun ViewerTopBar(
     tabCount: Int,
     onTabs: (() -> Unit)?,
 ) {
+    // The bar is the app's own surface, not glass: no page, no text of the document, shows through
+    // it or through anything on it.
+    Box(Modifier.fillMaxWidth().height(TopBarHeight).background(clear.solidPanel)) {
     Row(
         Modifier.fillMaxWidth().height(TopBarHeight).padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -153,17 +156,17 @@ fun ViewerTopBar(
         if (toolActive && doneIsCheck) {
             GlassCircle(onClick = onBack, tint = Candy.Sky, label = stringResource(R.string.common_done)) { GlassIcon(LucideIcons.Check, null, Modifier.size(18.dp)) }
         } else {
-            com.chethan616.clearpdf.ui.glass.GlassBackButton(onBack)
+            com.chethan616.clearpdf.ui.glass.SolidCircle(onClick = onBack, label = stringResource(R.string.common_back)) {
+                GlassIcon(LucideIcons.ChevronLeft, null, Modifier.size(22.dp))
+            }
         }
         var titleAnchor by remember { mutableStateOf(Rect.Zero) }
-        GlassPill(
+        com.chethan616.clearpdf.ui.glass.SolidPill(
             onClick = { if (minOf(contentAlpha, besideMenu) > 0.5f) onTitle(titleAnchor) },
             modifier = Modifier.weight(1f).onGloballyPositioned { titleAnchor = it.boundsInWindow() }
                 .graphicsLayer { alpha = minOf(contentAlpha, besideMenu).coerceIn(0f, 1f) },
             height = 48.dp,
             horizontalPadding = 16.dp,
-            // the name is text, and nothing with text on it lets the page through: an opaque pill
-            surface = clear.solidPanel,
         ) {
             val ink = LocalGlassInk.current
             if (toolTitle != null) Box(Modifier.size(9.dp).clip(CircleShape).background(Candy.Sky))
@@ -182,10 +185,10 @@ fun ViewerTopBar(
         }
         if (toolActive) {
             if (canUndo || canRedo) {
-                if (canUndo) GlassCircle(onClick = onUndo, label = stringResource(R.string.common_undo)) {
+                if (canUndo) com.chethan616.clearpdf.ui.glass.SolidCircle(onClick = onUndo, label = stringResource(R.string.common_undo)) {
                     GlassIcon(LucideIcons.Undo2, null, Modifier.size(20.dp))
                 }
-                if (canRedo) GlassCircle(onClick = onRedo, label = stringResource(R.string.common_redo)) {
+                if (canRedo) com.chethan616.clearpdf.ui.glass.SolidCircle(onClick = onRedo, label = stringResource(R.string.common_redo)) {
                     GlassIcon(LucideIcons.Redo2, null, Modifier.size(20.dp))
                 }
             }
@@ -196,7 +199,7 @@ fun ViewerTopBar(
                 enabled = minOf(contentAlpha, besideMenu) > 0.5f,
             )
             val ready = { minOf(contentAlpha, besideMenu) > 0.5f }
-            GlassCircle(
+            com.chethan616.clearpdf.ui.glass.SolidCircle(
                 onClick = { if (ready()) (onOpen ?: onShare)() },
                 modifier = Modifier.graphicsLayer { alpha = minOf(contentAlpha, besideMenu).coerceIn(0f, 1f) },
                 onLongClick = if (onOpen != null) ({ if (ready()) onShare() }) else null,
@@ -205,7 +208,7 @@ fun ViewerTopBar(
                 GlassIcon(if (onOpen != null) LucideIcons.FolderOpen else LucideIcons.Share2, null, Modifier.size(19.dp))
             }
             var moreAnchor by remember { mutableStateOf(Rect.Zero) }
-            GlassCircle(
+            com.chethan616.clearpdf.ui.glass.SolidCircle(
                 onClick = { if (contentAlpha > 0.5f) onMore(moreAnchor) },
                 label = stringResource(R.string.common_more_options),
                 modifier = Modifier.onGloballyPositioned { moreAnchor = it.boundsInWindow() }
@@ -213,7 +216,7 @@ fun ViewerTopBar(
             ) {
                 GlassIcon(LucideIcons.Ellipsis, null, Modifier.size(21.dp))
             }
-            if (onTabs != null) GlassCircle(
+            if (onTabs != null) com.chethan616.clearpdf.ui.glass.SolidCircle(
                 onClick = { if (ready()) onTabs() },
                 label = stringResource(R.string.pdf_tabs),
                 modifier = Modifier.graphicsLayer { alpha = minOf(contentAlpha, besideMenu) },
@@ -226,6 +229,7 @@ fun ViewerTopBar(
                 }
             }
         }
+    }
     }
 }
 
@@ -273,7 +277,7 @@ fun UndoMenuButton(
 ) {
     var open by remember { mutableStateOf(false) }
     var anchor by remember { mutableStateOf(Rect.Zero) }
-    GlassCircle(
+    com.chethan616.clearpdf.ui.glass.SolidCircle(
         onClick = { if (enabled && (canUndo || canRedo)) open = true },
         modifier = modifier.onGloballyPositioned { anchor = it.boundsInWindow() },
         label = stringResource(R.string.viewer_undo_or_redo),

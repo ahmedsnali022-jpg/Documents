@@ -3019,9 +3019,11 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
      * shape [token] names, starting at [start]. Re-applying replaces the numbers rather than
      * stacking a second set, as Acrobat's Update does.
      */
-    fun numberPages(doc: OpenDocument, token: String, place: String, start: Int, size: Double, color: String) {
+    fun numberPages(doc: OpenDocument, token: String, place: String, start: Int, from: Int, size: Double, color: String) {
+        val first = from.coerceIn(1, maxOf(1, doc.pageCount))
+        val stamped = (first..maxOf(first, doc.pageCount)).toList()
         val args = mutableMapOf<String, Any?>(
-            "start_number" to start, "replace" to true, place to token,
+            "start_number" to start, "replace" to true, place to token, "pages" to stamped,
             // the reader chooses how big the number is and what colour it takes
             "font_size" to size, "color" to color,
         )

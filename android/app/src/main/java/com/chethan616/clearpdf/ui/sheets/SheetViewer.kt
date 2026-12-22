@@ -68,6 +68,7 @@ import com.chethan616.clearpdf.ui.LucideIcons
 import com.chethan616.clearpdf.ui.OpenDocument
 import com.chethan616.clearpdf.ui.glass.GlassChip
 import com.chethan616.clearpdf.ui.glass.GlassCircle
+import com.chethan616.clearpdf.ui.glass.SolidCircle
 import com.chethan616.clearpdf.ui.glass.GlassIcon
 import com.chethan616.clearpdf.ui.glass.GlassLoader
 import com.chethan616.clearpdf.ui.glass.LocalBackdrop
@@ -841,14 +842,14 @@ fun SheetViewer(vm: AppViewModel, doc: OpenDocument) {
             Column(Modifier.fillMaxWidth().align(Alignment.TopCenter).graphicsLayer { translationY = -(1f - barsIn) * size.height; alpha = barsIn }) {
                 Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
                 Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    GlassCircle(onClick = { vm.closeDocument() }, label = stringResource(R.string.common_back)) { GlassIcon(LucideIcons.ChevronLeft, null, Modifier.size(22.dp)) }
+                    SolidCircle(onClick = { vm.closeDocument() }, label = stringResource(R.string.common_back)) { GlassIcon(LucideIcons.ChevronLeft, null, Modifier.size(22.dp)) }
                     Spacer(Modifier.size(10.dp))
                     Column(Modifier.weight(1f).then(chrome.modifier).glassBar(edge = chrome.edge, lift = chrome.lift).padding(horizontal = 16.dp, vertical = 6.dp)) {
                         Text(com.chethan616.clearpdf.engine.DocumentTypes.shortTitle(doc.title), style = ClearType.BodyStrong, color = LocalGlassInk.current, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         grid.sheets.getOrNull(grid.current)?.let { Text(it.name + if (doc.info.dirty) " · " + stringResource(R.string.sheet_edited) else "", style = ClearType.Caption, color = LocalGlassInk.current.copy(alpha = 0.62f), maxLines = 1) }
                     }
                     Spacer(Modifier.size(10.dp))
-                    GlassCircle(
+                    SolidCircle(
                         onClick = {
                             searching = !searching
                             if (!searching) {
@@ -863,7 +864,7 @@ fun SheetViewer(vm: AppViewModel, doc: OpenDocument) {
                     }
                     Spacer(Modifier.size(10.dp))
                     var moreRect by remember { mutableStateOf(androidx.compose.ui.geometry.Rect.Zero) }
-                    GlassCircle(
+                    SolidCircle(
                         onClick = { menuAt = moreRect }, label = stringResource(R.string.common_more_options),
                         modifier = Modifier.onGloballyPositioned { moreRect = it.boundsInWindow() },
                     ) { GlassIcon(LucideIcons.MoreHorizontal, null, Modifier.size(20.dp)) }

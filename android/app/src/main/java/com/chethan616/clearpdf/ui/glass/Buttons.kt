@@ -316,7 +316,7 @@ val HeaderButtonSize = 40.dp
 /** The round glass button of a screen's header (Back, More, the desk's menu). */
 @Composable
 fun HeaderGlassButton(onClick: () -> Unit, label: String, modifier: Modifier = Modifier, size: Dp = HeaderButtonSize, content: @Composable () -> Unit) {
-    GlassCircle(onClick = onClick, modifier = modifier, size = size, label = label, ink = clear.ink) { content() }
+    SolidCircle(onClick = onClick, modifier = modifier, size = size, label = label) { content() }
 }
 
 /** Material's rounded arrow_back_ios_new, the old app's Back glyph. */
@@ -399,4 +399,46 @@ fun GlassCircle(
             contentAlignment = Alignment.Center,
         ) { content() }
     }
+}
+
+/**
+ * A round button on a bar that must not let anything through: [GlassCircle]'s size, glyph and tap
+ * feel, drawn on the app's own opaque panel instead of glass. Bars that sit over a page use these,
+ * so a document never shows through a control: nothing with an icon or words on it is translucent.
+ */
+@Composable
+fun SolidCircle(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    size: Dp = HeaderButtonSize,
+    label: String? = null,
+    onLongClick: (() -> Unit)? = null,
+    content: @Composable () -> Unit,
+) {
+    Box(
+        modifier.size(size).clip(CircleShape).background(clear.solidPanel).border(1.dp, clear.ink.copy(alpha = 0.12f), CircleShape)
+            .pressable(onClick, onLongClick)
+            .then(if (label == null) Modifier else Modifier.semantics { contentDescription = label }),
+        contentAlignment = Alignment.Center,
+    ) {
+        CompositionLocalProvider(LocalGlassInk provides clear.ink) { content() }
+    }
+}
+
+/** A capsule on a bar that must stay opaque: [SolidCircle]'s panel, in the bar's own shape. */
+@Composable
+fun SolidPill(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    height: Dp = 48.dp,
+    horizontalPadding: Dp = 16.dp,
+    content: @Composable RowScope.() -> Unit,
+) {
+    Row(
+        modifier.height(height).clip(ChromeCapsule).background(clear.solidPanel).border(1.dp, clear.ink.copy(alpha = 0.12f), ChromeCapsule)
+            .pressable(onClick).padding(horizontal = horizontalPadding),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        content = content,
+    )
 }

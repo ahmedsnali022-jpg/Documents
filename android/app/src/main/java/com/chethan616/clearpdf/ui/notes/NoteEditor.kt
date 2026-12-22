@@ -177,7 +177,7 @@ fun NoteEditor(vm: AppViewModel, id: String) {
                 Column {
                     Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
                     Row(Modifier.fillMaxWidth().padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-                        com.chethan616.clearpdf.ui.glass.GlassBackButton({ vm.closeNote() })
+                        com.chethan616.clearpdf.ui.glass.SolidCircle(onClick = { vm.closeNote() }, label = stringResource(R.string.common_back)) { GlassIcon(LucideIcons.ChevronLeft, null, Modifier.size(22.dp)) }
                         Spacer(Modifier.weight(1f))
                         com.chethan616.clearpdf.ui.glass.HeaderGlassButton(
                             onClick = { lookOpen = true }, label = stringResource(R.string.note_look_title),

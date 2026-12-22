@@ -1666,6 +1666,8 @@
     <string name="copy_choose_different_file">اختر ملفًا آخر لحفظ النسخة.</string>
     <string name="tool_page_numbers">أرقام الصفحات</string>
     <string name="home_about_page_numbers">رقّم كل صفحة، في المكان والشكل اللي تحبه</string>
+    <string name="mark_size_points">الحجم بالنقاط</string>
+    <string name="tools_numbers_from">يبدأ الترقيم من الصفحة</string>
     <string name="mark_size">الحجم</string>
     <string name="mark_colour">اللون</string>
     <string name="mark_small">صغير</string>

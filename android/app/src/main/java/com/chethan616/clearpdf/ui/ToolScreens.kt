@@ -239,7 +239,7 @@ fun OutlinedFileCard(vm: AppViewModel, doc: OpenDocument) {
         thumb = runCatching { withContext(eng.thumbnails) { eng.session.renderPage(doc.id, 0u, scale, null).toBitmap().asImageBitmap() } }.getOrNull()
     }
     Row(
-        Modifier.fillMaxWidth().padding(horizontal = 24.dp).then(com.chethan616.clearpdf.ui.glass.washPanel()).padding(horizontal = 12.dp, vertical = 12.dp),
+        Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, bottom = 12.dp).clip(com.chethan616.clearpdf.ui.glass.RoundedRectangle(20.dp)).background(com.chethan616.clearpdf.ui.theme.clear.solidPanel).border(1.dp, com.chethan616.clearpdf.ui.theme.clear.ink.copy(alpha = 0.12f), com.chethan616.clearpdf.ui.glass.RoundedRectangle(20.dp)).padding(horizontal = 12.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.size(34.dp, 40.dp).background(Color.White)) {
@@ -573,10 +573,12 @@ fun PageNumbersScreen(vm: AppViewModel, doc: OpenDocument) {
     var format by remember { mutableStateOf(0) }
     var place by remember { mutableStateOf(0) }
     var start by remember { mutableStateOf(1) }
-    var size by remember { mutableStateOf(1) }
+    // the page the numbering starts on: a cover, or the first pages, can stay unnumbered
+    var from by remember { mutableStateOf(1) }
+    // the size in points, typed or picked: the shortcuts put their number in the field
+    var sizePts by remember { mutableStateOf("10") }
     var colour by remember { mutableStateOf(1) }
-    // points, as the engine sets them; the number is stamped, not scaled to the page
-    val sizes = listOf(stringResource(R.string.mark_small) to 8.0, stringResource(R.string.mark_normal) to 10.0, stringResource(R.string.mark_large) to 14.0)
+    val sizes = listOf(stringResource(R.string.mark_small) to "8", stringResource(R.string.mark_normal) to "10", stringResource(R.string.mark_large) to "14")
     val colours = listOf(
         stringResource(R.string.mark_black) to "black",
         stringResource(R.string.mark_grey) to "grey",
@@ -597,7 +599,7 @@ fun PageNumbersScreen(vm: AppViewModel, doc: OpenDocument) {
         stringResource(R.string.tools_numbers_top_right) to "header_right",
     )
     ToolPage(stringResource(R.string.tool_page_numbers), { vm.toolScreen = null }, stringResource(R.string.tools_numbers_action), true, {
-        vm.numberPages(doc, formats[format].second, places[place].second, start, sizes[size].second, colours[colour].second)
+        vm.numberPages(doc, formats[format].second, places[place].second, start, from, sizePts.toDoubleOrNull() ?: 10.0, colours[colour].second)
     }) {
         OutlinedFileCard(vm, doc)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
@@ -606,10 +608,24 @@ fun PageNumbersScreen(vm: AppViewModel, doc: OpenDocument) {
             Text(stringResource(R.string.tools_numbers_place), color = c.label, fontSize = 15.sp, modifier = Modifier.padding(start = 24.dp, top = 20.dp, bottom = 4.dp))
             places.forEachIndexed { i, (label, _) -> ToolChoice(place == i, label, null) { place = i } }
             Text(stringResource(R.string.mark_size), color = c.label, fontSize = 15.sp, modifier = Modifier.padding(start = 24.dp, top = 20.dp, bottom = 4.dp))
-            sizes.forEachIndexed { i, (label, _) -> ToolChoice(size == i, label, null) { size = i } }
+            sizes.forEachIndexed { i, (label, points) -> ToolChoice(sizePts == points, label, null) { sizePts = points } }
+            Row(Modifier.padding(start = 56.dp, end = 24.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.mark_size_points), color = c.label, fontSize = 15.sp, modifier = Modifier.weight(1f))
+                PdfField(sizePts, { v -> sizePts = v.filter { it.isDigit() || it == '.' }.take(4) }, "10", modifier = Modifier.width(96.dp))
+            }
             Text(stringResource(R.string.mark_colour), color = c.label, fontSize = 15.sp, modifier = Modifier.padding(start = 24.dp, top = 20.dp, bottom = 4.dp))
             colours.forEachIndexed { i, (label, _) -> ToolChoice(colour == i, label, null) { colour = i } }
-            Text(stringResource(R.string.tools_numbers_start), color = c.label, fontSize = 15.sp, modifier = Modifier.padding(start = 24.dp, top = 20.dp, bottom = 2.dp))
+            Text(stringResource(R.string.tools_numbers_from), color = c.label, fontSize = 15.sp, modifier = Modifier.padding(start = 24.dp, top = 20.dp, bottom = 2.dp))
+            Row(Modifier.padding(start = 56.dp, top = 2.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                com.chethan616.clearpdf.ui.glass.GlassCircle(onClick = { if (from > 1) from-- }, size = 44.dp, label = stringResource(R.string.tools_numbers_fewer)) {
+                    com.chethan616.clearpdf.ui.glass.GlassIcon(LucideIcons.Minus, null, Modifier.size(18.dp))
+                }
+                Text(from.toString(), color = c.label, fontSize = 18.sp, modifier = Modifier.padding(horizontal = 18.dp))
+                com.chethan616.clearpdf.ui.glass.GlassCircle(onClick = { if (from < doc.pageCount) from++ }, size = 44.dp, label = stringResource(R.string.tools_numbers_more)) {
+                    com.chethan616.clearpdf.ui.glass.GlassIcon(LucideIcons.Plus, null, Modifier.size(18.dp))
+                }
+            }
+            Text(stringResource(R.string.tools_numbers_start), color = c.label, fontSize = 15.sp, modifier = Modifier.padding(start = 24.dp, top = 12.dp, bottom = 2.dp))
             Row(Modifier.padding(start = 56.dp, top = 2.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 com.chethan616.clearpdf.ui.glass.GlassCircle(onClick = { if (start > 1) start-- }, size = 44.dp, label = stringResource(R.string.tools_numbers_fewer)) {
                     com.chethan616.clearpdf.ui.glass.GlassIcon(LucideIcons.Minus, null, Modifier.size(18.dp))
@@ -631,10 +647,10 @@ fun PageNumbersScreen(vm: AppViewModel, doc: OpenDocument) {
 fun WatermarkScreen(vm: AppViewModel, doc: OpenDocument) {
     val c = pdfColors
     var words by remember { mutableStateOf("") }
-    var size by remember { mutableStateOf(1) }
+    var sizePts by remember { mutableStateOf("48") }
     var colour by remember { mutableStateOf(0) }
     // points across the page, upright before the 45 degree turn
-    val sizes = listOf(stringResource(R.string.mark_small) to 24.0, stringResource(R.string.mark_normal) to 48.0, stringResource(R.string.mark_large) to 72.0)
+    val sizes = listOf(stringResource(R.string.mark_small) to "24", stringResource(R.string.mark_normal) to "48", stringResource(R.string.mark_large) to "72")
     val colours = listOf(
         stringResource(R.string.mark_grey) to "grey",
         stringResource(R.string.mark_black) to "black",
@@ -643,7 +659,7 @@ fun WatermarkScreen(vm: AppViewModel, doc: OpenDocument) {
     )
     val presets = listOf("DRAFT", "CONFIDENTIAL", "COPY", "SAMPLE")
     ToolPage(stringResource(R.string.tool_watermark), { vm.toolScreen = null }, stringResource(R.string.tools_watermark_action), words.isNotBlank(), {
-        vm.watermark(doc, words.trim(), sizes[size].second, colours[colour].second)
+        vm.watermark(doc, words.trim(), sizePts.toDoubleOrNull() ?: 48.0, colours[colour].second)
     }) {
         OutlinedFileCard(vm, doc)
         Text(stringResource(R.string.tools_watermark_text), color = c.label, fontSize = 15.sp, modifier = Modifier.padding(start = 24.dp, top = 24.dp, bottom = 8.dp))
@@ -655,7 +671,11 @@ fun WatermarkScreen(vm: AppViewModel, doc: OpenDocument) {
             presets.forEach { p -> GlassTextButton({ words = p }) { Text(p, color = c.label, fontSize = 13.sp) } }
         }
         Text(stringResource(R.string.mark_size), color = c.label, fontSize = 15.sp, modifier = Modifier.padding(start = 24.dp, bottom = 4.dp))
-        sizes.forEachIndexed { i, (label, _) -> ToolChoice(size == i, label, null) { size = i } }
+        sizes.forEachIndexed { i, (label, points) -> ToolChoice(sizePts == points, label, null) { sizePts = points } }
+        Row(Modifier.padding(start = 56.dp, end = 24.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.mark_size_points), color = c.label, fontSize = 15.sp, modifier = Modifier.weight(1f))
+            PdfField(sizePts, { v -> sizePts = v.filter { it.isDigit() || it == '.' }.take(4) }, "48", modifier = Modifier.width(96.dp))
+        }
         Text(stringResource(R.string.mark_colour), color = c.label, fontSize = 15.sp, modifier = Modifier.padding(start = 24.dp, top = 20.dp, bottom = 4.dp))
         colours.forEachIndexed { i, (label, _) -> ToolChoice(colour == i, label, null) { colour = i } }
         Text(stringResource(R.string.tools_watermark_look), color = c.text, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 24.dp))

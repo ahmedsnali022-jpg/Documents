@@ -2115,6 +2115,8 @@
     <string name="welcome_body">Your files in one place: open them, read them, mark them up and keep them.</string>
     <string name="tool_page_numbers">Page numbers</string>
     <string name="home_about_page_numbers">Number every page, where you want the number and in the shape you want it</string>
+    <string name="mark_size_points">Size in points</string>
+    <string name="tools_numbers_from">Numbering starts on page</string>
     <string name="mark_size">Size</string>
     <string name="mark_colour">Colour</string>
     <string name="mark_small">Small</string>
