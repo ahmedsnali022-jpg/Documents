@@ -471,20 +471,24 @@ fun SolidButton(
     enabled: Boolean = true,
     height: Dp = 46.dp,
 ) {
-    val c = com.chethan616.clearpdf.ui.pdfColors
+    // the clear theme is the one every dialog and sheet sits in: its colours only, so a button
+    // composed inside it never asks for a palette that is not provided there
+    val c = clear
+    val quiet = weight == ButtonWeight.Secondary && !fill.isSpecified
     val surface = when {
         fill.isSpecified -> fill
-        weight == ButtonWeight.Primary -> c.accent
+        weight == ButtonWeight.Primary -> Candy.Sky
         weight == ButtonWeight.Destructive -> Candy.Tomato
-        else -> c.surfaceRaised
+        else -> c.ink.copy(alpha = 0.12f).compositeOver(c.solidPanel)
     }
-    val ink = inkOn(surface).let { if (enabled) it else it.copy(alpha = 0.55f) }
+    val base = if (quiet) c.ink else inkOn(surface)
+    val ink = if (enabled) base else base.copy(alpha = 0.55f)
     Box(
         modifier
             .height(height)
             .clip(Capsule)
             .background(surface)
-            .then(if (weight == ButtonWeight.Secondary && !fill.isSpecified) Modifier.border(1.dp, c.divider, Capsule) else Modifier)
+            .then(if (weight == ButtonWeight.Secondary && !fill.isSpecified) Modifier.border(1.dp, c.line, Capsule) else Modifier)
             .pressable(if (enabled) onClick else ({ }), pressedScale = 0.94f)
             .padding(horizontal = 18.dp)
             .semantics { contentDescription = label },
