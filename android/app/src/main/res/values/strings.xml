@@ -2238,4 +2238,20 @@
     <string name="note_colour_blue">Blue</string>
     <string name="note_colour_violet">Violet</string>
     <string name="note_colour_pink">Pink</string>
+
+    <!-- Pages per sheet: several pages laid on one sheet as a new PDF -->
+    <string name="tool_pages_per_sheet">Pages per sheet</string>
+    <string name="tools_pages_per_sheet_action">Make the PDF</string>
+    <string name="tools_pages_per_sheet_count">How many pages on each sheet</string>
+    <string name="tools_pages_per_sheet_paper">Sheet size: %1$s, as in the app\'s page size</string>
+    <string name="tools_pages_per_sheet_preview">One sheet, as it will come out</string>
+    <string name="tools_pages_per_sheet_drawing">Drawing the sheet…</string>
+    <string name="tools_pages_per_sheet_no_preview">No preview</string>
+    <string name="tools_pages_per_sheet_note">Pages go on the sheet left to right, then down, so page 1 is top left. Each page is scaled to fit its place with its shape kept, centred, and nothing is cropped. The PDF is saved to Downloads; this document is left as it is.</string>
+    <string name="msg_busy_pages_per_sheet">Laying the pages on sheets…</string>
+    <string name="msg_pages_per_sheet_saved">The sheets are saved to Downloads</string>
+    <plurals name="tools_pages_per_sheet_n">
+        <item quantity="one">%1$d page per sheet</item>
+        <item quantity="other">%1$d pages per sheet</item>
+    </plurals>
 </resources>

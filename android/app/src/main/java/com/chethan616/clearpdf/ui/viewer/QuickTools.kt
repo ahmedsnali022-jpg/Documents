@@ -104,6 +104,7 @@ enum class QuickTool(
     Protect("protect", R.string.tool_encryption, R.string.tool_encryption, LucideIcons.FileLock2, ToolHues.protect, group = ToolGroup.Security),
     Organize("organize", R.string.toolbar_label_organize, R.string.common_tool_organize, LucideIcons.LayoutGrid, ToolHues.organize, group = ToolGroup.Pages),
     Crop("crop", R.string.toolbar_label_crop, R.string.common_tool_crop, LucideIcons.Crop, ToolHues.crop, group = ToolGroup.Pages),
+    PagesPerSheet("nup", R.string.tool_pages_per_sheet, R.string.tool_pages_per_sheet, LucideIcons.Columns2, ToolHues.organize, group = ToolGroup.Pages),
     Ocr("ocr", R.string.toolbar_label_recognize, R.string.common_tool_recognize_text, LucideIcons.ScanText, ToolHues.ocr, group = ToolGroup.Convert),
     Create("create", R.string.common_tool_create_pdf, R.string.common_tool_create_pdf, LucideIcons.FilePlus2, ToolHues.create, group = ToolGroup.Pages),
     Text("text", R.string.toolbar_label_add_text, R.string.toolbar_tool_text, LucideIcons.Type, ToolHues.text, group = ToolGroup.EditAndMarkUp),
@@ -276,6 +277,7 @@ fun AppViewModel.runQuickTool(doc: OpenDocument, tool: QuickTool) {
             organizing = true
         }
         QuickTool.Crop -> openCrop(doc)
+        QuickTool.PagesPerSheet -> openPagesPerSheet(doc)
         QuickTool.Ocr -> recognizeText(doc)
         QuickTool.Create -> openCreate()
         QuickTool.Scan -> startScan()

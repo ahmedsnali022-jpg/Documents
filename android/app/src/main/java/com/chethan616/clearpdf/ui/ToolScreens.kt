@@ -708,6 +708,51 @@ fun ResizeScreen(vm: AppViewModel, doc: OpenDocument) {
 }
 
 /**
+ * Pages per sheet: 1, 2, 4, 6 or 9 of the document's pages laid on one sheet of the app's own page
+ * size, in reading order (page 1 top left), each page scaled to fit its cell with its shape kept and
+ * centred, a thin line between the cells. The first sheet is drawn before anything is saved.
+ */
+@Composable
+fun PagesPerSheetScreen(vm: AppViewModel, doc: OpenDocument) {
+    val c = pdfColors
+    var perSheet by remember { mutableStateOf(2) }
+    val choices = listOf(1, 2, 4, 6, 9)
+    var sheet by remember { mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null) }
+    var drawing by remember { mutableStateOf(false) }
+    LaunchedEffect(perSheet, vm.pdfPageSize) {
+        drawing = true
+        sheet = null
+        vm.nupPreview(doc, perSheet, vm.pdfPageSize) { sheet = it; drawing = false }
+    }
+    ToolPage(stringResource(R.string.tool_pages_per_sheet), { vm.toolScreen = null }, stringResource(R.string.tools_pages_per_sheet_action), true, {
+        vm.pagesPerSheet(doc, perSheet, vm.pdfPageSize)
+    }) {
+        OutlinedFileCard(vm, doc)
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+            Text(stringResource(R.string.tools_pages_per_sheet_count), color = c.label, fontSize = 15.sp, modifier = Modifier.padding(start = 24.dp, top = 20.dp, bottom = 4.dp))
+            choices.forEach { n ->
+                ToolChoice(perSheet == n, pluralStringResource(R.plurals.tools_pages_per_sheet_n, n, n), null) { perSheet = n }
+            }
+            Text(stringResource(R.string.tools_pages_per_sheet_paper, vm.pdfPageSize), color = c.label, fontSize = 15.sp, modifier = Modifier.padding(start = 24.dp, top = 20.dp, bottom = 8.dp))
+            // the sheet as it will come out
+            Box(
+                Modifier.fillMaxWidth().padding(horizontal = 24.dp).heightIn(min = 180.dp, max = 340.dp)
+                    .background(c.surfaceRaised, RoundedCornerShape(16.dp)),
+                contentAlignment = Alignment.Center,
+            ) {
+                val picture = sheet
+                when {
+                    picture != null -> Image(picture, stringResource(R.string.tools_pages_per_sheet_preview), Modifier.fillMaxWidth().padding(10.dp), contentScale = ContentScale.Fit)
+                    drawing -> Text(stringResource(R.string.tools_pages_per_sheet_drawing), color = c.text, fontSize = 13.sp)
+                    else -> Text(stringResource(R.string.tools_pages_per_sheet_no_preview), color = c.text, fontSize = 13.sp)
+                }
+            }
+            Text(stringResource(R.string.tools_pages_per_sheet_note), color = c.text, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp))
+        }
+    }
+}
+
+/**
  * Create PDF's first page: where the files come from (the photos, or any file through the
  * system's picker), and a scan to make a new one. Choosing closes this page.
  */
@@ -775,6 +820,7 @@ fun ToolScreenHost(vm: AppViewModel, screen: ToolScreen) {
         is ToolScreen.PageNumbers -> PageNumbersScreen(vm, screen.doc)
         is ToolScreen.Watermark -> WatermarkScreen(vm, screen.doc)
         is ToolScreen.Resize -> ResizeScreen(vm, screen.doc)
+        is ToolScreen.PagesPerSheet -> PagesPerSheetScreen(vm, screen.doc)
         is ToolScreen.Compare -> CompareScreen(vm, screen.doc)
         ToolScreen.Codes -> GlassToolBackground { com.chethan616.clearpdf.ui.qr.CodeToolkit(vm) }
         ToolScreen.Scan -> ScanScreen(vm)

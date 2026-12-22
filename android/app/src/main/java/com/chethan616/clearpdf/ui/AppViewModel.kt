@@ -1627,6 +1627,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     fun openPageNumbers(doc: OpenDocument) { toolScreen = ToolScreen.PageNumbers(doc) }
     fun openWatermark(doc: OpenDocument) { toolScreen = ToolScreen.Watermark(doc) }
     fun openResize(doc: OpenDocument) { toolScreen = ToolScreen.Resize(doc) }
+    fun openPagesPerSheet(doc: OpenDocument) { toolScreen = ToolScreen.PagesPerSheet(doc) }
     fun openCompare(doc: OpenDocument) {
         compareDoc = doc
         compareOther = null
@@ -3051,6 +3052,73 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         runTool(doc, "page_resize", args) {
             toolScreen = null
             tell(text(R.string.msg_resized))
+        }
+    }
+
+    /**
+     * A picture of one sheet laid out as [perSheet] pages on [paper], before anything is saved: the
+     * imposition itself writes a one-sheet PDF to the cache, and its first page is drawn.
+     */
+    fun nupPreview(doc: OpenDocument, perSheet: Int, paper: String, onReady: (androidx.compose.ui.graphics.ImageBitmap?) -> Unit) {
+        val eng = engine ?: return onReady(null)
+        viewModelScope.launch {
+            val picture = runCatching {
+                withContext(Dispatchers.IO) {
+                    val dir = File(getApplication<Application>().cacheDir, "nup-preview").apply { mkdirs() }
+                    val out = File(dir, "sheet.pdf")
+                    val last = minOf(perSheet, doc.pageCount).coerceAtLeast(1)
+                    eng.tool(
+                        "doc_print",
+                        mapOf(
+                            "doc" to doc.id, "layout" to "multiple", "per_sheet" to perSheet,
+                            "order" to "horizontal", "border" to true, "auto_rotate" to false,
+                            "paper" to paper, "orientation" to "auto",
+                            "pages" to if (last == 1) "1" else "1-$last",
+                            "path" to out.absolutePath,
+                        ),
+                    )
+                    withContext(eng.thumbnails) { com.chethan616.clearpdf.core.fileThumbnail(out.absolutePath, 900u).toBitmap().asImageBitmap() }
+                }
+            }.getOrNull()
+            onReady(picture)
+        }
+    }
+
+    /**
+     * Pages per sheet: every [perSheet] pages laid on one sheet of [paper], left to right and top to
+     * bottom so page 1 is top left, each page scaled to fit its cell with its shape kept and centred,
+     * a thin line between the cells. The sheets are a new PDF; the document itself is untouched.
+     */
+    fun pagesPerSheet(doc: OpenDocument, perSheet: Int, paper: String, share: Boolean = false) {
+        if (!doc.info.allowsPrinting) {
+            tell(text(R.string.msg_print_disabled))
+            return
+        }
+        job(text(R.string.msg_busy_pages_per_sheet)) { eng ->
+            val dir = File(getApplication<Application>().cacheDir, "nup-${System.nanoTime()}").apply { mkdirs() }
+            try {
+                val out = File(dir, "sheets.pdf")
+                eng.tool(
+                    "doc_print",
+                    mapOf(
+                        "doc" to doc.id, "layout" to "multiple", "per_sheet" to perSheet,
+                        "order" to "horizontal", "border" to true, "auto_rotate" to false,
+                        "paper" to paper, "orientation" to "auto",
+                        "path" to out.absolutePath,
+                    ),
+                )
+                val name = "${doc.title.removeSuffix(".pdf")}-${perSheet}-per-sheet.pdf"
+                toolScreen = null
+                if (share) {
+                    val uris = withContext(Dispatchers.IO) { files.shareableAll(listOf(out to name)) }
+                    intents.trySend(Intent.createChooser(sendIntent(uris, "application/pdf"), null))
+                } else {
+                    withContext(Dispatchers.IO) { files.saveToDownloads(out, name) }
+                    tell(text(R.string.msg_pages_per_sheet_saved))
+                }
+            } finally {
+                if (!share) dir.deleteRecursively()
+            }
         }
     }
 
