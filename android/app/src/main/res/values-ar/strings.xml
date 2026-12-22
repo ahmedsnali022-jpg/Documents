@@ -1658,6 +1658,15 @@
     <string name="copy_choose_different_file">اختر ملفًا آخر لحفظ النسخة.</string>
     <string name="tool_page_numbers">أرقام الصفحات</string>
     <string name="home_about_page_numbers">رقّم كل صفحة، في المكان والشكل اللي تحبه</string>
+    <string name="mark_size">الحجم</string>
+    <string name="mark_colour">اللون</string>
+    <string name="mark_small">صغير</string>
+    <string name="mark_normal">عادي</string>
+    <string name="mark_large">كبير</string>
+    <string name="mark_black">أسود</string>
+    <string name="mark_grey">رمادي</string>
+    <string name="mark_blue">أزرق</string>
+    <string name="mark_red">أحمر</string>
     <string name="tools_numbers_action">إضافة الأرقام</string>
     <string name="tools_numbers_format">شكل الرقم</string>
     <string name="tools_numbers_plain">1</string>

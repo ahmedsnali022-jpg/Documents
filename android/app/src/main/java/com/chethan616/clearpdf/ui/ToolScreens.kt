@@ -573,6 +573,16 @@ fun PageNumbersScreen(vm: AppViewModel, doc: OpenDocument) {
     var format by remember { mutableStateOf(0) }
     var place by remember { mutableStateOf(0) }
     var start by remember { mutableStateOf(1) }
+    var size by remember { mutableStateOf(1) }
+    var colour by remember { mutableStateOf(1) }
+    // points, as the engine sets them; the number is stamped, not scaled to the page
+    val sizes = listOf(stringResource(R.string.mark_small) to 8.0, stringResource(R.string.mark_normal) to 10.0, stringResource(R.string.mark_large) to 14.0)
+    val colours = listOf(
+        stringResource(R.string.mark_black) to "black",
+        stringResource(R.string.mark_grey) to "grey",
+        stringResource(R.string.mark_blue) to "blue",
+        stringResource(R.string.mark_red) to "red",
+    )
     // the engine's tokens: <<1>> is the page's number, <<n>> the page count
     val formats = listOf(
         stringResource(R.string.tools_numbers_plain) to "<<1>>",
@@ -587,7 +597,7 @@ fun PageNumbersScreen(vm: AppViewModel, doc: OpenDocument) {
         stringResource(R.string.tools_numbers_top_right) to "header_right",
     )
     ToolPage(stringResource(R.string.tool_page_numbers), { vm.toolScreen = null }, stringResource(R.string.tools_numbers_action), true, {
-        vm.numberPages(doc, formats[format].second, places[place].second, start)
+        vm.numberPages(doc, formats[format].second, places[place].second, start, sizes[size].second, colours[colour].second)
     }) {
         OutlinedFileCard(vm, doc)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
@@ -595,6 +605,10 @@ fun PageNumbersScreen(vm: AppViewModel, doc: OpenDocument) {
             formats.forEachIndexed { i, (label, _) -> ToolChoice(format == i, label, null) { format = i } }
             Text(stringResource(R.string.tools_numbers_place), color = c.label, fontSize = 15.sp, modifier = Modifier.padding(start = 24.dp, top = 20.dp, bottom = 4.dp))
             places.forEachIndexed { i, (label, _) -> ToolChoice(place == i, label, null) { place = i } }
+            Text(stringResource(R.string.mark_size), color = c.label, fontSize = 15.sp, modifier = Modifier.padding(start = 24.dp, top = 20.dp, bottom = 4.dp))
+            sizes.forEachIndexed { i, (label, _) -> ToolChoice(size == i, label, null) { size = i } }
+            Text(stringResource(R.string.mark_colour), color = c.label, fontSize = 15.sp, modifier = Modifier.padding(start = 24.dp, top = 20.dp, bottom = 4.dp))
+            colours.forEachIndexed { i, (label, _) -> ToolChoice(colour == i, label, null) { colour = i } }
             Text(stringResource(R.string.tools_numbers_start), color = c.label, fontSize = 15.sp, modifier = Modifier.padding(start = 24.dp, top = 20.dp, bottom = 2.dp))
             Row(Modifier.padding(start = 56.dp, top = 2.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 com.chethan616.clearpdf.ui.glass.GlassCircle(onClick = { if (start > 1) start-- }, size = 44.dp, label = stringResource(R.string.tools_numbers_fewer)) {
@@ -617,9 +631,19 @@ fun PageNumbersScreen(vm: AppViewModel, doc: OpenDocument) {
 fun WatermarkScreen(vm: AppViewModel, doc: OpenDocument) {
     val c = pdfColors
     var words by remember { mutableStateOf("") }
+    var size by remember { mutableStateOf(1) }
+    var colour by remember { mutableStateOf(0) }
+    // points across the page, upright before the 45 degree turn
+    val sizes = listOf(stringResource(R.string.mark_small) to 24.0, stringResource(R.string.mark_normal) to 48.0, stringResource(R.string.mark_large) to 72.0)
+    val colours = listOf(
+        stringResource(R.string.mark_grey) to "grey",
+        stringResource(R.string.mark_black) to "black",
+        stringResource(R.string.mark_blue) to "blue",
+        stringResource(R.string.mark_red) to "red",
+    )
     val presets = listOf("DRAFT", "CONFIDENTIAL", "COPY", "SAMPLE")
     ToolPage(stringResource(R.string.tool_watermark), { vm.toolScreen = null }, stringResource(R.string.tools_watermark_action), words.isNotBlank(), {
-        vm.watermark(doc, words.trim())
+        vm.watermark(doc, words.trim(), sizes[size].second, colours[colour].second)
     }) {
         OutlinedFileCard(vm, doc)
         Text(stringResource(R.string.tools_watermark_text), color = c.label, fontSize = 15.sp, modifier = Modifier.padding(start = 24.dp, top = 24.dp, bottom = 8.dp))
@@ -630,6 +654,10 @@ fun WatermarkScreen(vm: AppViewModel, doc: OpenDocument) {
         ) {
             presets.forEach { p -> GlassTextButton({ words = p }) { Text(p, color = c.label, fontSize = 13.sp) } }
         }
+        Text(stringResource(R.string.mark_size), color = c.label, fontSize = 15.sp, modifier = Modifier.padding(start = 24.dp, bottom = 4.dp))
+        sizes.forEachIndexed { i, (label, _) -> ToolChoice(size == i, label, null) { size = i } }
+        Text(stringResource(R.string.mark_colour), color = c.label, fontSize = 15.sp, modifier = Modifier.padding(start = 24.dp, top = 20.dp, bottom = 4.dp))
+        colours.forEachIndexed { i, (label, _) -> ToolChoice(colour == i, label, null) { colour = i } }
         Text(stringResource(R.string.tools_watermark_look), color = c.text, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 24.dp))
     }
 }

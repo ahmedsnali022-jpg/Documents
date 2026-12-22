@@ -3019,8 +3019,12 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
      * shape [token] names, starting at [start]. Re-applying replaces the numbers rather than
      * stacking a second set, as Acrobat's Update does.
      */
-    fun numberPages(doc: OpenDocument, token: String, place: String, start: Int) {
-        val args = mutableMapOf<String, Any?>("start_number" to start, "replace" to true, place to token)
+    fun numberPages(doc: OpenDocument, token: String, place: String, start: Int, size: Double, color: String) {
+        val args = mutableMapOf<String, Any?>(
+            "start_number" to start, "replace" to true, place to token,
+            // the reader chooses how big the number is and what colour it takes
+            "font_size" to size, "color" to color,
+        )
         runTool(doc, "doc_header_footer", args) {
             toolScreen = null
             tell(text(R.string.msg_pages_numbered))
@@ -3028,8 +3032,11 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     }
 
     /** A diagonal watermark across every page, faint enough to read the page through. */
-    fun watermark(doc: OpenDocument, words: String) {
-        val args = mapOf<String, Any?>("text" to words, "opacity" to 0.25, "rotation" to 45.0, "behind" to true, "replace" to true)
+    fun watermark(doc: OpenDocument, words: String, size: Double, color: String) {
+        val args = mapOf<String, Any?>(
+            "text" to words, "opacity" to 0.25, "rotation" to 45.0, "behind" to true, "replace" to true,
+            "font_size" to size, "color" to color,
+        )
         runTool(doc, "doc_watermark", args) {
             toolScreen = null
             tell(text(R.string.msg_watermarked))

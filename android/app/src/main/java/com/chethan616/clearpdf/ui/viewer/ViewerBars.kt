@@ -162,11 +162,16 @@ fun ViewerTopBar(
                 .graphicsLayer { alpha = minOf(contentAlpha, besideMenu).coerceIn(0f, 1f) },
             height = 48.dp,
             horizontalPadding = 16.dp,
+            // the name is text, and nothing with text on it lets the page through: an opaque pill
+            surface = clear.solidPanel,
         ) {
             val ink = LocalGlassInk.current
             if (toolTitle != null) Box(Modifier.size(9.dp).clip(CircleShape).background(Candy.Sky))
             Column(Modifier.weight(1f)) {
-                Text(toolTitle ?: title, style = ClearType.Title.copy(fontSize = 15.5.sp, lineHeight = 19.sp), color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(
+                    toolTitle ?: com.chethan616.clearpdf.engine.DocumentTypes.shortTitle(title),
+                    style = ClearType.Title.copy(fontSize = 15.5.sp, lineHeight = 19.sp), color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                )
                 if (subtitle != null && toolTitle == null) Text(subtitle, style = ClearType.Caption, color = ink.copy(alpha = 0.72f), maxLines = 1)
             }
             if (onSearch != null && !toolActive) {

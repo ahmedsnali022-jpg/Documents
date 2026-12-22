@@ -120,6 +120,23 @@ object DocumentTypes {
     fun title(name: String): String =
         if (keepsExtension(name)) name.substringBeforeLast('.') else name.removeSuffix(".pdf").removeSuffix(".PDF")
 
+    /**
+     * A name that fits a bar: the middle goes first, so a hash-named file (`e2a4e4a4b1…docx`) still
+     * shows where it starts and what it is (`e2a4…c9.docx`). Short names come back untouched.
+     */
+    fun shortTitle(name: String, max: Int = 26): String {
+        val clean = name.trim()
+        if (clean.length <= max || max < 7) return clean
+        val dot = clean.lastIndexOf('.')
+        val ext = if (dot > 0 && clean.length - dot <= 6) clean.substring(dot) else ""
+        val stem = if (ext.isEmpty()) clean else clean.substring(0, dot)
+        val room = max - ext.length - 1
+        if (room < 4) return clean.take(max - 1) + "…"
+        val head = (room + 1) / 2
+        val tail = room - head
+        return stem.take(head) + "…" + stem.takeLast(tail) + ext
+    }
+
     /** The type to hand another app a file named [name] as. */
     fun mimeOf(name: String): String = when (extension(name)) {
         "docx" -> WORD[0]

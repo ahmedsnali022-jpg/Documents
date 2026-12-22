@@ -2107,6 +2107,15 @@
     <string name="welcome_body">Your files in one place: open them, read them, mark them up and keep them.</string>
     <string name="tool_page_numbers">Page numbers</string>
     <string name="home_about_page_numbers">Number every page, where you want the number and in the shape you want it</string>
+    <string name="mark_size">Size</string>
+    <string name="mark_colour">Colour</string>
+    <string name="mark_small">Small</string>
+    <string name="mark_normal">Normal</string>
+    <string name="mark_large">Large</string>
+    <string name="mark_black">Black</string>
+    <string name="mark_grey">Grey</string>
+    <string name="mark_blue">Blue</string>
+    <string name="mark_red">Red</string>
     <string name="tools_numbers_action">Add numbers</string>
     <string name="tools_numbers_format">What the number says</string>
     <string name="tools_numbers_plain">1</string>

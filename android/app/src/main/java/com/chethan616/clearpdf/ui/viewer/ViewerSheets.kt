@@ -246,15 +246,7 @@ fun ViewSettingsSheet(vm: AppViewModel, doc: OpenDocument) {
                     vm.openReadingMode(doc)
                 }
             }
-            // where the bars sit: beside the page, never over it, or floating over it
-            Text(
-                stringResource(R.string.sheet_toolbars), style = ClearType.Label, color = clear.inkSoft,
-                modifier = Modifier.padding(start = 24.dp, top = 12.dp, bottom = 6.dp),
-            )
-            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                LayoutChoice(LucideIcons.BarsBesidePage, stringResource(R.string.sheet_bars_beside), !vm.barsOverPage) { vm.updateBarsOverPage(false) }
-                LayoutChoice(LucideIcons.Layers, stringResource(R.string.sheet_bars_over), vm.barsOverPage) { vm.updateBarsOverPage(true) }
-            }
+            // the bars sit beside the page, never over it: no choice to make, so no row for it
             Spacer(Modifier.height(6.dp))
             SheetSection {
                 // Keep this sheet mounted while the page inversion changes so the switch's touch
