@@ -147,6 +147,8 @@ fun NoteEditor(vm: AppViewModel, id: String) {
     var numbers by remember(id) { mutableStateOf(note.numbers) }
     var numberStart by remember(id) { mutableStateOf(note.numberStart) }
     var formatOpen by remember(id) { mutableStateOf(false) }
+    // what the Format sheet is about to do, shown on the note while he chooses and kept only on Apply
+    var formatDraft by remember(id) { mutableStateOf<NoteFormatDraft?>(null) }
     // the note drawn as a mind map, over the whole screen
     var mindMap by remember(id) { mutableStateOf(false) }
     if (mindMap) com.chethan616.clearpdf.ui.glass.GlassOverlay { MindMapScreen(vm, title.text, body.text) { mindMap = false } }
@@ -301,9 +303,17 @@ fun NoteEditor(vm: AppViewModel, id: String) {
                     val linkColor = if (c.clean) c.tone(Tone.Paper).accent else Candy.Sky
                     NoteBody(
                         text = body.text,
-                        lines = lines,
-                        numbers = numbers,
-                        numberStart = numberStart,
+                        lines = formatDraft?.let { draft ->
+                            if (draft.whole) {
+                                val count = body.text.count { it == '\n' } + 1
+                                if (draft.line.blank) emptyMap() else (0 until count).associateWith { draft.line }
+                            } else {
+                                val at = noteLineIndex(body.text, body.selection.min)
+                                if (draft.line.blank) lines - at else lines + (at to draft.line)
+                            }
+                        } ?: lines,
+                        numbers = formatDraft?.numbers ?: numbers,
+                        numberStart = formatDraft?.numberStart ?: numberStart,
                         style = style,
                         hint = stringResource(R.string.notes_body_hint),
                         linkColour = linkColor,
@@ -403,21 +413,30 @@ fun NoteEditor(vm: AppViewModel, id: String) {
         val at = noteLineIndex(body.text, body.selection.min)
         val line = lines[at] ?: NoteLine()
         val lineText = body.text.split('\n').getOrNull(at).orEmpty()
+        val isHeading = lineText.trimStart().startsWith("# ")
+        /** What the note looks like with [d] in force, for the line at the caret or for every line. */
+        fun withDraft(d: NoteFormatDraft): Map<Int, NoteLine> {
+            if (d.whole) {
+                val count = body.text.count { it == '\n' } + 1
+                return if (d.line.blank) emptyMap() else (0 until count).associateWith { d.line }
+            }
+            return if (d.line.blank) lines - at else lines + (at to d.line)
+        }
         NoteFormatSheet(
             look = line,
             numbers = numbers,
             numberStart = numberStart,
-            heading = lineText.trimStart().startsWith("# "),
-            onDismiss = { formatOpen = false },
-            onLine = { next ->
-                lines = lines.toMutableMap().apply { if (next.blank) remove(at) else put(at, next) }
+            heading = isHeading,
+            onPreview = { formatDraft = it },
+            onApply = { draft ->
+                lines = withDraft(draft)
+                numbers = draft.numbers
+                numberStart = draft.numberStart
+                if (draft.heading != isHeading) body = toggleHeading(body)
+                formatDraft = null
+                formatOpen = false
             },
-            onAll = { next ->
-                val count = body.text.count { it == '\n' } + 1
-                lines = if (next.blank) emptyMap() else (0 until count).associateWith { next }
-            },
-            onNumbers = { marks, start -> numbers = marks; numberStart = start },
-            onHeading = { body = toggleHeading(body) },
+            onCancel = { formatDraft = null; formatOpen = false },
         )
     }
 

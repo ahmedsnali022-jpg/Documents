@@ -2214,6 +2214,7 @@
     <string name="note_format_style">Style</string>
     <string name="note_format_ink">Ink</string>
     <string name="note_format_reset">Reset this line</string>
+    <string name="note_format_apply">Apply</string>
     <string name="note_format_auto">Automatic</string>
     <string name="note_format_right">Right</string>
     <string name="note_format_centre">Centre</string>

@@ -701,12 +701,14 @@ internal fun NameSheet(vm: AppViewModel, n: Note, onDismiss: () -> Unit) {
             )
             Spacer(Modifier.height(16.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                GlassPill(onClick = onDismiss, modifier = Modifier.weight(1f), height = 50.dp) {
-                    Text(stringResource(R.string.common_cancel), style = ClearType.BodyStrong, color = c.ink, maxLines = 1)
-                }
-                GlassPill(onClick = { save() }, tint = Candy.Grape, modifier = Modifier.weight(1f), height = 50.dp) {
-                    Text(stringResource(R.string.common_save), style = ClearType.BodyStrong, color = Color.White, maxLines = 1)
-                }
+                com.chethan616.clearpdf.ui.glass.SolidButton(
+                    stringResource(R.string.common_cancel), onDismiss, Modifier.weight(1f),
+                    weight = com.chethan616.clearpdf.ui.glass.ButtonWeight.Secondary, height = 50.dp,
+                )
+                com.chethan616.clearpdf.ui.glass.SolidButton(
+                    stringResource(R.string.common_save), { save() }, Modifier.weight(1f),
+                    weight = com.chethan616.clearpdf.ui.glass.ButtonWeight.Primary, fill = Candy.Grape, height = 50.dp,
+                )
             }
         }
     }

@@ -417,5 +417,11 @@ private fun FolderIconSheet(vm: AppViewModel, folder: Folder, onPicture: () -> U
                 }
             },
         )
+        // a way out that is on the sheet, not only a tap outside it
+        com.chethan616.clearpdf.ui.glass.SolidButton(
+            stringResource(R.string.common_cancel), { vm.folderIconFor = null },
+            Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
+            weight = com.chethan616.clearpdf.ui.glass.ButtonWeight.Secondary,
+        )
     }
 }

@@ -33,7 +33,9 @@ import com.chethan616.clearpdf.notes.NoteAlign
 import com.chethan616.clearpdf.notes.NoteLine
 import com.chethan616.clearpdf.notes.NoteLineSizes
 import com.chethan616.clearpdf.notes.NoteNumbers
+import com.chethan616.clearpdf.ui.glass.ButtonWeight
 import com.chethan616.clearpdf.ui.glass.GlassSheet
+import com.chethan616.clearpdf.ui.glass.SolidButton
 import com.chethan616.clearpdf.ui.theme.Candy
 import com.chethan616.clearpdf.ui.theme.ClearType
 import com.chethan616.clearpdf.ui.theme.clear
@@ -51,10 +53,19 @@ private val LineColours = listOf(
     Candy.Bubblegum to R.string.note_colour_pink,
 )
 
+/** What the sheet is about to do: the look for a line (or the whole note), its marks, and whether it is a heading. */
+internal data class NoteFormatDraft(
+    val line: NoteLine = NoteLine(),
+    val whole: Boolean = false,
+    val numbers: NoteNumbers = NoteNumbers.Off,
+    val numberStart: Int = 1,
+    val heading: Boolean = false,
+)
+
 /**
  * The line's own look in a small sheet: its colour, its size, where it sits, the marks in front of
- * the lines, and whether it is a heading. Everything is saved as it is made, on the line the caret
- * is in, or on every line of the note when he says so.
+ * the lines, and whether it is a heading. Nothing is kept until Apply: Cancel closes the sheet with
+ * the note as it was, and a way out is always on the sheet rather than a tap on the page.
  */
 @Composable
 internal fun NoteFormatSheet(
@@ -62,31 +73,35 @@ internal fun NoteFormatSheet(
     numbers: NoteNumbers,
     numberStart: Int,
     heading: Boolean,
-    onDismiss: () -> Unit,
-    onLine: (NoteLine) -> Unit,
-    onAll: (NoteLine) -> Unit,
-    onNumbers: (NoteNumbers, Int) -> Unit,
-    onHeading: () -> Unit,
+    onPreview: (NoteFormatDraft) -> Unit,
+    onApply: (NoteFormatDraft) -> Unit,
+    onCancel: () -> Unit,
 ) {
     val c = clear
-    var whole by remember { mutableStateOf(false) }
-    fun apply(next: NoteLine) = if (whole) onAll(next) else onLine(next)
-    GlassSheet(onDismiss = onDismiss, title = stringResource(R.string.note_format_title), subtitle = stringResource(R.string.note_format_body)) {
+    var draft by remember {
+        mutableStateOf(NoteFormatDraft(look, false, numbers, numberStart, heading))
+    }
+    fun choose(next: NoteFormatDraft) {
+        draft = next
+        onPreview(next)
+    }
+    fun apply(next: NoteLine) = choose(draft.copy(line = next))
+    GlassSheet(onDismiss = onCancel, title = stringResource(R.string.note_format_title), subtitle = stringResource(R.string.note_format_body)) {
         Column(Modifier.padding(horizontal = 18.dp, vertical = 4.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FormatChip(stringResource(R.string.note_format_this_line), !whole, Modifier.weight(1f)) { whole = false }
-                FormatChip(stringResource(R.string.note_format_whole), whole, Modifier.weight(1f)) { whole = true }
+                FormatChip(stringResource(R.string.note_format_this_line), !draft.whole, Modifier.weight(1f)) { choose(draft.copy(whole = false)) }
+                FormatChip(stringResource(R.string.note_format_whole), draft.whole, Modifier.weight(1f)) { choose(draft.copy(whole = true)) }
             }
 
             Eyebrow(stringResource(R.string.note_format_colour))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 for ((colour, label) in LineColours) {
-                    val on = if (colour == null) look.colour == null else look.colour == colour.toArgb()
+                    val on = if (colour == null) draft.line.colour == null else draft.line.colour == colour.toArgb()
                     Box(
                         Modifier.size(32.dp)
                             .background(colour ?: c.ink.copy(alpha = 0.55f), CircleShape)
                             .border(if (on) 2.dp else 1.dp, if (on) Candy.Sky else c.line, CircleShape)
-                            .clickable { apply(look.copy(colour = colour?.toArgb())) },
+                            .clickable { apply(draft.line.copy(colour = colour?.toArgb())) },
                         contentAlignment = Alignment.Center,
                     ) {
                         if (on) Text("✓", color = Color.White, fontSize = 15.sp)
@@ -105,53 +120,59 @@ internal fun NoteFormatSheet(
                             else -> R.string.note_format_size_bigger
                         },
                     )
-                    FormatChip(label, look.size == size, Modifier.weight(1f)) { apply(look.copy(size = size)) }
+                    FormatChip(label, draft.line.size == size, Modifier.weight(1f)) { apply(draft.line.copy(size = size)) }
                 }
             }
 
             Eyebrow(stringResource(R.string.note_format_align))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FormatChip(stringResource(R.string.note_format_auto), look.align == null && look.rtl == null, Modifier.weight(1f)) {
-                    apply(look.copy(align = null, rtl = null))
+                FormatChip(stringResource(R.string.note_format_auto), draft.line.align == null && draft.line.rtl == null, Modifier.weight(1f)) {
+                    apply(draft.line.copy(align = null, rtl = null))
                 }
-                FormatChip(stringResource(R.string.note_format_right), look.align == NoteAlign.Right, Modifier.weight(1f)) {
-                    apply(look.copy(align = NoteAlign.Right))
+                FormatChip(stringResource(R.string.note_format_right), draft.line.align == NoteAlign.Right, Modifier.weight(1f)) {
+                    apply(draft.line.copy(align = NoteAlign.Right))
                 }
-                FormatChip(stringResource(R.string.note_format_centre), look.align == NoteAlign.Centre, Modifier.weight(1f)) {
-                    apply(look.copy(align = NoteAlign.Centre))
+                FormatChip(stringResource(R.string.note_format_centre), draft.line.align == NoteAlign.Centre, Modifier.weight(1f)) {
+                    apply(draft.line.copy(align = NoteAlign.Centre))
                 }
-                FormatChip(stringResource(R.string.note_format_left), look.align == NoteAlign.Left, Modifier.weight(1f)) {
-                    apply(look.copy(align = NoteAlign.Left))
+                FormatChip(stringResource(R.string.note_format_left), draft.line.align == NoteAlign.Left, Modifier.weight(1f)) {
+                    apply(draft.line.copy(align = NoteAlign.Left))
                 }
             }
             Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FormatChip(stringResource(R.string.note_format_rtl), look.rtl == true, Modifier.weight(1f)) { apply(look.copy(rtl = true)) }
-                FormatChip(stringResource(R.string.note_format_ltr), look.rtl == false, Modifier.weight(1f)) { apply(look.copy(rtl = false)) }
+                FormatChip(stringResource(R.string.note_format_rtl), draft.line.rtl == true, Modifier.weight(1f)) { apply(draft.line.copy(rtl = true)) }
+                FormatChip(stringResource(R.string.note_format_ltr), draft.line.rtl == false, Modifier.weight(1f)) { apply(draft.line.copy(rtl = false)) }
             }
 
             Eyebrow(stringResource(R.string.note_format_marks))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FormatChip(stringResource(R.string.note_format_none), numbers == NoteNumbers.Off, Modifier.weight(1f)) { onNumbers(NoteNumbers.Off, numberStart) }
-                FormatChip(stringResource(R.string.note_format_numbers), numbers == NoteNumbers.Numbers, Modifier.weight(1f)) { onNumbers(NoteNumbers.Numbers, numberStart) }
-                FormatChip(stringResource(R.string.note_format_bullets), numbers == NoteNumbers.Bullets, Modifier.weight(1f)) { onNumbers(NoteNumbers.Bullets, numberStart) }
+                FormatChip(stringResource(R.string.note_format_none), draft.numbers == NoteNumbers.Off, Modifier.weight(1f)) { choose(draft.copy(numbers = NoteNumbers.Off)) }
+                FormatChip(stringResource(R.string.note_format_numbers), draft.numbers == NoteNumbers.Numbers, Modifier.weight(1f)) { choose(draft.copy(numbers = NoteNumbers.Numbers)) }
+                FormatChip(stringResource(R.string.note_format_bullets), draft.numbers == NoteNumbers.Bullets, Modifier.weight(1f)) { choose(draft.copy(numbers = NoteNumbers.Bullets)) }
             }
-            if (numbers == NoteNumbers.Numbers) {
+            if (draft.numbers == NoteNumbers.Numbers) {
                 Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.note_format_start, numberStart), color = c.ink, style = ClearType.Body, modifier = Modifier.weight(1f))
-                    FormatChip("−", false, Modifier.width(46.dp)) { if (numberStart > 1) onNumbers(numbers, numberStart - 1) }
+                    Text(stringResource(R.string.note_format_start, draft.numberStart), color = c.ink, style = ClearType.Body, modifier = Modifier.weight(1f))
+                    FormatChip("−", false, Modifier.width(46.dp)) { if (draft.numberStart > 1) choose(draft.copy(numberStart = draft.numberStart - 1)) }
                     Spacer(Modifier.width(8.dp))
-                    FormatChip("+", false, Modifier.width(46.dp)) { if (numberStart < 9999) onNumbers(numbers, numberStart + 1) }
+                    FormatChip("+", false, Modifier.width(46.dp)) { if (draft.numberStart < 9999) choose(draft.copy(numberStart = draft.numberStart + 1)) }
                 }
             }
 
             Eyebrow(stringResource(R.string.note_format_style))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FormatChip(stringResource(R.string.note_format_body_text), !heading, Modifier.weight(1f)) { if (heading) onHeading() }
-                FormatChip(stringResource(R.string.note_format_heading), heading, Modifier.weight(1f)) { if (!heading) onHeading() }
+                FormatChip(stringResource(R.string.note_format_body_text), !draft.heading, Modifier.weight(1f)) { choose(draft.copy(heading = false)) }
+                FormatChip(stringResource(R.string.note_format_heading), draft.heading, Modifier.weight(1f)) { choose(draft.copy(heading = true)) }
             }
 
             Spacer(Modifier.height(10.dp))
             FormatChip(stringResource(R.string.note_format_reset), false, Modifier.fillMaxWidth()) { apply(NoteLine()) }
+            // a way out that is on the sheet, and nothing kept until Apply
+            Spacer(Modifier.height(16.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                SolidButton(stringResource(R.string.common_cancel), onCancel, Modifier.weight(1f), weight = ButtonWeight.Secondary)
+                SolidButton(stringResource(R.string.note_format_apply), { onApply(draft) }, Modifier.weight(1f), weight = ButtonWeight.Primary)
+            }
             Spacer(Modifier.height(16.dp))
         }
     }
