@@ -159,6 +159,9 @@ impl WordDocument {
         for r in rects.filter(|r| r.first().copied().unwrap_or(-1.0) as u32 == page_of) {
             b = [b[0].min(r[1]), b[1].min(r[2]), b[2].max(r[3]), b[3].max(r[4])];
         }
+        // Leave a plain caret where the tap landed: the paragraph selection ends at its mark, which
+        // is the next paragraph's first character, and the app draws the caret it reads from here.
+        let _ = self.place_at_tap(page, x, y);
         Ok(Some(WordParagraph { text, page: page_of, x0: b[0], y0: b[1], x1: b[2], y1: b[3], offset }))
     }
 
@@ -190,6 +193,13 @@ impl WordDocument {
     /// length. WordCraft counts bytes, so a tap in an Arabic paragraph (two bytes a letter) has to
     /// be taken back into them here, or the caret lands about twice as far along the line.
     pub(crate) fn set_caret_offset(&self, off: u32) {
+        // From the tap again: selecting a paragraph leaves the caret at its end, which is the next
+        // paragraph's first character, so an offset set here would be counted inside the paragraph
+        // below the one that was tapped (the app sets this offset from the field's own selection
+        // right after a tap).
+        if let Some((page, x, y)) = *self.tap.lock().unwrap_or_else(PoisonError::into_inner) {
+            self.place_at_tap(page, x, y);
+        }
         let mut s = self.lock();
         let f = s.session.sel.focus.clone();
         let byte = match s.session.doc.para_at(&f) {

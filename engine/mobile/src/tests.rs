@@ -871,11 +871,6 @@ fn a_tap_on_a_mixed_line_lands_where_it_was_put() {
 /// A tap in an Arabic word lands inside that word: the offset the app is given counts characters,
 /// not the bytes WordCraft keeps them in (two bytes a letter in Arabic), so a tap in the middle of a line
 /// does not come back about twice as far along it, where the text would then be typed.
-// Known broken, and kept running on purpose: branch `caret2` (6fed4ab8) fixed the line a tap
-// takes, and this still comes back with the paragraph below ("صفحة أخرى" for "سعر 2026 دولار
-// للجرام") and an offset two characters short (9 for 11) on a right-to-left line. Ignored so a
-// build can go out with the rest; remove the `ignore` the moment the caret branch turns it green.
-#[ignore = "caret2: a tap in an Arabic line still opens the paragraph below it"]
 #[test]
 fn a_tap_inside_an_arabic_word_lands_inside_it() {
     let s = MobileSession::new();
@@ -918,9 +913,6 @@ fn a_tap_between_two_words_and_at_a_line_end_lands_exactly_there() {
 
 /// Typing after a tap in an Arabic paragraph goes in at the character that was tapped: the offset
 /// the app is given is the one it hands back with the text it types, in the same units.
-// The same known break as above: the offset a tap gives back is two characters short, so the
-// letter is typed in the wrong place. Ignored with its sibling, not deleted.
-#[ignore = "caret2: the tap's offset on an Arabic line is two characters short"]
 #[test]
 fn typing_after_a_tap_in_an_arabic_paragraph_goes_in_where_it_was_tapped() {
     let s = MobileSession::new();
