@@ -9792,3 +9792,51 @@ fn authored_links_preserve_display_rect_and_destination_after_reopen() {
         }
     }
 }
+
+/// Photos to PDF: the pictures are on the pages, not just pages that say they hold one. Both with
+/// no page size chosen and with one, since a page fitted to a sheet must keep its picture.
+#[test]
+fn images_combined_into_a_pdf_show_their_pictures() {
+    let dir = workdir("images-to-pdf");
+    let png_of = |w: u32, h: u32, tone: u8| {
+        let mut out = Vec::new();
+        {
+            let mut enc = png::Encoder::new(&mut out, w, h);
+            enc.set_color(png::ColorType::Rgb);
+            enc.set_depth(png::BitDepth::Eight);
+            enc.write_header().unwrap().write_image_data(&vec![tone; (w * h * 3) as usize]).unwrap();
+        }
+        out
+    };
+    std::fs::write(dir.join("wide.png"), png_of(4, 2, 100)).unwrap();
+    std::fs::write(dir.join("tall.png"), png_of(3, 9, 40)).unwrap();
+    let mut a = auto(&dir);
+
+    let drawn = |a: &mut Automation, doc: u64, page: usize| {
+        let (_, _, pixels) = a.render_pixels(doc, page, 1.0).unwrap();
+        pixels.as_ref().as_chunks::<4>().0.iter().any(|p| p[..3] != [255, 255, 255])
+    };
+
+    // as they come: one page per picture, each the picture's own size
+    let made = ok(&mut a, "doc_create_multiple", json!({ "paths": ["wide.png", "tall.png"], "out": "plain.pdf", "open": true }));
+    let doc = made["document"]["doc"].as_u64().unwrap();
+    for page in 1..=2 {
+        assert!(drawn(&mut a, doc, page), "page {page} of the combined PDF shows its picture");
+    }
+
+    // one page size for the lot
+    for size in ["A4", "A5", "Letter"] {
+        let made = ok(
+            &mut a,
+            "doc_create_multiple",
+            json!({ "paths": ["wide.png", "tall.png"], "page_size": size, "out": format!("{size}.pdf"), "open": true }),
+        );
+        let doc = made["document"]["doc"].as_u64().unwrap();
+        for page in 1..=2 {
+            assert!(drawn(&mut a, doc, page), "page {page} at {size} shows its picture");
+        }
+        let info = ok(&mut a, "doc_info", json!({ "doc": doc }));
+        let (w, h) = (info["pages"][0]["width"].as_f64().unwrap(), info["pages"][0]["height"].as_f64().unwrap());
+        assert!(w > 300.0 && h > 300.0, "{size}: the page took the chosen size, not {w}x{h}");
+    }
+}

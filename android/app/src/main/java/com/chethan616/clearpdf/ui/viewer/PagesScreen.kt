@@ -152,33 +152,28 @@ fun PagesScreen(vm: AppViewModel, doc: OpenDocument, onClose: () -> Unit) {
         val from = ids.indexOf(page)
         val to = order.indexOf(page)
         if (from < 0 || to < 0 || from == to) return
-        // page order is the document's structure, so it is asked about; the grid keeps its order
-        // until the answer comes (the dialog covers it, so nothing moves behind the question)
-        vm.ask(ConfirmRequest(
-            title = text(R.string.confirm_move_title, from + 1, to + 1),
-            confirm = text(R.string.common_move),
-            dismiss = text(R.string.common_cancel),
-        )) {
-            val before = ids
-            keys.moved(order)
-            ids = keys.of(doc.pageCount)
-            // the page being read follows its page, not its slot
-            val reading = doc.viewer.currentPage
-            val now = pageIndexAfterMove(reading, from, to)
-            if (now != reading) doc.viewer.goToPage(now)
-            vm.runTool(
-                doc, "page_move", mapOf("pages" to listOf(from + 1), "to" to pageMovePosition(to)),
-                onDone = {
-                    vm.tell(text(R.string.msg_page_moved, from + 1, to + 1), text(R.string.common_undo)) { vm.undo(doc) }
-                },
-                // the engine refused: the pages go back where they were, and so does the reader
-                onError = {
-                    keys.moved(before)
-                    ids = keys.of(doc.pageCount)
-                    if (now != reading) doc.viewer.goToPage(pageIndexAfterMove(now, to, from))
-                },
-            )
-        }
+        // The page goes where the finger put it, at once: a drag is the decision, and asking after
+        // it ("Move page 2 to position 3?") is a question he already answered with his hand. The
+        // move is undone from the bar that says so, which every move shows.
+        val before = ids
+        keys.moved(order)
+        ids = keys.of(doc.pageCount)
+        // the page being read follows its page, not its slot
+        val reading = doc.viewer.currentPage
+        val now = pageIndexAfterMove(reading, from, to)
+        if (now != reading) doc.viewer.goToPage(now)
+        vm.runTool(
+            doc, "page_move", mapOf("pages" to listOf(from + 1), "to" to pageMovePosition(to)),
+            onDone = {
+                vm.tell(text(R.string.msg_page_moved, from + 1, to + 1), text(R.string.common_undo)) { vm.undo(doc) }
+            },
+            // the engine refused: the pages go back where they were, and so does the reader
+            onError = {
+                keys.moved(before)
+                ids = keys.of(doc.pageCount)
+                if (now != reading) doc.viewer.goToPage(pageIndexAfterMove(now, to, from))
+            },
+        )
     }
 
     /** What [count] picked pages are called in a question. */
@@ -385,20 +380,18 @@ fun PagesScreen(vm: AppViewModel, doc: OpenDocument, onClose: () -> Unit) {
                     }
                 }
                 OrganizeItem(LucideIcons.RotateCcw, stringResource(R.string.pages_rotate_left), enabled) {
-                    vm.ask(ConfirmRequest(
-                        title = pagesQuestion(R.string.confirm_rotate_page, R.plurals.confirm_rotate_pages, picked.size),
-                        confirm = text(R.string.common_rotate),
-                        dismiss = text(R.string.common_cancel),
-                        icon = LucideIcons.RotateCcw,
-                    )) { vm.runTool(doc, "page_rotate", mapOf("pages" to picked.map { it + 1 }, "degrees" to -90)) }
+                    // a turn is one tap and it comes straight back: no question, just the way back
+                    vm.runTool(
+                        doc, "page_rotate", mapOf("pages" to picked.map { it + 1 }, "degrees" to -90),
+                        onDone = { vm.tell(plural(R.plurals.msg_pages_rotated, picked.size, picked.size), text(R.string.common_undo)) { vm.undo(doc) } },
+                    )
                 }
                 OrganizeItem(LucideIcons.RotateCw, stringResource(R.string.pages_rotate_right), enabled) {
-                    vm.ask(ConfirmRequest(
-                        title = pagesQuestion(R.string.confirm_rotate_page, R.plurals.confirm_rotate_pages, picked.size),
-                        confirm = text(R.string.common_rotate),
-                        dismiss = text(R.string.common_cancel),
-                        icon = LucideIcons.RotateCw,
-                    )) { vm.runTool(doc, "page_rotate", mapOf("pages" to picked.map { it + 1 }, "degrees" to 90)) }
+                    // a turn is one tap and it comes straight back: no question, just the way back
+                    vm.runTool(
+                        doc, "page_rotate", mapOf("pages" to picked.map { it + 1 }, "degrees" to 90),
+                        onDone = { vm.tell(plural(R.plurals.msg_pages_rotated, picked.size, picked.size), text(R.string.common_undo)) { vm.undo(doc) } },
+                    )
                 }
             } else {
                 OrganizeItem(LucideIcons.FilePenLine, stringResource(R.string.common_tool_edit_pdf), true, stringResource(R.string.pages_edit)) {

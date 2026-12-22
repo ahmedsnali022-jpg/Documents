@@ -1474,6 +1474,10 @@
         <item quantity="one">حذف %d صفحة؟</item>
         <item quantity="other">حذف %d صفحات؟</item>
     </plurals>
+    <plurals name="msg_pages_rotated">
+        <item quantity="one">تم تدوير صفحة</item>
+        <item quantity="other">تم تدوير %d صفحات</item>
+    </plurals>
     <plurals name="msg_pages_deleted">
         <item quantity="one">تم حذف صفحة</item>
         <item quantity="other">تم حذف %d صفحات</item>
