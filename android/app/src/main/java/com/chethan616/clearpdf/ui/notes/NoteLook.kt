@@ -108,6 +108,9 @@ internal fun rememberNoteLook(): NoteLookState {
 internal class NoteLookState(val look: NoteLook, private val set: (NoteLook) -> Unit) {
     fun set(paper: NotePaper = look.paper, font: NoteFont = look.font, ink: NoteInk = look.ink) =
         set(NoteLook(paper, font, ink))
+
+    /** Put a whole look back, as Cancel does with the one the sheet opened with. */
+    fun restore(next: NoteLook) = set(next.paper, next.font, next.ink)
 }
 
 /**
@@ -120,7 +123,7 @@ internal fun NoteLookSheet(state: NoteLookState, onDismiss: () -> Unit) {
     val look = state.look
     // what the note looked like when the sheet opened: Cancel puts it back
     val was = remember { state.look }
-    GlassSheet(onDismiss = { state.set(was); onDismiss() }, title = stringResource(R.string.note_look_title), subtitle = stringResource(R.string.note_look_body)) {
+    GlassSheet(onDismiss = { state.restore(was); onDismiss() }, title = stringResource(R.string.note_look_title), subtitle = stringResource(R.string.note_look_body)) {
         Column(Modifier.padding(horizontal = 18.dp, vertical = 6.dp)) {
             Text(stringResource(R.string.note_look_paper), style = ClearType.Eyebrow, color = c.inkSoft)
             Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -180,7 +183,7 @@ internal fun NoteLookSheet(state: NoteLookState, onDismiss: () -> Unit) {
             // a way out on the sheet: Done keeps the look, Cancel puts back the one it opened with
             Row(Modifier.fillMaxWidth().padding(bottom = 14.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 com.chethan616.clearpdf.ui.glass.SolidButton(
-                    stringResource(R.string.common_cancel), { state.set(was); onDismiss() }, Modifier.weight(1f),
+                    stringResource(R.string.common_cancel), { state.restore(was); onDismiss() }, Modifier.weight(1f),
                     weight = com.chethan616.clearpdf.ui.glass.ButtonWeight.Secondary,
                 )
                 com.chethan616.clearpdf.ui.glass.SolidButton(
