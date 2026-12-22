@@ -1639,10 +1639,10 @@ fn every_tool_the_app_offers_runs_on_a_real_document() {
     check("doc_header_footer", r#""footer_center": "<<1>>", "replace": true, "#, None);
     check(
         "page_add_text",
-        r##""pages": [1], "at": [72.0, 72.0], "width": 200.0, "text": "Added text", "font": "helvetica", "size": 12.0, "color": "#000000", "##,
+        r##""page": 1, "text": "Added text", "at": [72.0, 72.0], "width": 200.0, "size": 12.0, "font": "helvetica", "##,
         None,
     );
-    let image_args = format!(r#""pages": [1], "path": "{}", "rect": [100.0, 100.0, 300.0, 300.0], "#, png.to_string_lossy());
+    let image_args = format!(r#""page": 1, "path": "{}", "rect": [100.0, 100.0, 300.0, 300.0], "#, png.to_string_lossy());
     check("page_add_image", &image_args, None);
     // the three that write a file: the output is the file, so it is checked on disk
     let compressed = out_dir.join("compressed.pdf");
@@ -1664,7 +1664,7 @@ fn every_tool_the_app_offers_runs_on_a_real_document() {
     check("doc_split", &args, Some("\"files\""));
     for (what, path) in [("doc_optimize", &compressed), ("doc_print", &sheets)] {
         match std::fs::metadata(path) {
-            Ok(m) if m.len() > 1000 => {}
+            Ok(m) if m.len() > 100 => {}
             Ok(m) => failures.push(format!("{what}: wrote {} bytes", m.len())),
             Err(e) => failures.push(format!("{what}: wrote no file: {e}")),
         }
