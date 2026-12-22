@@ -1,0 +1,234 @@
+package com.chethan616.clearpdf.ui.notes
+
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.chethan616.clearpdf.notes.NoteAlign
+import com.chethan616.clearpdf.notes.NoteLine
+import com.chethan616.clearpdf.notes.NoteNumbers
+import com.chethan616.clearpdf.notes.noteLineRtl
+import com.chethan616.clearpdf.ui.noteWebLinks
+import com.chethan616.clearpdf.ui.theme.Candy
+import com.chethan616.clearpdf.ui.theme.clear
+
+/**
+ * A note's words, a line at a time.
+ *
+ * A note used to be one field, and a field has one direction, one alignment and one line height for
+ * every line in it: an Arabic line sat on the left, and the leading could not be set per line. Each
+ * line is now its own field, so it carries its own direction (from its first strong letter, or the
+ * one he chose), its own alignment, colour and size, and its own leading at 1.3 of that size. Enter
+ * makes the next line, backspace at the start of a line joins it to the one before, and the whole
+ * body is still one string: [onText] gets it after every change.
+ */
+@Composable
+internal fun NoteBody(
+    text: String,
+    lines: Map<Int, NoteLine>,
+    numbers: NoteNumbers,
+    numberStart: Int,
+    style: TextStyle,
+    hint: String,
+    linkColour: Color,
+    onText: (String) -> Unit,
+    onCaret: (line: Int, offset: Int) -> Unit,
+    onLink: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    trailing: (@Composable () -> Unit)? = null,
+) {
+    val c = clear
+    var fields by remember { mutableStateOf(text.split('\n').map { TextFieldValue(it) }) }
+    // a change from outside (the Format sheet adding a heading's "# ") replaces the lines
+    LaunchedEffect(text) {
+        val joined = fields.joinToString("\n") { it.text }
+        if (joined != text) fields = text.split('\n').map { TextFieldValue(it) }
+    }
+    var focusAt by remember { mutableStateOf<Pair<Int, Int>?>(null) }
+    var focused by remember { mutableStateOf(-1) }
+
+    fun emit() = onText(fields.joinToString("\n") { it.text })
+
+    /** The marker a list line hands the line after it. */
+    fun nextMarker(line: String): String? {
+        val match = Regex("""^([ \t]*)([-+*]|[0-9]{1,9}[.)])[ \t]+(\[[ xX]\][ \t]+)?""").find(line) ?: return null
+        val indent = match.groupValues[1]
+        val marker = match.groupValues[2]
+        val task = match.groupValues[3]
+        val next = marker.dropLast(1).toIntOrNull()?.let { "${it + 1}${marker.last()}" } ?: marker
+        return "$indent$next " + if (task.isEmpty()) "" else "[ ] "
+    }
+
+    fun change(i: Int, v: TextFieldValue) {
+        onCaret(i, v.selection.start)
+        val cut = v.text.indexOf('\n')
+        if (cut < 0) {
+            fields = fields.toMutableList().also { it[i] = v }
+            emit()
+            return
+        }
+        // Enter: this line keeps what came before, the next one takes what came after
+        val head = v.text.substring(0, cut)
+        var tail = v.text.substring(cut + 1).replace('\n', ' ')
+        if (tail.isEmpty()) nextMarker(fields[i].text)?.let { tail = it }
+        val next = fields.toMutableList()
+        next[i] = TextFieldValue(head, TextRange(head.length))
+        next.add(i + 1, TextFieldValue(tail, TextRange(tail.length)))
+        fields = next
+        focusAt = (i + 1) to tail.length
+        emit()
+    }
+
+    /** Backspace at the start of a line joins it to the line before, as one paragraph would. */
+    fun joinUp(i: Int) {
+        if (i == 0) return
+        val before = fields[i - 1].text
+        val next = fields.toMutableList()
+        next[i - 1] = TextFieldValue(before + fields[i].text, TextRange(before.length))
+        next.removeAt(i)
+        fields = next
+        focusAt = (i - 1) to before.length
+        emit()
+    }
+
+    fun addLine() {
+        val next = fields.toMutableList()
+        next.add(TextFieldValue(""))
+        fields = next
+        focusAt = (next.lastIndex) to 0
+        emit()
+    }
+
+    var number = numberStart
+    Column(modifier) {
+        fields.forEachIndexed { i, value ->
+            val fr = remember(i) { FocusRequester() }
+            LaunchedEffect(focusAt) {
+                if (focusAt?.first == i) {
+                    focusAt = null
+                    runCatching { fr.requestFocus() }
+                }
+            }
+            val own = lines[i]
+            val rtl = own?.rtl ?: noteLineRtl(value.text)
+            val size = own?.size ?: 18f
+            val colour = own?.colour?.let { Color(it) } ?: style.color
+            val lineStyle = style.copy(
+                fontSize = size.sp,
+                // the line's leading follows its own size, so a bigger line never opens a gap under it
+                lineHeight = (size * 1.3f).sp,
+                color = colour,
+                textDirection = if (rtl == true) TextDirection.Rtl else TextDirection.Ltr,
+                textAlign = when (own?.align) {
+                    NoteAlign.Right -> TextAlign.Right
+                    NoteAlign.Centre -> TextAlign.Center
+                    NoteAlign.Left -> TextAlign.Left
+                    null -> TextAlign.Start
+                },
+            )
+            val marked = numbers != NoteNumbers.Off && value.text.isNotBlank()
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+                if (marked) {
+                    Text(
+                        if (numbers == NoteNumbers.Numbers) "${number++}. " else "\u2022 ",
+                        style = lineStyle,
+                        color = colour.copy(alpha = 0.75f),
+                        modifier = Modifier.width(if (numbers == NoteNumbers.Numbers) 30.dp else 18.dp),
+                    )
+                }
+                val links = remember(value.text, focused == i) {
+                    if (focused == i) emptyList() else noteWebLinks(value.text)
+                }
+                val drawn = remember(value.text, links, lineStyle, linkColour) {
+                    if (links.isEmpty()) null else buildAnnotatedString {
+                        append(value.text)
+                        for ((range, url) in links) {
+                            if (range.last + 1 <= length) addLink(
+                                LinkAnnotation.Clickable(url, TextLinkStyles(style = SpanStyle(color = linkColour, textDecoration = TextDecoration.Underline))) { onLink(url) },
+                                range.first, range.last + 1,
+                            )
+                        }
+                    }
+                }
+                Box(Modifier.weight(1f)) {
+                    BasicTextField(
+                        value,
+                        { change(i, it) },
+                        textStyle = lineStyle,
+                        cursorBrush = SolidColor(Candy.Sky),
+                        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+                        visualTransformation = MarkdownLite(colour),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .focusRequester(fr)
+                            .onFocusChanged { state ->
+                                if (state.isFocused) {
+                                    focused = i
+                                    onCaret(i, value.selection.start)
+                                } else if (focused == i) {
+                                    focused = -1
+                                }
+                            }
+                            .onPreviewKeyEvent { e ->
+                                if (e.type == KeyEventType.KeyDown && e.key == Key.Backspace &&
+                                    value.text.isEmpty() && i > 0
+                                ) {
+                                    joinUp(i)
+                                    true
+                                } else false
+                            }
+                            .then(if (drawn == null) Modifier else Modifier.alpha(0f)),
+                    )
+                    if (drawn != null) Text(drawn, style = lineStyle)
+                }
+            }
+        }
+        // the room under the last line: a tap there starts a new one
+        Box(Modifier.fillMaxWidth().padding(top = 6.dp).pointerInput(Unit) { detectTapGestures { addLine() } }) {
+            if (fields.size == 1 && fields[0].text.isEmpty()) {
+                Text(hint, style = style.copy(color = c.ink.copy(alpha = 0.66f)))
+            }
+            Box(Modifier.fillMaxWidth().padding(top = 190.dp))
+        }
+        trailing?.invoke()
+    }
+}

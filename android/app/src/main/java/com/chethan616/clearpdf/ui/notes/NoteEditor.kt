@@ -215,6 +215,9 @@ fun NoteEditor(vm: AppViewModel, id: String) {
                     textStyle = ClearType.Headline.copy(
                         fontSize = 34.sp, lineHeight = 40.sp, fontWeight = FontWeight.ExtraBold,
                         color = look.inkColour(c.ink), fontFamily = look.fontFamily(), shadow = legibleShadow(c),
+                        // an Arabic title sits on the right from its first letter, without being told
+                        textDirection = if (noteLineRtl(title.text) == true) TextDirection.Rtl else TextDirection.Ltr,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Start,
                     ),
                     cursorBrush = SolidColor(Candy.Sky),
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Next),
@@ -296,57 +299,41 @@ fun NoteEditor(vm: AppViewModel, id: String) {
                         shadow = legibleShadow(c),
                     )
                     val linkColor = if (c.clean) c.tone(Tone.Paper).accent else Candy.Sky
-                    val linked = remember(id, body.text, bodyFocused, c.ink, linkColor, lines, numbers, numberStart) {
-                        val links = if (bodyFocused) emptyList() else noteWebLinks(body.text)
-                        if (links.isEmpty()) null else {
-                            // the drawn text has the Markdown marks taken out, so a link's place is
-                            // mapped through the same transformation the field draws with
-                            val tr = MarkdownLite(c.ink, lines, numbers, numberStart).filter(AnnotatedString(body.text))
-                            buildAnnotatedString {
-                                append(tr.text)
-                                for ((range, url) in links) {
-                                    val from = tr.offsetMapping.originalToTransformed(range.first)
-                                    val to = tr.offsetMapping.originalToTransformed(range.last + 1)
-                                    if (to > from) addLink(LinkAnnotation.Clickable(url, TextLinkStyles(style = SpanStyle(color = linkColor, textDecoration = TextDecoration.Underline))) {
-                                        preview = url
-                                    }, from, to)
-                                }
-                            }
-                        }
-                    }
-                    BasicTextField(
-                        body,
-                        { v ->
+                    NoteBody(
+                        text = body.text,
+                        lines = lines,
+                        numbers = numbers,
+                        numberStart = numberStart,
+                        style = style,
+                        hint = stringResource(R.string.notes_body_hint),
+                        linkColour = linkColor,
+                        onText = { next ->
                             val was = body.text
-                            val next = continueNoteList(body, v)
-                            // a line keeps its own look as the words move under it
-                            if (next.text != was) lines = shiftNoteLines(lines, was, next.text)
-                            body = next
-                        },
-                        textStyle = style,
-                        cursorBrush = SolidColor(Candy.Sky),
-                        visualTransformation = MarkdownLite(c.ink, lines, numbers, numberStart),
-                        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 220.dp).onFocusChanged { bodyFocused = it.isFocused }.focusRequester(bodyFocus),
-                        decorationBox = { inner ->
-                            Column {
-                                Box {
-                                    if (body.text.isEmpty()) Text(stringResource(R.string.notes_body_hint), style = ClearType.Body.copy(fontSize = 18.sp, lineHeight = 23.sp, shadow = legibleShadow(c)), color = c.ink.copy(alpha = 0.66f))
-                                    Box(if (linked == null) Modifier else Modifier.alpha(0f)) { inner() }
-                                    if (linked != null) Text(linked, style = style)
-                                }
-                                if (reading) {
-                                    Text(
-                                        stringResource(R.string.notes_body_hint), style = ClearType.Body.copy(fontSize = 18.sp, lineHeight = 23.sp, shadow = legibleShadow(c)), color = c.ink.copy(alpha = 0.66f),
-                                        modifier = Modifier.padding(top = 30.dp).pressable({
-                                            val text = body.text + "\n\n"
-                                            body = TextFieldValue(text, TextRange(text.length))
-                                            runCatching { bodyFocus.requestFocus() }
-                                        }, pressedScale = 0.98f),
-                                    )
-                                }
+                            if (next != was) {
+                                lines = shiftNoteLines(lines, was, next)
+                                val caret = body.selection.start.coerceIn(0, next.length)
+                                body = TextFieldValue(next, TextRange(caret))
                             }
                         },
+                        onCaret = { line, offset ->
+                            // the caret in the whole body, so the bold key and the Format sheet know the line
+                            val start = body.text.split('\n').take(line).sumOf { it.length + 1 }
+                            val at = (start + offset).coerceIn(0, body.text.length)
+                            if (body.selection.start != at) body = body.copy(selection = TextRange(at))
+                        },
+                        onLink = { preview = it },
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 220.dp),
+                        trailing = if (reading) {
+                            {
+                                Text(
+                                    stringResource(R.string.notes_body_hint), style = ClearType.Body.copy(fontSize = 18.sp, lineHeight = 23.sp, shadow = legibleShadow(c)), color = c.ink.copy(alpha = 0.66f),
+                                    modifier = Modifier.padding(top = 30.dp).pressable({
+                                        val text = body.text + "\n\n"
+                                        body = TextFieldValue(text, TextRange(text.length))
+                                    }, pressedScale = 0.98f),
+                                )
+                            }
+                        } else null,
                     )
                 }
             }
@@ -594,7 +581,7 @@ private fun ToolButton(icon: ImageVector, label: String, caption: String = "", p
  * first strong letter (an Arabic line runs right to left and sits on the right without being told),
  * and the marks its note carries ([numbers]) drawn in front of it without becoming part of the text.
  */
-private class MarkdownLite(
+internal class MarkdownLite(
     private val ink: Color,
     private val lines: Map<Int, NoteLine> = emptyMap(),
     private val numbers: NoteNumbers = NoteNumbers.Off,
