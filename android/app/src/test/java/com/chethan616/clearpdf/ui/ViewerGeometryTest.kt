@@ -41,6 +41,40 @@ class ViewerGeometryTest {
      * forward again, and the two must meet. This is the mapping Word editing and Add text use, so a
      * caret that lands somewhere else starts here.
      */
+    /**
+     * The Word editor's own case: a paragraph drawn at a known box on the page, and a tap inside one
+     * of its words. At 100% with no scroll, zoomed in, scrolled, and with the bars' padding on the
+     * page (the top bar and the dock), the tap has to come back inside that same paragraph, at the
+     * same page point: a tap that comes back outside it opens another paragraph's box, and typing
+     * then goes into a different paragraph from the one he pressed.
+     */
+    @Test
+    fun aTapInsideAParagraphReachesThatParagraphAtAnyZoomScrollOrPadding() {
+        // a paragraph's box on a US Letter page, in points: x0, y0, x1, y1
+        val paragraph = floatArrayOf(72f, 300f, 500f, 316f)
+        val setups: List<ViewerState.() -> Unit> = listOf(
+            {},
+            { zoomTo(2.2f, Offset(300f, 500f)) },
+            { scrollBy(0f, 900f) },
+            { zoomTo(0.7f, Offset(100f, 100f)); scrollBy(120f, 40f) },
+            { padTop = 140f; padBottom = 180f },
+            { padTop = 140f; padBottom = 180f; zoomTo(1.8f, Offset(200f, 600f)); scrollBy(0f, 240f) },
+        )
+        for ((index, setup) in setups.withIndex()) {
+            val viewer = state(listOf(letter, letter))
+            viewer.setup()
+            // a point inside the paragraph, a third of the way into its line
+            val x = paragraph[0] + (paragraph[2] - paragraph[0]) / 3f
+            val y = (paragraph[1] + paragraph[3]) / 2f
+            val back = viewer.screenToPage(viewer.pageToScreen(0, x, y))
+            assertNotNull("setup $index lost the page", back)
+            assertEquals("setup $index: page", 0, back!!.page)
+            assertEquals("setup $index: x", x, back.x, 0.5f)
+            assertEquals("setup $index: y", y, back.y, 0.5f)
+            assertTrue("setup $index: inside the paragraph", back.x in paragraph[0]..paragraph[2] && back.y in paragraph[1]..paragraph[3])
+        }
+    }
+
     @Test
     fun aTapInsideAWordReachesTheSamePagePointAtAnyZoomOrScroll() {
         val setups: List<ViewerState.() -> Unit> = listOf(

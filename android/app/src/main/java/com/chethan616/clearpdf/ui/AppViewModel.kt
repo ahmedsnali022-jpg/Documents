@@ -3694,12 +3694,23 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     /** Where the caret (or the selection) is in [wordEditing]. */
     var wordCaret by mutableStateOf<com.chethan616.clearpdf.core.WordCaret?>(null)
 
-    /** Where the caret sits in the paragraph being edited, in characters: typing goes there. */
+    /**
+     * Where the caret sits in the paragraph being edited, in characters of [wordDraft]: typing goes
+     * there. The engine counts characters the way a text field does (UTF-16 code units), so the
+     * offset it gives for a tap can be used as a selection in the draft as it is.
+     */
     var wordCaretOffset by androidx.compose.runtime.mutableIntStateOf(0)
 
     /** The paragraph open for editing in place (as a PDF's paragraph is), and its text as typed. */
     var wordPara by mutableStateOf<com.chethan616.clearpdf.core.WordParagraph?>(null)
     var wordDraft by mutableStateOf("")
+
+    /**
+     * The open paragraph's text as the document itself now holds it: every keystroke goes into the
+     * document ([wordReplaceParagraph]), so the commit when the paragraph is left has nothing to
+     * insert, and inserting the draft again would type the whole paragraph a second time.
+     */
+    private var wordParaInDoc by mutableStateOf("")
 
     /** WordCraft's formatting at the caret (`bold`, `italic`, ... as `format.state` gives it). */
     var wordFormat by mutableStateOf(org.json.JSONObject())
@@ -3709,6 +3720,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         wordEditing = doc
         wordCaret = null
         wordPara = null
+        wordParaInDoc = ""
         doc.selection.clear()
         doc.controller.barsVisible = true
         // the keyboard waits for a place to type: a tap on the page puts the caret there
@@ -3731,7 +3743,11 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
                 // the caret stays where he is typing, not at the end of what was inserted
                 eng.command { wordSetCaretOffset(doc.id, caret.coerceAtLeast(0).toUInt()) }
             }
-                .onSuccess { refresh(doc); refreshWordCaret(doc) }
+                .onSuccess {
+                    wordParaInDoc = text
+                    refresh(doc)
+                    refreshWordCaret(doc)
+                }
                 .onFailure { tell(it.userMessage) }
         }
     }
@@ -3754,6 +3770,10 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         val eng = engine ?: return
         val text = wordDraft
         wordPara = null
+        // every keystroke already went into the document itself, so a paragraph it took is not
+        // inserted again: that typed the whole paragraph a second time at the caret, which is the
+        // text doubling he would see as the editor putting his words in the wrong place
+        if (text == wordParaInDoc) return
         if (text == para.text) return
         runCatching { eng.command { wordCommand(doc.id, "text.insert", Engine.toJson(mapOf("text" to text)).toString()) } }
             .onFailure { tell(it.userMessage) }
@@ -3780,15 +3800,28 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             val para = runCatching { eng.command { wordParagraphAt(doc.id, at.page.toUInt(), at.x, at.y) } }.getOrNull() ?: return@launch
             refreshWordCaret(doc)
             wordDraft = para.text
+            wordParaInDoc = para.text
             wordCaretOffset = para.offset.toInt()
             wordPara = para
         }
     }
 
-    /** A long press while editing: the word there is selected (to format or replace it). */
+    /**
+     * A long press while editing: the word there is selected (to format it), and the paragraph it is
+     * in opens in its box like a tap's, so typing goes into the paragraph that was pressed and not
+     * into the one that was open before.
+     */
     fun wordSelectWord(doc: OpenDocument, at: com.chethan616.clearpdf.ui.viewer.PagePoint) {
         val eng = engine ?: return
         viewModelScope.launch {
+            commitWordPara(doc)
+            val para = runCatching { eng.command { wordParagraphAt(doc.id, at.page.toUInt(), at.x, at.y) } }.getOrNull()
+            if (para != null) {
+                wordDraft = para.text
+                wordParaInDoc = para.text
+                wordCaretOffset = para.offset.toInt()
+                wordPara = para
+            }
             val place = Engine.toJson(mapOf("page" to at.page, "x" to at.x, "y" to at.y)).toString()
             runCatching {
                 eng.command {
