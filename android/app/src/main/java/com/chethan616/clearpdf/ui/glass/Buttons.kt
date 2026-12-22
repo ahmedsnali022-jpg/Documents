@@ -413,10 +413,12 @@ fun SolidCircle(
     size: Dp = HeaderButtonSize,
     label: String? = null,
     onLongClick: (() -> Unit)? = null,
+    /** A colour over the panel (a chosen state), as [GlassCircle] takes. */
+    surface: Color = Color.Unspecified,
     content: @Composable () -> Unit,
 ) {
     Box(
-        modifier.size(size).clip(CircleShape).background(clear.solidPanel).border(1.dp, clear.ink.copy(alpha = 0.12f), CircleShape)
+        modifier.size(size).clip(CircleShape).background(if (surface.isSpecified) surface else clear.solidPanel).border(1.dp, clear.ink.copy(alpha = 0.12f), CircleShape)
             .pressable(onClick, onLongClick)
             .then(if (label == null) Modifier else Modifier.semantics { contentDescription = label }),
         contentAlignment = Alignment.Center,
