@@ -1637,11 +1637,7 @@ fn every_tool_the_app_offers_runs_on_a_real_document() {
         None,
     );
     check("doc_header_footer", r#""footer_center": "<<1>>", "replace": true, "#, None);
-    check(
-        "page_add_text",
-        r##""page": 1, "text": "Added text", "at": [72.0, 72.0], "width": 200.0, "size": 12.0, "font": "helvetica", "##,
-        None,
-    );
+    check("page_add_text", r##""page": 1, "text": "Added text", "at": [72.0, 72.0], "width": 200.0, "size": 12.0, "font": "helvetica", "##, None);
     let image_args = format!(r#""page": 1, "path": "{}", "rect": [100.0, 100.0, 300.0, 300.0], "#, png.to_string_lossy());
     check("page_add_image", &image_args, None);
     // the three that write a file: the output is the file, so it is checked on disk
