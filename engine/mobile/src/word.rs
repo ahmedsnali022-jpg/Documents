@@ -159,9 +159,9 @@ impl WordDocument {
         for r in rects.filter(|r| r.first().copied().unwrap_or(-1.0) as u32 == page_of) {
             b = [b[0].min(r[1]), b[1].min(r[2]), b[2].max(r[3]), b[3].max(r[4])];
         }
-        // Leave a plain caret where the tap landed: the paragraph selection ends at its mark, which
-        // is the next paragraph's first character, and the app draws the caret it reads from here.
-        let _ = self.place_at_tap(page, x, y);
+        // The paragraph stays selected, as the in-place editor needs it: typing into the selection
+        // replaces the paragraph. A caller that wants a caret back asks for the offset instead,
+        // and set_caret_offset counts it from the tap, not from this selection.
         Ok(Some(WordParagraph { text, page: page_of, x0: b[0], y0: b[1], x1: b[2], y1: b[3], offset }))
     }
 
