@@ -205,9 +205,18 @@ internal fun NoteBody(
                     if (links.isEmpty()) null else buildAnnotatedString {
                         append(value.text)
                         for ((range, url) in links) {
-                            if (range.last + 1 <= length) addLink(
+                            // a Markdown link's label is the link, and its "[" and "(address)" belong
+                            // to it too: a finger anywhere on the construct opens it
+                            var from = range.first
+                            var to = range.last + 1
+                            if (from > 0 && value.text[from - 1] == '[') from -= 1
+                            if (to < length && value.text[to] == '(') {
+                                val close = value.text.indexOf(')', to)
+                                if (close >= 0) to = close + 1
+                            }
+                            if (to > from && to <= length) addLink(
                                 LinkAnnotation.Clickable(url, TextLinkStyles(style = SpanStyle(color = linkColour, textDecoration = TextDecoration.Underline))) { onLink(url) },
-                                range.first, range.last + 1,
+                                from, to,
                             )
                         }
                     }
