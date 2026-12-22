@@ -53,11 +53,15 @@ pub fn fit_selected(doc: &mut Document, targets: &[usize], width: f64, height: f
         let after = b"\nQ".to_vec();
         let open = doc.add(Object::Stream(Stream::flate(Dict::new(), &before)));
         let close = doc.add(Object::Stream(Stream::flate(Dict::new(), &after)));
-        let old = dict.get(b"Contents").map(|o| doc.resolve(o));
+        // The page's own content, taken as it is stored: a page keeps its content in a stream the
+        // page points at, and resolving that reference here would hand back the stream itself,
+        // which cannot be put back in the page's `/Contents` — the page would be left with the
+        // wrapper alone and draw nothing (a fitted photo came out a blank sheet).
+        let old = dict.get(b"Contents").cloned();
         let mut contents: Vec<Object> = vec![Object::Ref(open)];
-        match old.as_deref() {
-            Some(Object::Array(items)) => contents.extend(items.iter().cloned()),
-            Some(Object::Ref(r)) => contents.push(Object::Ref(*r)),
+        match old {
+            Some(Object::Array(items)) => contents.extend(items),
+            Some(r @ Object::Ref(_)) => contents.push(r),
             _ => {}
         }
         contents.push(Object::Ref(close));
