@@ -67,6 +67,7 @@ import com.chethan616.clearpdf.R
 import com.chethan616.clearpdf.ui.LucideIcons
 import com.chethan616.clearpdf.ui.screenColumn
 import com.chethan616.clearpdf.ui.AppViewModel
+import com.chethan616.clearpdf.ui.OpenDocument
 import com.chethan616.clearpdf.ui.glass.GlassCircle
 import com.chethan616.clearpdf.ui.glass.BarGlyphButton
 import com.chethan616.clearpdf.ui.glass.GlassIcon
