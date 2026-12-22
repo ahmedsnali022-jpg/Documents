@@ -2254,4 +2254,15 @@
         <item quantity="one">%1$d page per sheet</item>
         <item quantity="other">%1$d pages per sheet</item>
     </plurals>
+
+    <!-- The writing bar: one row of the writing tools, arranged by him -->
+    <string name="writing_bar_arrange">Arrange the tools</string>
+    <string name="writing_bar_arrange_body">Every tool you write and mark the page with, in one row. Move one up or down, take off the ones you do not use, and the bar keeps the order you leave it in.</string>
+    <string name="writing_bar_on_bar">On the bar</string>
+    <string name="writing_bar_off_bar">Off the bar</string>
+    <string name="writing_bar_reorder_hint">Tap the arrows to move, the cross to take off</string>
+    <string name="writing_bar_put_on">Put on the bar</string>
+    <string name="writing_bar_move_up">Move up</string>
+    <string name="writing_bar_move_down">Move down</string>
+    <string name="writing_bar_take_off">Take off the bar</string>
 </resources>

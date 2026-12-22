@@ -1,0 +1,302 @@
+package com.chethan616.clearpdf.ui.viewer
+
+import android.content.Context
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.toMutableStateList
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.chethan616.clearpdf.R
+import com.chethan616.clearpdf.ui.AppViewModel
+import com.chethan616.clearpdf.ui.LucideIcons
+import com.chethan616.clearpdf.ui.OpenDocument
+import com.chethan616.clearpdf.ui.glass.GlassSheet
+import com.chethan616.clearpdf.ui.glass.SolidButton
+import com.chethan616.clearpdf.ui.glass.ButtonWeight
+import com.chethan616.clearpdf.ui.glass.pressable
+import com.chethan616.clearpdf.ui.theme.Candy
+import com.chethan616.clearpdf.ui.theme.ClearType
+import com.chethan616.clearpdf.ui.theme.clear
+import com.chethan616.clearpdf.ui.theme.ClearColors
+
+/**
+ * The writing tools, in one list: the pen and what goes with it, the highlighter, the eraser, text,
+ * shapes, a picture, a sticker, a note, a voice note, undo and redo. He chooses which sit on the bar
+ * and in what order, and the choice is kept.
+ */
+enum class WritingTool(val id: String, val label: Int, val icon: ImageVector) {
+    Pen("pen", R.string.toolbar_draw_freeform, LucideIcons.PenLine),
+    Highlighter("highlighter", R.string.common_tool_highlight, LucideIcons.Highlighter),
+    Eraser("eraser", R.string.photo_erase, LucideIcons.BrushCleaning),
+    Text("text", R.string.toolbar_tool_text, LucideIcons.Type),
+    Shapes("shapes", R.string.tool_shapes, LucideIcons.Shapes),
+    Picture("picture", R.string.tool_picture, LucideIcons.ImagePlus),
+    Sticker("sticker", R.string.tool_sticker, LucideIcons.Smile),
+    Note("note", R.string.toolbar_text_comment, LucideIcons.MessageSquareText),
+    Audio("audio", R.string.toolbar_voice_comment, LucideIcons.MicAudioLines),
+    Undo("undo", R.string.word_undo, LucideIcons.Undo2),
+    Redo("redo", R.string.word_redo, LucideIcons.Redo2),
+    ;
+
+    companion object {
+        /** What the bar holds before he arranges it: everything he writes with, then undo and redo. */
+        val DEFAULT = listOf(Pen, Highlighter, Eraser, Text, Shapes, Picture, Sticker, Note, Audio, Undo, Redo)
+
+        fun of(id: String): WritingTool? = entries.firstOrNull { it.id == id }
+    }
+}
+
+/** The tools that write on the page: the ones whose bar is the writing bar. */
+fun ViewerTool.isWriting(): Boolean = when (this) {
+    ViewerTool.Draw, ViewerTool.Markup, ViewerTool.Text, ViewerTool.Shape, ViewerTool.Comment -> true
+    else -> false
+}
+
+/** The writing bar as he arranged it: the order he put it in, kept in the app's preferences. */
+class WritingBarPrefs(context: Context) {
+    private val prefs = context.getSharedPreferences("writing_bar", Context.MODE_PRIVATE)
+
+    var order by mutableStateOf(read())
+        private set
+
+    private fun read(): List<WritingTool> {
+        val saved = prefs.getString("order", null)?.split(',')?.mapNotNull { WritingTool.of(it) }.orEmpty()
+        // a tool added in a later version joins the end rather than vanishing
+        return (saved + WritingTool.DEFAULT).distinct()
+    }
+
+    fun save(next: List<WritingTool>) {
+        order = (next + WritingTool.DEFAULT).distinct()
+        prefs.edit().putString("order", order.joinToString(",") { it.id }).apply()
+    }
+}
+
+/** The pen's own picks: its thickness and its colour, shared with the highlighter as they were. */
+@Composable
+fun WritingBar(vm: AppViewModel, doc: OpenDocument) {
+    val ctl = doc.controller
+    val prefs = vm.toolPrefs
+    val bar = vm.writingBar
+    val picker = ctl.picker
+    fun toggle(p: Picker) {
+        ctl.picker = if (ctl.picker == p) Picker.None else p
+    }
+    var arranging by remember { mutableStateOf(false) }
+
+    fun choose(tool: WritingTool) {
+        when (tool) {
+            WritingTool.Pen -> {
+                ctl.drawMode = DrawMode.Pen
+                vm.enterTool(doc, ViewerTool.Draw)
+            }
+            WritingTool.Highlighter -> {
+                ctl.markup = TextMarkup.Highlight
+                vm.enterTool(doc, ViewerTool.Markup)
+            }
+            WritingTool.Eraser -> {
+                ctl.drawMode = DrawMode.Eraser
+                vm.enterTool(doc, ViewerTool.Draw)
+            }
+            WritingTool.Text -> vm.enterTool(doc, ViewerTool.Text)
+            WritingTool.Shapes -> vm.enterTool(doc, ViewerTool.Shape)
+            WritingTool.Picture -> vm.placePicture(doc, small = false)
+            WritingTool.Sticker -> vm.placePicture(doc, small = true)
+            WritingTool.Note -> {
+                ctl.commentMode = CommentMode.Text
+                vm.enterTool(doc, ViewerTool.Comment)
+            }
+            WritingTool.Audio -> {
+                ctl.commentMode = CommentMode.Voice
+                vm.enterTool(doc, ViewerTool.Comment)
+            }
+            WritingTool.Undo -> vm.undo(doc)
+            WritingTool.Redo -> vm.redo(doc)
+        }
+    }
+
+    fun chosen(tool: WritingTool): Boolean = when (tool) {
+        WritingTool.Pen -> ctl.tool == ViewerTool.Draw && ctl.drawMode == DrawMode.Pen
+        WritingTool.Eraser -> ctl.tool == ViewerTool.Draw && ctl.drawMode == DrawMode.Eraser
+        WritingTool.Highlighter -> ctl.tool == ViewerTool.Markup && ctl.markup == TextMarkup.Highlight
+        WritingTool.Text -> ctl.tool == ViewerTool.Text
+        WritingTool.Shapes -> ctl.tool == ViewerTool.Shape
+        WritingTool.Note -> ctl.tool == ViewerTool.Comment && ctl.commentMode == CommentMode.Text
+        WritingTool.Audio -> ctl.tool == ViewerTool.Comment && ctl.commentMode == CommentMode.Voice
+        else -> false
+    }
+
+    // the pen and the highlighter keep a colour and a thickness of their own, in the same row
+    val inkTool = ctl.tool == ViewerTool.Draw || ctl.tool == ViewerTool.Markup
+    SubToolbar {
+        bar.order.forEach { tool ->
+            WritingKey(tool, chosen(tool)) { choose(tool) }
+        }
+        if (inkTool) {
+            SubDivider()
+            ColorDot(prefs.color(if (ctl.tool == ViewerTool.Markup) ctl.markup.styled else StyledTool.Ink), picker == Picker.Color) { toggle(Picker.Color) }
+            SubProperty(
+                LucideIcons.Menu,
+                stringResource(if (ctl.drawMode == DrawMode.Eraser && ctl.tool == ViewerTool.Draw) R.string.toolbar_eraser_size else R.string.toolbar_line_thickness),
+                picker == if (ctl.drawMode == DrawMode.Eraser && ctl.tool == ViewerTool.Draw) Picker.EraserSize else Picker.Width,
+            ) { toggle(if (ctl.drawMode == DrawMode.Eraser && ctl.tool == ViewerTool.Draw) Picker.EraserSize else Picker.Width) }
+        }
+        // the chosen tool's own variants, so nothing he had before is lost in one row
+        when (ctl.tool) {
+            ViewerTool.Markup -> {
+                SubDivider()
+                SubTool(LucideIcons.Underline, stringResource(R.string.common_tool_underline), ctl.markup == TextMarkup.Underline) { ctl.markup = TextMarkup.Underline }
+                SubTool(LucideIcons.Strikethrough, stringResource(R.string.toolbar_strikethrough), ctl.markup == TextMarkup.Strikethrough) { ctl.markup = TextMarkup.Strikethrough }
+            }
+            ViewerTool.Shape -> {
+                SubDivider()
+                SubTool(LucideIcons.Square, stringResource(R.string.shape_rectangle), ctl.shape == ShapeKind.Rectangle) { ctl.shape = ShapeKind.Rectangle }
+                SubTool(LucideIcons.Circle, stringResource(R.string.shape_oval), ctl.shape == ShapeKind.Oval) { ctl.shape = ShapeKind.Oval }
+                SubTool(LucideIcons.Minus, stringResource(R.string.shape_line), ctl.shape == ShapeKind.Line) { ctl.shape = ShapeKind.Line }
+                SubTool(LucideIcons.ArrowUpRight, stringResource(R.string.shape_arrow), ctl.shape == ShapeKind.Arrow) { ctl.shape = ShapeKind.Arrow }
+            }
+            ViewerTool.Text -> {
+                SubDivider()
+                SubProperty(LucideIcons.ALargeSmall, stringResource(R.string.toolbar_text_size), picker == Picker.TextSize) { toggle(Picker.TextSize) }
+            }
+            else -> {}
+        }
+        SubDivider()
+        SubTool(LucideIcons.SlidersHorizontal, stringResource(R.string.writing_bar_arrange), false) { arranging = true }
+    }
+
+    if (arranging) {
+        WritingBarSheet(bar) { arranging = false }
+    }
+}
+
+/** One key of the writing bar: its glyph and, when the bar names them, its name under it. */
+@Composable
+private fun WritingKey(tool: WritingTool, chosen: Boolean, onClick: () -> Unit) {
+    val c = clear
+    val named = LocalToolbarLabels.current
+    val label = stringResource(tool.label)
+    Column(
+        Modifier.width(54.dp).fillMaxHeight().pressable(onClick, pressedScale = 0.86f),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Box(Modifier.size(42.dp).clip(CircleShape).background(if (chosen) Candy.Sky else Color.Transparent), contentAlignment = Alignment.Center) {
+            Icon(tool.icon, label, tint = if (chosen) Color.White else c.ink, modifier = Modifier.size(22.dp))
+        }
+        if (named) {
+            Text(
+                label,
+                style = ClearType.Caption.copy(fontSize = 10.sp, lineHeight = 12.sp),
+                color = c.ink,
+                maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+/**
+ * The bar's own arrangement: every writing tool in the order it is on the bar, each with a way up,
+ * a way down and a way off, then the tools left off the bar to put back. The order is saved as it
+ * changes, so the bar comes back the way he left it.
+ */
+@Composable
+private fun WritingBarSheet(prefs: WritingBarPrefs, onDone: () -> Unit) {
+    val c = clear
+    val on = remember { prefs.order.toMutableStateList() }
+    val off = remember { WritingTool.entries.filter { it !in prefs.order }.toMutableStateList() }
+
+    fun save() = prefs.save(on.toList())
+
+    GlassSheet(onDismiss = { save(); onDone() }, title = stringResource(R.string.writing_bar_arrange), subtitle = stringResource(R.string.writing_bar_arrange_body)) {
+        Column(Modifier.padding(horizontal = 18.dp, vertical = 4.dp)) {
+            Row(Modifier.fillMaxWidth().padding(bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.writing_bar_on_bar), style = ClearType.Eyebrow, color = c.inkSoft, modifier = Modifier.weight(1f))
+                Text(stringResource(R.string.writing_bar_reorder_hint), style = ClearType.Caption, color = c.inkSoft)
+            }
+            on.forEachIndexed { i, tool ->
+                WritingBarRow(
+                    tool = tool, c = c,
+                    onUp = if (i > 0) ({ on.removeAt(i); on.add(i - 1, tool); save() }) else null,
+                    onDown = if (i < on.lastIndex) ({ on.removeAt(i); on.add(i + 1, tool); save() }) else null,
+                    onOff = { on.removeAt(i); off.add(tool); save() },
+                )
+            }
+            if (off.isNotEmpty()) {
+                Text(stringResource(R.string.writing_bar_off_bar), style = ClearType.Eyebrow, color = c.inkSoft, modifier = Modifier.padding(top = 16.dp, bottom = 6.dp))
+                off.forEach { tool ->
+                    WritingBarRow(tool = tool, c = c, onUp = null, onDown = null, onOff = null, onAdd = {
+                        off.remove(tool); on.add(tool); save()
+                    })
+                }
+            }
+            Spacer(Modifier.height(12.dp))
+            SolidButton(stringResource(R.string.common_done), { save(); onDone() }, Modifier.fillMaxWidth(), weight = ButtonWeight.Primary)
+            Spacer(Modifier.height(14.dp))
+        }
+    }
+}
+
+@Composable
+private fun WritingBarRow(
+    tool: WritingTool,
+    c: ClearColors,
+    onUp: (() -> Unit)?,
+    onDown: (() -> Unit)?,
+    onOff: (() -> Unit)?,
+    onAdd: (() -> Unit)? = null,
+) {
+    Row(Modifier.fillMaxWidth().height(52.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(tool.icon, null, tint = c.ink, modifier = Modifier.size(20.dp))
+        Spacer(Modifier.width(12.dp))
+        Text(stringResource(tool.label), color = c.ink, style = ClearType.Body, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        if (onAdd != null) {
+            ArrowKey(LucideIcons.Plus, stringResource(R.string.writing_bar_put_on)) { onAdd() }
+        } else {
+            ArrowKey(LucideIcons.ChevronUp, stringResource(R.string.writing_bar_move_up), onUp)
+            ArrowKey(LucideIcons.ChevronDown, stringResource(R.string.writing_bar_move_down), onDown)
+            ArrowKey(LucideIcons.X, stringResource(R.string.writing_bar_take_off), onOff)
+        }
+    }
+}
+
+@Composable
+private fun ArrowKey(icon: ImageVector, label: String, onClick: (() -> Unit)?) {
+    val c = clear
+    val on = onClick != null
+    Box(
+        Modifier.size(40.dp).clip(RoundedCornerShape(12.dp))
+            .then(if (on) Modifier.clickable(onClick = onClick!!) else Modifier),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(icon, label, tint = if (on) c.ink else c.ink.copy(alpha = 0.25f), modifier = Modifier.size(18.dp))
+    }
+}

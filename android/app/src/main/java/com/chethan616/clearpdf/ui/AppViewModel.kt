@@ -1015,6 +1015,9 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
 
     /** The viewer's bottom toolbar as the user arranged it (More tools ▸ Customize toolbar). */
     val quickToolbar = com.chethan616.clearpdf.ui.viewer.QuickToolbarPrefs(app)
+
+    /** The writing bar's tools, in the order he arranged them. */
+    val writingBar = com.chethan616.clearpdf.ui.viewer.WritingBarPrefs(app)
     private val appPrefs = app.getSharedPreferences("app", android.content.Context.MODE_PRIVATE)
 
     /**

@@ -611,7 +611,8 @@ fun ToolSubToolbar(vm: AppViewModel, doc: OpenDocument) {
         ctl.picker = if (ctl.picker == p) Picker.None else p
     }
     CompositionLocalProvider(LocalToolbarLabels provides vm.toolbarLabels) {
-    when (ctl.tool) {
+    // the writing tools all share one bar he arranges himself; every other tool keeps its own
+    if (ctl.tool.isWriting()) WritingBar(vm, doc) else when (ctl.tool) {
         ViewerTool.Markup -> SubToolbar {
             SubTool(LucideIcons.Highlighter, stringResource(R.string.common_tool_highlight), ctl.markup == TextMarkup.Highlight, { ctl.markup = TextMarkup.Highlight })
             SubTool(LucideIcons.Underline, stringResource(R.string.common_tool_underline), ctl.markup == TextMarkup.Underline, { ctl.markup = TextMarkup.Underline })
