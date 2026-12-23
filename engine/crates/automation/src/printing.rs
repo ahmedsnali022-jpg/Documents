@@ -144,13 +144,16 @@ impl Automation {
                     o => return Err(bad(format!("unknown order {o:?}"))),
                 };
                 match Layout::multiple(per) {
-                    Layout::Multiple { cols, rows, per_sheet, .. } => Layout::Multiple {
+                    Layout::Multiple { cols, rows, per_sheet, gap, margin, .. } => Layout::Multiple {
                         cols,
                         rows,
                         per_sheet,
                         order,
                         border: a.opt_bool("border")?.unwrap_or(false),
                         auto_rotate: a.opt_bool("auto_rotate")?.unwrap_or(true),
+                        // the space between the pages and around them, in points
+                        gap: a.opt_num("gap")?.unwrap_or(gap).max(0.0),
+                        margin: a.opt_num("margin")?.unwrap_or(margin).max(0.0),
                     },
                     l => l,
                 }

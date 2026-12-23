@@ -3077,7 +3077,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
      * A picture of one sheet laid out as [perSheet] pages on [paper], before anything is saved: the
      * imposition itself writes a one-sheet PDF to the cache, and its first page is drawn.
      */
-    fun nupPreview(doc: OpenDocument, perSheet: Int, paper: String, onReady: (androidx.compose.ui.graphics.ImageBitmap?) -> Unit) {
+    fun nupPreview(doc: OpenDocument, perSheet: Int, paper: String, stacked: Boolean, gap: Int, margin: Int, onReady: (androidx.compose.ui.graphics.ImageBitmap?) -> Unit) {
         val eng = engine ?: return onReady(null)
         viewModelScope.launch {
             val picture = runCatching {
@@ -3087,13 +3087,8 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
                     val last = minOf(perSheet, doc.pageCount).coerceAtLeast(1)
                     eng.tool(
                         "doc_print",
-                        mapOf(
-                            "doc" to doc.id, "layout" to "multiple", "per_sheet" to perSheet,
-                            "order" to "horizontal", "border" to true, "auto_rotate" to false,
-                            "paper" to paper, "orientation" to "auto",
-                            "pages" to if (last == 1) "1" else "1-$last",
-                            "path" to out.absolutePath,
-                        ),
+                        nupArgs(doc, perSheet, paper, stacked, gap, margin) +
+                            mapOf("pages" to if (last == 1) "1" else "1-$last", "path" to out.absolutePath),
                     )
                     withContext(eng.thumbnails) { com.chethan616.clearpdf.core.fileThumbnail(out.absolutePath, 900u).toBitmap().asImageBitmap() }
                 }
@@ -3103,11 +3098,26 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     }
 
     /**
-     * Pages per sheet: every [perSheet] pages laid on one sheet of [paper], left to right and top to
-     * bottom so page 1 is top left, each page scaled to fit its cell with its shape kept and centred,
-     * a thin line between the cells. The sheets are a new PDF; the document itself is untouched.
+     * The options one sheet of [perSheet] pages is laid out with: [stacked] puts the pages one under
+     * another (a portrait sheet) and its opposite puts them side by side, [gap] is the space between
+     * them and [margin] the space around them, in points. The preview and the written PDF both come
+     * from here, so what he sees is what he gets.
      */
-    fun pagesPerSheet(doc: OpenDocument, perSheet: Int, paper: String, share: Boolean = false) {
+    private fun nupArgs(doc: OpenDocument, perSheet: Int, paper: String, stacked: Boolean, gap: Int, margin: Int): Map<String, Any?> = mapOf(
+        "doc" to doc.id, "layout" to "multiple", "per_sheet" to perSheet,
+        "order" to "horizontal", "border" to true, "auto_rotate" to false,
+        "paper" to paper,
+        // a square grid (4, 9) has no arrangement to choose: it is the same either way
+        "orientation" to if (stacked) "portrait" else "landscape",
+        "gap" to gap.toDouble(), "margin" to margin.toDouble(),
+    )
+
+    /**
+     * Pages per sheet: every [perSheet] pages laid on one sheet of [paper], in the order he chose,
+     * each page scaled to fit its cell with its shape kept and centred, spaced and margined as he
+     * set. The sheets are a new PDF; the document itself is untouched.
+     */
+    fun pagesPerSheet(doc: OpenDocument, perSheet: Int, paper: String, stacked: Boolean, gap: Int, margin: Int, share: Boolean = false) {
         if (!doc.info.allowsPrinting) {
             tell(text(R.string.msg_print_disabled))
             return
@@ -3116,15 +3126,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             val dir = File(getApplication<Application>().cacheDir, "nup-${System.nanoTime()}").apply { mkdirs() }
             try {
                 val out = File(dir, "sheets.pdf")
-                eng.tool(
-                    "doc_print",
-                    mapOf(
-                        "doc" to doc.id, "layout" to "multiple", "per_sheet" to perSheet,
-                        "order" to "horizontal", "border" to true, "auto_rotate" to false,
-                        "paper" to paper, "orientation" to "auto",
-                        "path" to out.absolutePath,
-                    ),
-                )
+                eng.tool("doc_print", nupArgs(doc, perSheet, paper, stacked, gap, margin) + ("path" to out.absolutePath))
                 val name = "${doc.title.removeSuffix(".pdf")}-${perSheet}-per-sheet.pdf"
                 toolScreen = null
                 if (share) {

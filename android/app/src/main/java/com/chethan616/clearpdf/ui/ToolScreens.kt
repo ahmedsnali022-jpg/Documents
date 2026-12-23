@@ -728,21 +728,43 @@ fun PagesPerSheetScreen(vm: AppViewModel, doc: OpenDocument) {
     val c = pdfColors
     var perSheet by remember { mutableStateOf(2) }
     val choices = listOf(1, 2, 4, 6, 9)
+    // lengthwise or crosswise: only a grid that is not square has two arrangements (2 and 6)
+    var stacked by remember { mutableStateOf(true) }
+    val arrangeable = perSheet == 2 || perSheet == 6
+    // the space between the pages and around them, in points
+    var gap by remember { mutableStateOf(6) }
+    var margin by remember { mutableStateOf(18) }
+    val gaps = listOf(0 to R.string.tools_nup_none, 6 to R.string.tools_nup_small, 12 to R.string.tools_nup_medium, 24 to R.string.tools_nup_large)
+    val margins = listOf(0 to R.string.tools_nup_none, 18 to R.string.tools_nup_small, 36 to R.string.tools_nup_medium, 54 to R.string.tools_nup_large)
     var sheet by remember { mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null) }
     var drawing by remember { mutableStateOf(false) }
-    LaunchedEffect(perSheet, vm.pdfPageSize) {
+    // the preview is drawn with the very options the file is written with, so the two agree
+    LaunchedEffect(perSheet, vm.pdfPageSize, stacked, gap, margin) {
         drawing = true
         sheet = null
-        vm.nupPreview(doc, perSheet, vm.pdfPageSize) { sheet = it; drawing = false }
+        vm.nupPreview(doc, perSheet, vm.pdfPageSize, if (arrangeable) stacked else true, gap, margin) { sheet = it; drawing = false }
     }
     ToolPage(stringResource(R.string.tool_pages_per_sheet), { vm.toolScreen = null }, stringResource(R.string.tools_pages_per_sheet_action), true, {
-        vm.pagesPerSheet(doc, perSheet, vm.pdfPageSize)
+        vm.pagesPerSheet(doc, perSheet, vm.pdfPageSize, if (arrangeable) stacked else true, gap, margin)
     }) {
         OutlinedFileCard(vm, doc)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
             Text(stringResource(R.string.tools_pages_per_sheet_count), color = c.label, fontSize = 15.sp, modifier = Modifier.padding(start = 24.dp, top = 20.dp, bottom = 4.dp))
             choices.forEach { n ->
                 ToolChoice(perSheet == n, pluralStringResource(R.plurals.tools_pages_per_sheet_n, n, n), null) { perSheet = n }
+            }
+            if (arrangeable) {
+                Text(stringResource(R.string.tools_pages_per_sheet_arrange), color = c.label, fontSize = 15.sp, modifier = Modifier.padding(start = 24.dp, top = 20.dp, bottom = 4.dp))
+                ToolChoice(stacked, stringResource(R.string.tools_pages_per_sheet_stacked), null) { stacked = true }
+                ToolChoice(!stacked, stringResource(R.string.tools_pages_per_sheet_side), null) { stacked = false }
+            }
+            Text(stringResource(R.string.tools_pages_per_sheet_spacing), color = c.label, fontSize = 15.sp, modifier = Modifier.padding(start = 24.dp, top = 20.dp, bottom = 4.dp))
+            for ((points, label) in gaps) {
+                ToolChoice(gap == points, stringResource(label), null) { gap = points }
+            }
+            Text(stringResource(R.string.tools_pages_per_sheet_margins), color = c.label, fontSize = 15.sp, modifier = Modifier.padding(start = 24.dp, top = 20.dp, bottom = 4.dp))
+            for ((points, label) in margins) {
+                ToolChoice(margin == points, stringResource(label), null) { margin = points }
             }
             Text(stringResource(R.string.tools_pages_per_sheet_paper, vm.pdfPageSize), color = c.label, fontSize = 15.sp, modifier = Modifier.padding(start = 24.dp, top = 20.dp, bottom = 8.dp))
             // the sheet as it will come out

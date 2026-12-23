@@ -181,6 +181,10 @@ pub enum Layout {
         order: PageOrder,
         border: bool,
         auto_rotate: bool,
+        /// Space between the cells, in points.
+        gap: f64,
+        /// Space around the grid, in points.
+        margin: f64,
     },
     Booklet {
         subset: BookletSubset,
@@ -219,7 +223,16 @@ impl Layout {
                 (c, n.div_ceil(c).max(1))
             }
         };
-        Layout::Multiple { cols, rows, per_sheet: per_sheet.max(1), order: PageOrder::Horizontal, border: false, auto_rotate: true }
+        Layout::Multiple {
+            cols,
+            rows,
+            per_sheet: per_sheet.max(1),
+            order: PageOrder::Horizontal,
+            border: false,
+            auto_rotate: true,
+            gap: 6.0,
+            margin: MARGIN,
+        }
     }
 }
 
@@ -547,7 +560,7 @@ pub fn layout(sizes: &[(f64, f64)], settings: &Settings) -> Result<Vec<Sheet>, P
                 sheets.push(Sheet { size, placed: vec![place_crop(p, rect, cell, s, quarter)], ..Sheet::default() });
             }
         }
-        Layout::Multiple { cols, rows, per_sheet, order, border, auto_rotate } => {
+        Layout::Multiple { cols, rows, per_sheet, order, border, auto_rotate, gap, margin } => {
             let cells = cols.checked_mul(rows).filter(|&n| n > 0 && n <= 256);
             let Some(cells) = cells else {
                 return Err(PrintError::Invalid("invalid number of pages per sheet".into()));
@@ -569,8 +582,10 @@ pub fn layout(sizes: &[(f64, f64)], settings: &Settings) -> Result<Vec<Sheet>, P
                 (cols, rows, false)
             };
             let size = oriented(paper, settings.orientation, sheet_landscape);
-            let gap = 6.0;
-            let (aw, ah) = (size.0 - 2.0 * MARGIN, size.1 - 2.0 * MARGIN);
+            // the space he chose, never more than the sheet can hold
+            let gap = gap.max(0.0);
+            let margin = margin.max(0.0).min(size.0.min(size.1) / 2.0 - 1.0);
+            let (aw, ah) = (size.0 - 2.0 * margin, size.1 - 2.0 * margin);
             let (cw, ch) = ((aw - gap * (gc - 1) as f64) / gc as f64, (ah - gap * (gr - 1) as f64) / gr as f64);
             if cw <= 0.0 || ch <= 0.0 {
                 return Err(PrintError::Invalid("the page grid does not fit on the paper".into()));
@@ -582,12 +597,12 @@ pub fn layout(sizes: &[(f64, f64)], settings: &Settings) -> Result<Vec<Sheet>, P
                     // Marks align across every sheet, including unoccupied cells. Cut in the
                     // middle of each gutter; marks stay in the printable area, clear of cells.
                     for col in 1..gc {
-                        let x = MARGIN + col as f64 * (cw + gap) - gap / 2.0;
-                        sheet.lines.extend([[x, MARGIN, x, MARGIN + 8.0], [x, size.1 - MARGIN - 8.0, x, size.1 - MARGIN]]);
+                        let x = margin + col as f64 * (cw + gap) - gap / 2.0;
+                        sheet.lines.extend([[x, margin, x, margin + 8.0], [x, size.1 - margin - 8.0, x, size.1 - margin]]);
                     }
                     for row in 1..gr {
-                        let y = size.1 - MARGIN - row as f64 * (ch + gap) + gap / 2.0;
-                        sheet.lines.extend([[MARGIN, y, MARGIN + 8.0, y], [size.0 - MARGIN - 8.0, y, size.0 - MARGIN, y]]);
+                        let y = size.1 - margin - row as f64 * (ch + gap) + gap / 2.0;
+                        sheet.lines.extend([[margin, y, margin + 8.0, y], [size.0 - margin - 8.0, y, size.0 - margin, y]]);
                     }
                 }
                 for k in 0..per_sheet {
@@ -606,8 +621,8 @@ pub fn layout(sizes: &[(f64, f64)], settings: &Settings) -> Result<Vec<Sheet>, P
                         PageOrder::Vertical => (k / gr, k % gr),
                         PageOrder::VerticalReversed => (gc - 1 - k / gr, k % gr),
                     };
-                    let x0 = MARGIN + col as f64 * (cw + gap);
-                    let y1 = size.1 - MARGIN - row as f64 * (ch + gap);
+                    let x0 = margin + col as f64 * (cw + gap);
+                    let y1 = size.1 - margin - row as f64 * (ch + gap);
                     let cell = [x0, y1 - ch, x0 + cw, y1];
                     let d = sizes.get(p).copied().ok_or_else(|| PrintError::Invalid("page size is missing".into()))?;
                     if !(d.0.is_finite() && d.1.is_finite() && d.0 > 0.0 && d.1 > 0.0) {

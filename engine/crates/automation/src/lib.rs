@@ -1960,6 +1960,8 @@ impl Automation {
                 order: pdfcraft_print::PageOrder::Horizontal,
                 border: a.opt_bool("border")?.unwrap_or(false),
                 auto_rotate: false,
+                gap: 6.0,
+                margin: pdfcraft_print::MARGIN,
             },
             content: pdfcraft_print::Content::Document,
             crops: Vec::new(),

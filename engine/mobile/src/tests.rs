@@ -1745,3 +1745,49 @@ fn extracting_pages_writes_a_new_pdf_with_just_those_pages() {
     let info = again.open(out.to_string_lossy().into_owned(), None).unwrap();
     assert_eq!(info.pages.len(), 2, "the picked pages did not come out as their own two-page PDF");
 }
+
+/// Pages per sheet as the app now offers it: stacked or side by side, with the space between the
+/// pages and the margins he sets. The app's preview and its written file both come from these same
+/// options, so a check here covers both.
+#[test]
+fn pages_per_sheet_follows_the_arrangement_the_spacing_and_the_margins() {
+    let s = MobileSession::new();
+    let doc = s.open(blank_pdf(2), None).unwrap().id;
+    let sheet = |name: &str, orientation: &str, gap: f64, margin: f64| {
+        let out = scratch().join(name);
+        s.execute(
+            "doc_print".into(),
+            format!(
+                r#"{{"doc": {doc}, "layout": "multiple", "per_sheet": 2, "order": "horizontal", "border": true, "auto_rotate": false, "paper": "A4", "orientation": "{orientation}", "gap": {gap}, "margin": {margin}, "path": "{}"}}"#,
+                out.to_string_lossy()
+            ),
+        )
+        .unwrap();
+        out
+    };
+    let stacked = sheet("stacked.pdf", "portrait", 6.0, 18.0);
+    let side = sheet("side.pdf", "landscape", 6.0, 18.0);
+    let probe = MobileSession::new();
+    let a = probe.open(stacked.to_string_lossy().into_owned(), None).unwrap();
+    let b = probe.open(side.to_string_lossy().into_owned(), None).unwrap();
+    assert!(
+        a.pages[0].height > a.pages[0].width,
+        "stacked pages should come out on a portrait sheet, not {}x{}",
+        a.pages[0].width,
+        a.pages[0].height
+    );
+    assert!(
+        b.pages[0].width > b.pages[0].height,
+        "pages side by side should come out on a landscape sheet, not {}x{}",
+        b.pages[0].width,
+        b.pages[0].height
+    );
+    // the spacing and the margins change the sheet itself, not just a number in a message
+    let tight = sheet("tight.pdf", "portrait", 0.0, 0.0);
+    let roomy = sheet("roomy.pdf", "portrait", 40.0, 54.0);
+    let t = probe.open(tight.to_string_lossy().into_owned(), None).unwrap();
+    let r = probe.open(roomy.to_string_lossy().into_owned(), None).unwrap();
+    let tight_page = probe.render_page(t.id, 0, 0.5, None).unwrap();
+    let roomy_page = probe.render_page(r.id, 0, 0.5, None).unwrap();
+    assert!(tight_page.rgba != roomy_page.rgba, "the spacing and margins did not change the sheet");
+}

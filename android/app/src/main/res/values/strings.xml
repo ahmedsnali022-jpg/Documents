@@ -2251,6 +2251,15 @@
     <!-- Pages per sheet: several pages laid on one sheet as a new PDF -->
     <string name="tool_pages_per_sheet">Pages per sheet</string>
     <string name="tools_pages_per_sheet_action">Make the PDF</string>
+    <string name="tools_pages_per_sheet_arrange">Arrangement</string>
+    <string name="tools_pages_per_sheet_stacked">Stacked</string>
+    <string name="tools_pages_per_sheet_side">Side by side</string>
+    <string name="tools_pages_per_sheet_spacing">Space between pages</string>
+    <string name="tools_pages_per_sheet_margins">Margins</string>
+    <string name="tools_nup_none">None</string>
+    <string name="tools_nup_small">Small</string>
+    <string name="tools_nup_medium">Medium</string>
+    <string name="tools_nup_large">Large</string>
     <string name="tools_pages_per_sheet_count">How many pages on each sheet</string>
     <string name="tools_pages_per_sheet_paper">Sheet size: %1$s, as in the app\'s page size</string>
     <string name="tools_pages_per_sheet_preview">One sheet, as it will come out</string>
