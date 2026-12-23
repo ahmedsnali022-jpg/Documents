@@ -117,6 +117,7 @@ enum class QuickTool(
 
     // The tools that used to live only on the desk's Tools screen. An open file's More list is
     // their home now, so all of the editing is in one place; they are never on the dock.
+    ClearMarks("clearmarks", R.string.common_clear_marks, R.string.common_clear_marks, LucideIcons.BrushCleaning, ToolHues.comment, group = ToolGroup.EditAndMarkUp),
     PageNumbers("pagenumbers", R.string.tool_page_numbers, R.string.tool_page_numbers, LucideIcons.Hash, ToolHues.organize, group = ToolGroup.Pages),
     Watermark("watermark", R.string.tool_watermark, R.string.tool_watermark, LucideIcons.Droplet, ToolHues.sign, group = ToolGroup.Pages),
     Trim("trim", R.string.common_tool_trim, R.string.common_tool_trim, LucideIcons.Crop, ToolHues.crop, group = ToolGroup.Pages),
@@ -303,6 +304,7 @@ fun AppViewModel.runQuickTool(doc: OpenDocument, tool: QuickTool) {
         QuickTool.Picture -> placePicture(doc, small = false)
         QuickTool.Sticker -> placePicture(doc, small = true)
         QuickTool.Present -> presenting = doc
+        QuickTool.ClearMarks -> clearMarks(doc)
         QuickTool.PageNumbers -> openPageNumbers(doc)
         QuickTool.Watermark -> openWatermark(doc)
         QuickTool.Trim -> openTrim(doc)

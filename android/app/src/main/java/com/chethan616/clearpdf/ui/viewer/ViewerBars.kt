@@ -768,7 +768,8 @@ private fun SubFace(description: String, selected: Boolean, onClick: () -> Unit,
     )
     val named = LocalToolbarLabels.current
     Column(
-        Modifier.width(width).fillMaxHeight().slideToWhenChosen(vivid).pressable(onClick, enabled = enabled, pressedScale = 0.86f).semantics { contentDescription = description },
+        // as wide as its name needs: a fixed cell cut names like "Add image" to "Add ima…"
+        Modifier.widthIn(min = width).padding(horizontal = 2.dp).fillMaxHeight().slideToWhenChosen(vivid).pressable(onClick, enabled = enabled, pressedScale = 0.86f).semantics { contentDescription = description },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
@@ -781,7 +782,7 @@ private fun SubFace(description: String, selected: Boolean, onClick: () -> Unit,
             description,
             style = ClearType.Caption.copy(fontSize = 10.sp, lineHeight = 12.sp),
             color = if (!enabled) ink.copy(alpha = 0.38f) else ink,
-            maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis,
+            maxLines = 1, softWrap = false,
         )
     }
 }

@@ -1705,6 +1705,26 @@ pub fn delete_annotation(doc: &mut Document, page: usize, index: usize) -> Resul
     Ok(set_annots(doc, p, kept)?)
 }
 
+/// Remove every annotation on `page`: the drawings, the highlights, the notes and the stamps
+/// alike, as Acrobat's "Delete all annotations" does. A locked annotation stays, and the whole page
+/// is one undo step. Returns how many went.
+pub fn clear_annotations(doc: &mut Document, page: usize) -> Result<usize, AnnotError> {
+    let p = page_ref(doc, page)?;
+    let list = annots(doc, p);
+    let mut kept: Vec<Object> = Vec::with_capacity(list.len());
+    let mut removed = 0usize;
+    for entry in list {
+        match entry.as_ref() {
+            Some(r) if unlocked(doc, r).is_err() => kept.push(entry),
+            _ => removed += 1,
+        }
+    }
+    if removed > 0 {
+        set_annots(doc, p, kept)?;
+    }
+    Ok(removed)
+}
+
 /// Whether the `/Annots` entry `entry` goes with `going` (from [`with_replies_and_popups`]): it is
 /// one of them, or it is written inline (a file can, though the standard asks for references) and
 /// replies to (`/IRT`) or pops up for (`/Parent`) one of them. An inline entry has no reference

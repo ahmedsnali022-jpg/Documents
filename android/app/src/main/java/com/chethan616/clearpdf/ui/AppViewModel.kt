@@ -27,6 +27,7 @@ import com.chethan616.clearpdf.ui.viewer.LinkFlash
 import com.chethan616.clearpdf.ui.viewer.PagePoint
 import com.chethan616.clearpdf.ui.viewer.ReadAloud
 import com.chethan616.clearpdf.ui.viewer.ViewerTool
+import com.chethan616.clearpdf.ui.viewer.isWriting
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import org.json.JSONObject
@@ -2536,7 +2537,18 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
      * Picture and Sticker: Edit PDF's Add image, one step in. The picture lands where the page is
      * tapped, a third of the page wide (a sixth for a sticker), and can be moved in Edit PDF.
      */
+    /** The writing tool he was using before a picture or a sticker, put back once it is placed. */
+    private var toolBeforePicture: com.chethan616.clearpdf.ui.viewer.ViewerTool? = null
+
+    /** Back to the writing tools after a picture: the bar he had must not stay the Edit bar. */
+    private fun backToWritingAfterPicture(doc: OpenDocument) {
+        val back = toolBeforePicture ?: return
+        toolBeforePicture = null
+        if (doc.controller.tool == com.chethan616.clearpdf.ui.viewer.ViewerTool.Edit) enterTool(doc, back)
+    }
+
     fun placePicture(doc: OpenDocument, small: Boolean) {
+        toolBeforePicture = doc.controller.tool.takeIf { it.isWriting() }
         enterTool(doc, com.chethan616.clearpdf.ui.viewer.ViewerTool.Edit)
         if (doc.controller.tool != com.chethan616.clearpdf.ui.viewer.ViewerTool.Edit) return
         imageSmall = small
@@ -2573,7 +2585,11 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     fun addImage(uri: Uri?) {
         val doc = imageFor ?: return
         imageFor = null
-        if (uri == null) return
+        if (uri == null) {
+            // he backed out: the writing tools come back too
+            backToWritingAfterPicture(doc)
+            return
+        }
         viewModelScope.launch {
             try {
                 val name = files.displayName(uri).removeSuffix(".pdf")
@@ -2610,6 +2626,8 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
                 }
                 eng.tool("page_add_image", args)
                 refresh(doc)
+                // the picture is in: the bar goes back to the writing tools he was using
+                backToWritingAfterPicture(doc)
             } catch (e: Exception) {
                 tell(e.userMessage)
             }
@@ -3030,6 +3048,16 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             val applied = r.optBoolean("applied", true)
             if (n == 0 || !applied) tell(text(R.string.msg_trim_none))
             else tell(getApplication<Application>().resources.getQuantityString(R.plurals.msg_trimmed, n, n))
+        }
+    }
+
+    /**
+     * Clear every drawing, highlight, note, stamp and measurement on the file at once. One action,
+     * as he asked: no question first, but one undo step and the message carries Undo.
+     */
+    fun clearMarks(doc: OpenDocument) {
+        runTool(doc, "comment_clear") {
+            tell(text(R.string.msg_marks_cleared), text(R.string.common_undo)) { undo(doc) }
         }
     }
 

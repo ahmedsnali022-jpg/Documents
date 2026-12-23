@@ -699,6 +699,22 @@ impl Automation {
         self.apply(a, Edit::DeleteAnnotation { page, index })
     }
 
+    /// Remove every annotation on the chosen pages at once: every drawing, highlight, note, stamp
+    /// and measurement, as Acrobat's "Delete all annotations" does. Locked annotations stay, and the
+    /// whole thing is one undo step.
+    pub(crate) fn comment_clear(&mut self, a: &Args) -> Result<Value> {
+        let pages = match a.opt_ints("pages")? {
+            Some(_) => self.pages(a, "pages")?,
+            None => (0..self.doc(a)?.info.pages.len()).collect(),
+        };
+        if pages.is_empty() {
+            return Err(ToolError::InvalidArgs("pages must name at least one page".into()));
+        }
+        let mut out = self.apply(a, Edit::ClearAnnotations { pages: pages.clone() })?;
+        out["pages"] = json!(pages.iter().map(|p| p + 1).collect::<Vec<_>>());
+        Ok(out)
+    }
+
     pub(crate) fn comment_erase(&mut self, a: &Args) -> Result<Value> {
         let page = self.page(a)?;
         let radius = a.opt_num("radius")?.unwrap_or(8.0);

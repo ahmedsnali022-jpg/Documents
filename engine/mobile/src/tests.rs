@@ -1791,3 +1791,25 @@ fn pages_per_sheet_follows_the_arrangement_the_spacing_and_the_margins() {
     let roomy_page = probe.render_page(r.id, 0, 0.5, None).unwrap();
     assert!(tight_page.rgba != roomy_page.rgba, "the spacing and margins did not change the sheet");
 }
+
+/// Clear drawings and notes: one call takes every annotation on the pages, and one undo brings
+/// them all back. This is the tool behind the app's "Clear drawings and notes".
+#[test]
+fn clearing_takes_every_drawing_and_note_at_once() {
+    let s = MobileSession::new();
+    let doc = s.open(text_pdf("Hello brave world\nSecond line here"), None).unwrap().id;
+    for (kind, at) in [("note", "[100.0, 100.0]"), ("note", "[200.0, 200.0]")] {
+        s.execute(
+            "comment_add".into(),
+            format!(r#"{{"doc": {doc}, "page": 1, "type": "{kind}", "contents": "a note", "author": "test", "at": {at}}}"#),
+        )
+        .unwrap();
+    }
+    assert_eq!(s.comments(doc).unwrap().len(), 2, "the notes were not added");
+    let out = s.execute("comment_clear".into(), format!(r#"{{"doc": {doc}}}"#)).unwrap();
+    assert!(out.contains("\"pages\""), "clear reported no pages: {out}");
+    assert!(s.comments(doc).unwrap().is_empty(), "clearing left annotations behind");
+    // one step, and every mark is back
+    s.execute("edit_undo".into(), format!(r#"{{"doc": {doc}}}"#)).unwrap();
+    assert_eq!(s.comments(doc).unwrap().len(), 2, "one undo did not bring both notes back");
+}
