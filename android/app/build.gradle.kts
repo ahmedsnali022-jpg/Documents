@@ -434,5 +434,7 @@ dependencies {
 tasks.withType<Test>().configureEach {
     testLogging {
         exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+        // a test's own measurements and pictures show in the build log
+        showStandardStreams = true
     }
 }

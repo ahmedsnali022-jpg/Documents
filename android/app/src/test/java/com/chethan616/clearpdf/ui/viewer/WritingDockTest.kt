@@ -9,6 +9,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -66,5 +68,16 @@ class WritingDockTest {
         val tall = with(d) { compose.onNodeWithTag("writing-dock").fetchSemanticsNode().size.height.toDp().value }
         assertTrue("the panel grew to ${tall}dp at the largest text size", tall in 120f..180f)
         assertTrue("the name did not grow with the text: $small then $big", big > small * 1.3f)
+        // the numbers, and a picture of the panel, so the bar can be seen without a phone
+        println("WRITINGDOCK-HEIGHT-DP:$normal")
+        println("WRITINGDOCK-TALL-DP:$tall")
+        println("WRITINGDOCK-NAME-PX:$small,$big")
+        val png = runCatching {
+            val image = compose.onNodeWithTag("writing-dock").captureToImage().asAndroidBitmap()
+            val bytes = java.io.ByteArrayOutputStream()
+            image.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, bytes)
+            android.util.Base64.encodeToString(bytes.toByteArray(), android.util.Base64.NO_WRAP)
+        }.getOrNull()
+        println("WRITINGDOCK-PNG:" + (png ?: "none"))
     }
 }
