@@ -116,20 +116,27 @@ fun WritingBar(vm: AppViewModel, doc: OpenDocument) {
         ctl.picker = if (ctl.picker == p) Picker.None else p
     }
     var arranging by remember { mutableStateOf(false) }
+    // the drawing tool's own choices: up when he taps Draw, Highlighter or Eraser
+    var drawChoices by remember { mutableStateOf(false) }
 
     fun choose(tool: WritingTool) {
         when (tool) {
             WritingTool.Pen -> {
                 ctl.drawMode = DrawMode.Pen
                 vm.enterTool(doc, ViewerTool.Draw)
+                // his colour, his thickness and the drawing tool itself come up with it, instead of
+                // waiting at the end of the bar
+                drawChoices = true
             }
             WritingTool.Highlighter -> {
                 ctl.markup = TextMarkup.Highlight
                 vm.enterTool(doc, ViewerTool.Markup)
+                drawChoices = true
             }
             WritingTool.Eraser -> {
                 ctl.drawMode = DrawMode.Eraser
                 vm.enterTool(doc, ViewerTool.Draw)
+                drawChoices = true
             }
             WritingTool.Text -> vm.enterTool(doc, ViewerTool.Text)
             WritingTool.Shapes -> vm.enterTool(doc, ViewerTool.Shape)
@@ -180,15 +187,6 @@ fun WritingBar(vm: AppViewModel, doc: OpenDocument) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             below.forEach { tool -> WritingKey(tool, chosen(tool)) { choose(tool) } }
-        if (inkTool) {
-            SubDivider()
-            ColorDot(prefs.color(if (ctl.tool == ViewerTool.Markup) ctl.markup.styled else StyledTool.Ink), picker == Picker.Color) { toggle(Picker.Color) }
-            SubProperty(
-                LucideIcons.Menu,
-                stringResource(if (ctl.drawMode == DrawMode.Eraser && ctl.tool == ViewerTool.Draw) R.string.toolbar_eraser_size else R.string.toolbar_line_thickness),
-                picker == if (ctl.drawMode == DrawMode.Eraser && ctl.tool == ViewerTool.Draw) Picker.EraserSize else Picker.Width,
-            ) { toggle(if (ctl.drawMode == DrawMode.Eraser && ctl.tool == ViewerTool.Draw) Picker.EraserSize else Picker.Width) }
-        }
         // the chosen tool's own variants, so nothing he had before is lost in one row
         when (ctl.tool) {
             ViewerTool.Markup -> {
@@ -212,6 +210,11 @@ fun WritingBar(vm: AppViewModel, doc: OpenDocument) {
         SubDivider()
         SubTool(LucideIcons.SlidersHorizontal, stringResource(R.string.writing_bar_arrange), false, { arranging = true })
         }
+    }
+
+    if (drawChoices) {
+        // switching tool here must not toggle the one he is already in off
+        DrawChoicesSheet(prefs, ctl, onTool = { t -> if (ctl.tool != t) vm.enterTool(doc, t) }) { drawChoices = false }
     }
 
     if (arranging) {
@@ -261,6 +264,87 @@ private fun WritingKey(tool: WritingTool, chosen: Boolean, onClick: () -> Unit) 
                 maxLines = 1, softWrap = false,
             )
         }
+    }
+}
+
+/**
+ * What he draws next: the drawing tool itself, its colour and its size, in one small sheet that
+ * comes up when he taps Draw (or Highlighter or Eraser). Everything here applies to the next
+ * stroke, so nothing has to be found at the end of the bar first.
+ */
+@Composable
+private fun DrawChoicesSheet(prefs: ToolPrefs, ctl: ViewerController, onTool: (ViewerTool) -> Unit, onDone: () -> Unit) {
+    val c = clear
+    val erasing = ctl.tool == ViewerTool.Draw && ctl.drawMode == DrawMode.Eraser
+    val styling = if (ctl.tool == ViewerTool.Markup) ctl.markup.styled else StyledTool.Ink
+    GlassSheet(onDismiss = onDone, title = stringResource(R.string.writing_draw_title), subtitle = stringResource(R.string.writing_draw_body)) {
+        Column(Modifier.padding(horizontal = 18.dp, vertical = 4.dp)) {
+            Text(stringResource(R.string.writing_draw_tool), style = ClearType.Eyebrow, color = c.inkSoft, modifier = Modifier.padding(top = 6.dp, bottom = 8.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                DrawChip(stringResource(R.string.writing_draw_pen), ctl.tool == ViewerTool.Draw && ctl.drawMode == DrawMode.Pen, Modifier.weight(1f)) {
+                    ctl.drawMode = DrawMode.Pen
+                    onTool(ViewerTool.Draw)
+                }
+                DrawChip(stringResource(R.string.common_tool_highlight), ctl.tool == ViewerTool.Markup, Modifier.weight(1f)) {
+                    ctl.markup = TextMarkup.Highlight
+                    onTool(ViewerTool.Markup)
+                }
+                DrawChip(stringResource(R.string.photo_erase), erasing, Modifier.weight(1f)) {
+                    ctl.drawMode = DrawMode.Eraser
+                    onTool(ViewerTool.Draw)
+                }
+            }
+            Text(stringResource(R.string.writing_draw_colour), style = ClearType.Eyebrow, color = c.inkSoft, modifier = Modifier.padding(top = 18.dp, bottom = 8.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                for (colour in DrawColours) {
+                    val on = prefs.color(styling) == colour
+                    Box(
+                        Modifier.size(32.dp).clip(CircleShape)
+                            .background(colour)
+                            .border(if (on) 3.dp else 1.dp, if (on) Candy.Sky else c.line, CircleShape)
+                            .clickable { prefs.setColor(styling, colour) },
+                    )
+                }
+            }
+            Text(stringResource(if (erasing) R.string.toolbar_eraser_size else R.string.writing_draw_size), style = ClearType.Eyebrow, color = c.inkSoft, modifier = Modifier.padding(top = 18.dp, bottom = 8.dp))
+            if (erasing) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    for (r in listOf(4f, 8f, 16f)) {
+                        DrawChip(stringResource(R.string.toolbar_eraser_radius_pt, r.toInt()), prefs.eraserRadius == r, Modifier.weight(1f)) { prefs.updateEraserRadius(r) }
+                    }
+                }
+            } else {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    for ((w, label) in listOf(1f to R.string.writing_size_thin, 3f to R.string.writing_size_medium, 6f to R.string.writing_size_thick)) {
+                        DrawChip(stringResource(label), prefs.inkWidth == w, Modifier.weight(1f)) { prefs.updateInkWidth(w) }
+                    }
+                }
+            }
+            Spacer(Modifier.height(18.dp))
+            SolidButton(stringResource(R.string.common_done), onDone, Modifier.fillMaxWidth(), weight = ButtonWeight.Primary)
+            Spacer(Modifier.height(16.dp))
+        }
+    }
+}
+
+/** The colours a stroke can take: the app's own sweets, and black for the page. */
+private val DrawColours = listOf(
+    Color(0xFF111827), Candy.Tomato, Candy.Tangerine, Candy.Lemon, Candy.Lime, Candy.Mint, Candy.Sky, Candy.Grape, Candy.Bubblegum,
+)
+
+/** One choice in the drawing sheet: lit when it is the one in force. */
+@Composable
+private fun DrawChip(label: String, on: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val c = clear
+    Box(
+        modifier.height(44.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .background(if (on) Candy.Sky.copy(alpha = 0.18f) else Color.Transparent)
+            .border(if (on) 2.dp else 1.dp, if (on) Candy.Sky else c.line, RoundedCornerShape(14.dp))
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(label, color = c.ink, style = ClearType.Body.copy(fontSize = 14.sp), maxLines = 1, softWrap = false)
     }
 }
 
