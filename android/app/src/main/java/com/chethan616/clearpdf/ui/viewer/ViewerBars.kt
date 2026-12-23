@@ -650,7 +650,8 @@ private fun DockItem(icon: ImageVector, label: String, lit: Boolean, showLabel: 
     val ink = com.chethan616.clearpdf.ui.glass.LocalGlassInk.current.takeIf { it != Color.Unspecified } ?: clear.ink
     val glyph by animateColorAsState(if (lit) Color.White else ink, GlassMotion.settle(), label = "dockInk")
     Column(
-        Modifier.width(54.dp).fillMaxHeight().pressable(onClick, pressedScale = 0.86f).semantics { contentDescription = label },
+        // as wide as its name needs, so no dock name is cut to fit a cell
+        Modifier.widthIn(min = 54.dp).padding(horizontal = 2.dp).fillMaxHeight().pressable(onClick, pressedScale = 0.86f).semantics { contentDescription = label },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
@@ -661,7 +662,7 @@ private fun DockItem(icon: ImageVector, label: String, lit: Boolean, showLabel: 
             Spacer(Modifier.height(2.dp))
             Text(
                 label, style = ClearType.Caption.copy(fontSize = 11.sp, lineHeight = 13.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Medium),
-                color = ink, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis,
+                color = ink, maxLines = 1, softWrap = false,
             )
         }
     }

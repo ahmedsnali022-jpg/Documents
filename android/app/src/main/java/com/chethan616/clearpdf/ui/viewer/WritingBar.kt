@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -33,6 +35,7 @@ import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
@@ -166,28 +169,13 @@ fun WritingBar(vm: AppViewModel, doc: OpenDocument) {
         else -> false
     }
 
-    // the pen and the highlighter keep a colour and a thickness of their own, in the second row
-    val inkTool = ctl.tool == ViewerTool.Draw || ctl.tool == ViewerTool.Markup
     // two tidy rows: half the tools above, half below with the chosen tool's own variants and
     // Arrange, so nothing is crowded and every name has the room it needs
     val order = bar.order
     val above = order.take((order.size + 1) / 2)
     val below = order.drop((order.size + 1) / 2)
-    WritingDock {
-        Row(
-            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            above.forEach { tool -> WritingKey(tool, chosen(tool)) { choose(tool) } }
-        }
-        Row(
-            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            below.forEach { tool -> WritingKey(tool, chosen(tool)) { choose(tool) } }
-        // the chosen tool's own variants, so nothing he had before is lost in one row
+    WritingDock(above, below, ::chosen, ::choose) {
+        // the chosen tool's own variants, in the second row beside its tools
         when (ctl.tool) {
             ViewerTool.Markup -> {
                 SubDivider()
@@ -209,7 +197,6 @@ fun WritingBar(vm: AppViewModel, doc: OpenDocument) {
         }
         SubDivider()
         SubTool(LucideIcons.SlidersHorizontal, stringResource(R.string.writing_bar_arrange), false, { arranging = true })
-        }
     }
 
     if (drawChoices) {
@@ -222,22 +209,54 @@ fun WritingBar(vm: AppViewModel, doc: OpenDocument) {
     }
 }
 
+/** One row of the writing bar: keys at a fixed height, scrolling sideways when they do not fit. */
+internal val DockRowHeight = 54.dp
+
 /**
- * The writing bar's panel: solid, never translucent, with room inside its rounded corners so no
- * letter is ever cut by them, and room above and below for two rows of keys.
+ * The writing bar's panel: solid, never translucent, hugging its two rows, with room inside its
+ * rounded corners so no letter is cut by them. The rows are a fixed height and the panel wraps
+ * them, so nothing can stretch it down the screen.
  */
 @Composable
-private fun WritingDock(content: @Composable ColumnScope.() -> Unit) {
+internal fun WritingDock(
+    above: List<WritingTool>,
+    below: List<WritingTool>,
+    chosen: (WritingTool) -> Boolean,
+    onPick: (WritingTool) -> Unit,
+    extras: @Composable RowScope.() -> Unit = {},
+) {
     val c = clear
     Column(
-        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)
+        Modifier.fillMaxWidth().wrapContentHeight().padding(horizontal = 12.dp, vertical = 8.dp)
             .clip(RoundedCornerShape(26.dp))
             .background(c.solidPanel)
             .border(1.dp, c.line, RoundedCornerShape(26.dp))
-            .padding(horizontal = 14.dp, vertical = 8.dp),
+            .padding(horizontal = 14.dp, vertical = 8.dp)
+            .testTag("writing-dock"),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        CompositionLocalProvider(LocalGlassInk provides c.ink) { content() }
+        CompositionLocalProvider(LocalGlassInk provides c.ink) {
+            DockRow(above, chosen, onPick)
+            DockRow(below, chosen, onPick, extras)
+        }
+    }
+}
+
+/** One row of keys: a fixed height, so the panel can only ever be as tall as its two rows. */
+@Composable
+private fun DockRow(
+    tools: List<WritingTool>,
+    chosen: (WritingTool) -> Boolean,
+    onPick: (WritingTool) -> Unit,
+    extras: @Composable RowScope.() -> Unit = {},
+) {
+    Row(
+        Modifier.fillMaxWidth().height(DockRowHeight).horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        tools.forEach { tool -> WritingKey(tool, chosen(tool)) { onPick(tool) } }
+        extras()
     }
 }
 
@@ -249,7 +268,7 @@ private fun WritingKey(tool: WritingTool, chosen: Boolean, onClick: () -> Unit) 
     val label = stringResource(tool.label)
     Column(
         // as wide as its name needs, never a fixed cell the name has to be cut to fit
-        Modifier.widthIn(min = 58.dp).padding(horizontal = 2.dp).pressable(onClick, pressedScale = 0.86f),
+        Modifier.widthIn(min = 64.dp).padding(horizontal = 8.dp).pressable(onClick, pressedScale = 0.86f),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
