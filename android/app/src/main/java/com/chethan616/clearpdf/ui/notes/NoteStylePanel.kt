@@ -31,7 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.chethan616.clearpdf.notes.NoteAlign
 import com.chethan616.clearpdf.notes.NoteLine
-import com.chethan616.clearpdf.notes.NoteMark
+import com.chethan616.clearpdf.notes.NoteInline
 import com.chethan616.clearpdf.notes.NoteNumbers
 import com.chethan616.clearpdf.ui.theme.Candy
 import com.chethan616.clearpdf.ui.theme.ClearType
@@ -62,11 +62,11 @@ internal fun NoteStylePanel(
     line: NoteLine,
     heading: Int,
     checklist: Boolean,
-    marks: Set<NoteMark>,
+    marks: Set<NoteInline>,
     numbers: NoteNumbers,
     font: NoteFont,
     onHeading: (Int) -> Unit,
-    onMark: (NoteMark) -> Unit,
+    onMark: (NoteInline) -> Unit,
     onIndent: (Boolean) -> Unit,
     onChecklist: () -> Unit,
     onNumbers: (NoteNumbers) -> Unit,
@@ -119,10 +119,10 @@ internal fun NoteStylePanel(
         }
 
         StyleRow {
-            StyleKey("B", marks.contains(NoteMark.Bold), weight = FontWeight.ExtraBold) { onMark(NoteMark.Bold) }
-            StyleKey("I", marks.contains(NoteMark.Italic), italic = true) { onMark(NoteMark.Italic) }
-            StyleKey("U", marks.contains(NoteMark.Underline), underline = true) { onMark(NoteMark.Underline) }
-            StyleKey("S", marks.contains(NoteMark.Strike), strike = true) { onMark(NoteMark.Strike) }
+            StyleKey("B", marks.contains(NoteInline.Bold), weight = FontWeight.ExtraBold) { onMark(NoteInline.Bold) }
+            StyleKey("I", marks.contains(NoteInline.Italic), italic = true) { onMark(NoteInline.Italic) }
+            StyleKey("U", marks.contains(NoteInline.Underline), underline = true) { onMark(NoteInline.Underline) }
+            StyleKey("S", marks.contains(NoteInline.Strike), strike = true) { onMark(NoteInline.Strike) }
             StyleGap()
             StyleKey("Indent") { onIndent(true) }
             StyleKey("Outdent") { onIndent(false) }

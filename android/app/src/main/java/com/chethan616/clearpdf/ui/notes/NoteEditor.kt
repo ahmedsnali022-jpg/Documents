@@ -101,7 +101,7 @@ import com.chethan616.clearpdf.notes.noteLineIndex
 import com.chethan616.clearpdf.notes.noteLineRtl
 import com.chethan616.clearpdf.notes.noteTakeIn
 import com.chethan616.clearpdf.notes.shiftNoteLines
-import com.chethan616.clearpdf.notes.NoteMark
+import com.chethan616.clearpdf.notes.NoteInline
 import com.chethan616.clearpdf.notes.indentNoteLine
 import com.chethan616.clearpdf.notes.noteChecklist
 import com.chethan616.clearpdf.notes.noteHeadingLevel
@@ -110,7 +110,7 @@ import com.chethan616.clearpdf.notes.setNoteHeading
 import com.chethan616.clearpdf.notes.tickNoteChecklist
 import com.chethan616.clearpdf.notes.toggleNoteBold
 import com.chethan616.clearpdf.notes.toggleNoteChecklist
-import com.chethan616.clearpdf.notes.toggleNoteMark
+import com.chethan616.clearpdf.notes.toggleNoteInline
 import com.chethan616.clearpdf.notes.withBodyBlocks
 import com.chethan616.clearpdf.ui.AppViewModel
 import com.chethan616.clearpdf.ui.LucideIcons
@@ -420,15 +420,15 @@ fun NoteEditor(vm: AppViewModel, id: String) {
                 heading = noteHeadingLevel(caretText),
                 checklist = noteChecklist(caretText) != null,
                 marks = setOfNotNull(
-                    NoteMark.Bold.takeIf { noteMarkAt(body.text, body.selection.min, it) },
-                    NoteMark.Italic.takeIf { noteMarkAt(body.text, body.selection.min, it) },
-                    NoteMark.Underline.takeIf { noteMarkAt(body.text, body.selection.min, it) },
-                    NoteMark.Strike.takeIf { noteMarkAt(body.text, body.selection.min, it) },
+                    NoteInline.Bold.takeIf { noteInlineAt(body.text, body.selection.min, it) },
+                    NoteInline.Italic.takeIf { noteInlineAt(body.text, body.selection.min, it) },
+                    NoteInline.Underline.takeIf { noteInlineAt(body.text, body.selection.min, it) },
+                    NoteInline.Strike.takeIf { noteInlineAt(body.text, body.selection.min, it) },
                 ),
                 numbers = numbers,
                 font = look.font,
                 onHeading = { level -> retype { setNoteHeading(body.text, body.selection.min, level) } },
-                onMark = { mark -> retype { toggleNoteMark(body.text, body.selection.min until body.selection.max, mark) } },
+                onMark = { mark -> retype { toggleNoteInline(body.text, body.selection.min until body.selection.max, mark) } },
                 onIndent = { inward -> retype { indentNoteLine(body.text, body.selection.min, inward) } },
                 onChecklist = { retype { toggleNoteChecklist(body.text, body.selection.min) } },
                 onNumbers = { numbers = it },

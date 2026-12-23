@@ -226,7 +226,7 @@ internal fun JSONObject.toNoteLine(): NoteLine = NoteLine(
 )
 
 /** The inline marks a note's words can carry, each with the token that sets it. */
-enum class NoteMark(val token: String) {
+enum class NoteInline(val token: String) {
     Bold("**"),
     Italic("*"),
     Underline("__"),
@@ -234,7 +234,7 @@ enum class NoteMark(val token: String) {
 }
 
 /** Where [token] marks words on the line at [offset]: true when the caret sits inside one. */
-internal fun noteMarkAt(s: String, offset: Int, mark: NoteMark): Boolean {
+internal fun noteInlineAt(s: String, offset: Int, mark: NoteInline): Boolean {
     val t = mark.token
     val span = noteLineSpan(s, offset)
     val line = s.substring(span.first, span.last + 1)
@@ -264,7 +264,7 @@ internal fun noteMarkAt(s: String, offset: Int, mark: NoteMark): Boolean {
  * Set or take off one inline mark for the words he selected, or for the line he is on when nothing
  * is selected. The marks are put only where they belong, so the note keeps no stray symbols.
  */
-internal fun toggleNoteMark(s: String, selection: IntRange, mark: NoteMark): Pair<String, IntRange> {
+internal fun toggleNoteInline(s: String, selection: IntRange, mark: NoteInline): Pair<String, IntRange> {
     val t = mark.token
     var a: Int
     var b: Int
