@@ -162,12 +162,13 @@ fun ViewerScreen(vm: AppViewModel, doc: OpenDocument) {
         when {
             ctl.tool == ViewerTool.None -> QuickBarHeight.toPx() + quickExtraPx
             // the writing bar is two rows high: the page area leaves room for both
-            ctl.tool.isWriting() -> WritingBarHeight.toPx()
+            // hidden, the writing bar takes no room at all: the page runs to the bottom
+            ctl.tool.isWriting() -> if (ctl.writingBarShown) WritingBarHeight.toPx() else BottomBarHeight.toPx()
             else -> BottomBarHeight.toPx()
         }
     }
     // keyed on the document too: one opened over another (Create, Combine) has a fresh page view
-    LaunchedEffect(doc, statusPx, navPx, ctl.tool, vm.readingMode, bottomPx, vm.barsOverPage) {
+    LaunchedEffect(doc, statusPx, navPx, ctl.tool, vm.readingMode, bottomPx, vm.barsOverPage, ctl.writingBarShown) {
         // Keep the page viewport fixed while Find replaces the top bar. Releasing the bottom-bar
         // space here shifts every page at the same time as the search pill animates.
         val bottomShown = !vm.readingMode
@@ -537,6 +538,19 @@ fun ViewerScreen(vm: AppViewModel, doc: OpenDocument) {
             if (showBottomTools) GlassBars(ctl.barsVisible && !ctl.searching && !vm.readingMode, fromTop = false) {
                 // measured as drawn (a formatting panel makes it taller): the boxes typed in keep clear of it
                 Column(barSides.then(Modifier.onSizeChanged { ctl.toolBarPx = it.height.toFloat() })) {
+                    if (ctl.tool.isWriting()) {
+                        // his own switch for the writing tools: a tap puts them away, a tap brings
+                        // them back, and the page is whole while they are away
+                        Row(
+                            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
+                            horizontalArrangement = Arrangement.End,
+                        ) {
+                            com.chethan616.clearpdf.ui.glass.SolidCircle(
+                                onClick = { ctl.toggleWritingBar() },
+                                label = stringResource(if (ctl.writingBarShown) R.string.writing_bar_hide else R.string.writing_bar_show),
+                            ) { com.chethan616.clearpdf.ui.glass.GlassIcon(LucideIcons.PenLine, null, Modifier.size(20.dp)) }
+                        }
+                    }
                     if (vm.wordEditing == doc) {
                         WordEditDock(vm, doc)
                     } else if (ctl.tool == ViewerTool.None) {
@@ -564,7 +578,7 @@ fun ViewerScreen(vm: AppViewModel, doc: OpenDocument) {
                                 onMenuAt = { ctl.dockMenu = it },
                             )
                         }
-                    } else {
+                    } else if (!ctl.tool.isWriting() || ctl.writingBarShown) {
                         ToolSubToolbar(vm, doc)
                     }
                 }

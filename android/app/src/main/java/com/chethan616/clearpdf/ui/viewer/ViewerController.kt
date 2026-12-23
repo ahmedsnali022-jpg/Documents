@@ -123,6 +123,14 @@ class ViewerController {
         scrollTravel = 0f
     }
 
+    /** Whether the writing tools are showing: his own switch, kept while the document is open. */
+    var writingBarShown by mutableStateOf(true)
+
+    /** Show or hide the writing bar: the page is whole when it is away. */
+    fun toggleWritingBar() {
+        writingBarShown = !writingBarShown
+    }
+
     fun toggleBars() {
         if (!barsLocked) barsVisible = !barsVisible
         scrollTravel = 0f
