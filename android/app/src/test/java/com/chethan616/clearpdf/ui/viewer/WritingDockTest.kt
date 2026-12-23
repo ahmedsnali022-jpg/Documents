@@ -47,27 +47,27 @@ class WritingDockTest {
             CompositionLocalProvider(LocalDensity provides Density(d.density, scale), LocalToolbarLabels provides true) {
                 Box(Modifier.fillMaxWidth()) {
                     WritingDock(
-                        above = WritingTool.DEFAULT.take(6),
-                        below = WritingTool.DEFAULT.drop(6),
+                        tools = WritingTool.DEFAULT,
                         chosen = { false },
                         onPick = {},
-                    ) { Text("Arrange the tools") }
+                        arrange = {},
+                    )
                 }
             }
         }
         compose.waitForIdle()
         val d = requireNotNull(density)
         val normal = with(d) { compose.onNodeWithTag("writing-dock").fetchSemanticsNode().size.height.toDp().value }
-        assertTrue("the panel is ${normal}dp tall on a phone: it must hug its two rows", normal in 150f..190f)
+        assertTrue("the panel is ${normal}dp tall on a phone: it must hug its three rows of keys", normal in 200f..270f)
         // a name is as wide as its own words, so it grows with the text instead of being cut
         // its own laid-out width, not the part of it that happens to be on screen
-        val small = compose.onNodeWithText("Arrange the tools").fetchSemanticsNode().size.width
+        val small = compose.onNodeWithText("Arrange").fetchSemanticsNode().size.width
         scale = 2f
         compose.waitForIdle()
-        val big = compose.onNodeWithText("Arrange the tools").fetchSemanticsNode().size.width
+        val big = compose.onNodeWithText("Arrange").fetchSemanticsNode().size.width
         val tall = with(d) { compose.onNodeWithTag("writing-dock").fetchSemanticsNode().size.height.toDp().value }
-        assertTrue("the panel grew to ${tall}dp at the largest text size", tall in 150f..190f)
-        assertTrue("the name did not grow with the text: $small then $big", big > small * 1.3f)
+        assertTrue("the panel grew to ${tall}dp at the largest text size", tall in 200f..270f)
+        assertTrue("the name changed size with the text and would be cut: $small then $big", big <= small * 1.05f)
         // the numbers, and a picture of the panel, so the bar can be seen without a phone
         println("WRITINGDOCK-HEIGHT-DP:$normal")
         println("WRITINGDOCK-TALL-DP:$tall")
