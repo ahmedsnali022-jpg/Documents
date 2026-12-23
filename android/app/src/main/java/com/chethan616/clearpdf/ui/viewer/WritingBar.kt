@@ -335,7 +335,7 @@ internal fun WritingDock(
 private fun DockKey(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit) {
     val c = clear
     Column(
-        Modifier.fillMaxWidth().padding(horizontal = 2.dp).pressable(onClick, onLongClick = onLongClick, pressedScale = 0.86f),
+        Modifier.fillMaxWidth().padding(horizontal = 2.dp).pressable(onClick, pressedScale = 0.86f),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
