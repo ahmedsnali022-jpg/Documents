@@ -37,3 +37,20 @@ internal fun Note.insertBlock(block: String, at: Int): Note {
     }
     return copy(body = lines.joinToString("\n"))
 }
+
+/**
+ * The note's words as the editor should now show them, and where the caret goes.
+ *
+ * A picture, a sticker or a voice note is put into the note by the store, not by the field he is
+ * typing in, so the field keeps the words it had and the block stays invisible until the note is
+ * reopened. Taking the store's words in as soon as they differ fixes that; a change before the
+ * caret carries the caret along with it, and a change after it leaves the caret where it was.
+ */
+internal fun noteTakeIn(stored: String, shown: String, caret: Int): Pair<String, Int> {
+    val at = caret.coerceIn(0, shown.length)
+    if (stored == shown) return shown to at
+    val prefix = shown.commonPrefixWith(stored).length
+    val delta = stored.length - shown.length
+    val moved = if (at >= prefix) at + delta else at
+    return stored to moved.coerceIn(0, stored.length)
+}

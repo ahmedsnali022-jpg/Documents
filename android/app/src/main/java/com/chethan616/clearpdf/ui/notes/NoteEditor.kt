@@ -99,6 +99,7 @@ import com.chethan616.clearpdf.notes.noteBoldAt
 import com.chethan616.clearpdf.notes.noteBoldRanges
 import com.chethan616.clearpdf.notes.noteLineIndex
 import com.chethan616.clearpdf.notes.noteLineRtl
+import com.chethan616.clearpdf.notes.noteTakeIn
 import com.chethan616.clearpdf.notes.shiftNoteLines
 import com.chethan616.clearpdf.notes.toggleNoteBold
 import com.chethan616.clearpdf.notes.withBodyBlocks
@@ -185,6 +186,17 @@ fun NoteEditor(vm: AppViewModel, id: String) {
         val n = vm.notes.get(id) ?: return
         if (n.title != title.text || n.body != body.text || n.lines != lines || n.numbers != numbers || n.numberStart != numberStart) {
             vm.notes.put(n.copy(title = title.text, body = body.text, lines = lines, numbers = numbers, numberStart = numberStart))
+        }
+    }
+    // a picture put in from the picker or the camera is written to the note in the store, not into
+    // this field: take the note's words in so it shows at once, at the caret, instead of only when
+    // the note is opened again
+    LaunchedEffect(note.body) {
+        if (note.body != body.text) {
+            val shown = body.text
+            val (text, caret) = noteTakeIn(note.body, shown, body.selection.start)
+            lines = shiftNoteLines(lines, shown, text)
+            body = TextFieldValue(text, TextRange(caret))
         }
     }
     LaunchedEffect(title.text, body.text, lines, numbers, numberStart) { commit() }
