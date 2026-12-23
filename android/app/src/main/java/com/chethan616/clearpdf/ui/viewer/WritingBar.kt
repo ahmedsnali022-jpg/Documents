@@ -210,7 +210,8 @@ fun WritingBar(vm: AppViewModel, doc: OpenDocument) {
 }
 
 /** One row of the writing bar: keys at a fixed height, scrolling sideways when they do not fit. */
-internal val DockRowHeight = 54.dp
+// room for the glyph and its whole name under it: at 54 dp the names were cut in half
+internal val DockRowHeight = 64.dp
 
 /**
  * The writing bar's panel: solid, never translucent, hugging its two rows, with room inside its
