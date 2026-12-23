@@ -227,12 +227,14 @@ internal fun WritingDock(
 ) {
     val c = clear
     Column(
-        Modifier.fillMaxWidth().wrapContentHeight().padding(horizontal = 12.dp, vertical = 8.dp)
+        // the tag is first so it names the whole panel, padding and all, and the test measures
+        // what he actually sees
+        Modifier.fillMaxWidth().wrapContentHeight().testTag("writing-dock")
+            .padding(horizontal = 12.dp, vertical = 8.dp)
             .clip(RoundedCornerShape(26.dp))
             .background(c.solidPanel)
             .border(1.dp, c.line, RoundedCornerShape(26.dp))
-            .padding(horizontal = 14.dp, vertical = 8.dp)
-            .testTag("writing-dock"),
+            .padding(horizontal = 14.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         CompositionLocalProvider(LocalGlassInk provides c.ink) {
