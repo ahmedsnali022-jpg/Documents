@@ -2296,4 +2296,15 @@
     <string name="writing_bar_move_up">Move up</string>
     <string name="writing_bar_move_down">Move down</string>
     <string name="writing_bar_take_off">Take off the bar</string>
+    <string name="dock_draw">Draw</string>
+    <string name="dock_highlight">Highlight</string>
+    <string name="dock_eraser">Eraser</string>
+    <string name="dock_text">Text</string>
+    <string name="dock_shapes">Shapes</string>
+    <string name="dock_picture">Picture</string>
+    <string name="dock_sticker">Sticker</string>
+    <string name="dock_comment">Comment</string>
+    <string name="dock_voice">Voice</string>
+    <string name="dock_undo">Undo</string>
+    <string name="dock_redo">Redo</string>
 </resources>

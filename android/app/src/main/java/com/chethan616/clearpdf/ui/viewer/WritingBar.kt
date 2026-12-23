@@ -62,17 +62,19 @@ import com.chethan616.clearpdf.ui.theme.ClearColors
  * and in what order, and the choice is kept.
  */
 enum class WritingTool(val id: String, val label: Int, val icon: ImageVector) {
-    Pen("pen", R.string.toolbar_draw_freeform, LucideIcons.PenLine),
-    Highlighter("highlighter", R.string.common_tool_highlight, LucideIcons.Highlighter),
-    Eraser("eraser", R.string.photo_erase, LucideIcons.BrushCleaning),
-    Text("text", R.string.toolbar_tool_text, LucideIcons.Type),
-    Shapes("shapes", R.string.tool_shapes, LucideIcons.Shapes),
-    Picture("picture", R.string.tool_picture, LucideIcons.ImagePlus),
-    Sticker("sticker", R.string.tool_sticker, LucideIcons.Smile),
-    Note("note", R.string.toolbar_text_comment, LucideIcons.MessageSquareText),
-    Audio("audio", R.string.toolbar_voice_comment, LucideIcons.MicAudioLines),
-    Undo("undo", R.string.word_undo, LucideIcons.Undo2),
-    Redo("redo", R.string.word_redo, LucideIcons.Redo2),
+    // one word each: a dock row holds six keys, and a long name in a narrow cell was the label
+    // he saw cut in half. The whole set still says what each key does.
+    Pen("pen", R.string.dock_draw, LucideIcons.PenLine),
+    Highlighter("highlighter", R.string.dock_highlight, LucideIcons.Highlighter),
+    Eraser("eraser", R.string.dock_eraser, LucideIcons.BrushCleaning),
+    Text("text", R.string.dock_text, LucideIcons.Type),
+    Shapes("shapes", R.string.dock_shapes, LucideIcons.Shapes),
+    Picture("picture", R.string.dock_picture, LucideIcons.ImagePlus),
+    Sticker("sticker", R.string.dock_sticker, LucideIcons.Smile),
+    Note("note", R.string.dock_comment, LucideIcons.MessageSquareText),
+    Audio("audio", R.string.dock_voice, LucideIcons.MicAudioLines),
+    Undo("undo", R.string.dock_undo, LucideIcons.Undo2),
+    Redo("redo", R.string.dock_redo, LucideIcons.Redo2),
     ;
 
     companion object {
@@ -231,11 +233,11 @@ internal fun WritingDock(
         // the tag is first so it names the whole panel, padding and all, and the test measures
         // what he actually sees
         Modifier.fillMaxWidth().wrapContentHeight().testTag("writing-dock")
-            .padding(horizontal = 12.dp, vertical = 8.dp)
+            .padding(horizontal = 8.dp, vertical = 8.dp)
             .clip(RoundedCornerShape(26.dp))
             .background(c.solidPanel)
             .border(1.dp, c.line, RoundedCornerShape(26.dp))
-            .padding(horizontal = 14.dp, vertical = 8.dp),
+            .padding(horizontal = 10.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         CompositionLocalProvider(LocalGlassInk provides c.ink) {
@@ -255,7 +257,7 @@ private fun DockRow(
 ) {
     Row(
         Modifier.fillMaxWidth().height(DockRowHeight).horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         tools.forEach { tool -> WritingKey(tool, chosen(tool)) { onPick(tool) } }
@@ -271,17 +273,17 @@ private fun WritingKey(tool: WritingTool, chosen: Boolean, onClick: () -> Unit) 
     val label = stringResource(tool.label)
     Column(
         // as wide as its name needs, never a fixed cell the name has to be cut to fit
-        Modifier.widthIn(min = 64.dp).padding(horizontal = 8.dp).pressable(onClick, pressedScale = 0.86f),
+        Modifier.widthIn(min = 44.dp).padding(horizontal = 2.dp).pressable(onClick, pressedScale = 0.86f),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Box(Modifier.size(42.dp).clip(CircleShape).background(if (chosen) Candy.Sky else Color.Transparent), contentAlignment = Alignment.Center) {
-            Icon(tool.icon, label, tint = if (chosen) Color.White else c.ink, modifier = Modifier.size(22.dp))
+        Box(Modifier.size(36.dp).clip(CircleShape).background(if (chosen) Candy.Sky else Color.Transparent), contentAlignment = Alignment.Center) {
+            Icon(tool.icon, label, tint = if (chosen) Color.White else c.ink, modifier = Modifier.size(20.dp))
         }
         if (named) {
             Text(
                 label,
-                style = ClearType.Caption.copy(fontSize = 10.sp, lineHeight = 12.sp),
+                style = ClearType.Caption.copy(fontSize = 9.5.sp, lineHeight = 11.sp),
                 color = c.ink,
                 maxLines = 1, softWrap = false,
             )
