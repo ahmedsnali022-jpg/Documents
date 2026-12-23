@@ -105,7 +105,7 @@ import com.chethan616.clearpdf.notes.NoteInline
 import com.chethan616.clearpdf.notes.indentNoteLine
 import com.chethan616.clearpdf.notes.noteChecklist
 import com.chethan616.clearpdf.notes.noteHeadingLevel
-import com.chethan616.clearpdf.notes.noteMarkAt
+import com.chethan616.clearpdf.notes.noteInlineAt
 import com.chethan616.clearpdf.notes.setNoteHeading
 import com.chethan616.clearpdf.notes.tickNoteChecklist
 import com.chethan616.clearpdf.notes.toggleNoteBold
