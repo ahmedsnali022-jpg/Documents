@@ -1731,3 +1731,18 @@ fn a_turned_page_reads_the_same_but_looks_different() {
     let regions = v["visual"].as_array().map_or(0, |r| r.len());
     assert!(regions > 0, "the visual comparison found nothing on a page that was turned: {seen}");
 }
+
+/// Extract pages: the pages he picks become their own PDF, and that file opens with just those
+/// pages. The app's Extract tool is this command behind the page grid.
+#[test]
+fn extracting_pages_writes_a_new_pdf_with_just_those_pages() {
+    let s = MobileSession::new();
+    let doc = s.open(blank_pdf(3), None).unwrap().id;
+    let out = scratch().join("picked.pdf");
+    s.execute("page_extract".into(), format!(r#"{{"doc": {doc}, "pages": [2, 3], "out": "{}"}}"#, out.to_string_lossy()))
+        .unwrap();
+    assert!(out.exists(), "extract wrote no file");
+    let again = MobileSession::new();
+    let info = again.open(out.to_string_lossy().into_owned(), None).unwrap();
+    assert_eq!(info.pages.len(), 2, "the picked pages did not come out as their own two-page PDF");
+}

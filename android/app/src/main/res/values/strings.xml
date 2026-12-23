@@ -528,6 +528,8 @@
     <string name="pages_page">Page %1$d</string>
     <string name="pages_insert_page">Insert Page</string>
     <string name="pages_extract">Extract</string>
+    <string name="tool_extract_pages">Extract pages</string>
+    <string name="home_about_extract_pages">Choose pages and keep them as their own PDF</string>
     <!-- Translator note: rotate the selected pages a quarter turn to the left. Keep it short. -->
     <string name="pages_rotate_left">Left</string>
     <!-- Translator note: rotate the selected pages a quarter turn to the right. Keep it short. -->

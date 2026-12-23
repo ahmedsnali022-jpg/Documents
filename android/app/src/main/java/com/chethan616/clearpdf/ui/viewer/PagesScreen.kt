@@ -109,6 +109,8 @@ fun PagesScreen(vm: AppViewModel, doc: OpenDocument, onClose: () -> Unit) {
     val copying = doc.pickingImagesToCopy
     var multiple by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     val exporting = vm.imageExport
+    // extract pages as its own tool: the same grid, with the pages he ticks kept as a new PDF
+    val extracting = vm.extractMode
     // the order on screen: the pages' own, or the one a carried page is making as it passes
     val shown = drag.live ?: ids
     // a change made anywhere else (an insert, an undo) gets keys for its pages, and pages that have
@@ -121,6 +123,7 @@ fun PagesScreen(vm: AppViewModel, doc: OpenDocument, onClose: () -> Unit) {
         doc.pickingImagesToCopy = false
         vm.organizing = false
         vm.imageExport = null
+        vm.extractMode = false
         selected.clear()
         onClose()
     }
@@ -128,7 +131,7 @@ fun PagesScreen(vm: AppViewModel, doc: OpenDocument, onClose: () -> Unit) {
     // from the grid returns to the grid
     val openedOrganizing = remember { vm.organizing }
     fun back() {
-        if (exporting != null || openedOrganizing) {
+        if (exporting != null || extracting || openedOrganizing) {
             close()
         } else if (organizing) {
             vm.organizing = false
@@ -194,7 +197,7 @@ fun PagesScreen(vm: AppViewModel, doc: OpenDocument, onClose: () -> Unit) {
             }
             Spacer(Modifier.width(14.dp))
             Text(
-                if ((organizing || multiple) && picked.isNotEmpty()) pluralStringResource(R.plurals.pages_selected_count, picked.size, picked.size) else if (copying) stringResource(R.string.copy_as_image) else if (organizing) stringResource(R.string.toolbar_label_organize) else stringResource(R.string.pages_title),
+                if ((organizing || multiple) && picked.isNotEmpty()) pluralStringResource(R.plurals.pages_selected_count, picked.size, picked.size) else if (copying) stringResource(R.string.copy_as_image) else if (extracting) stringResource(R.string.tool_extract_pages) else if (organizing) stringResource(R.string.toolbar_label_organize) else stringResource(R.string.pages_title),
                 style = com.chethan616.clearpdf.ui.theme.ClearType.Title, color = com.chethan616.clearpdf.ui.theme.clear.ink, maxLines = 1, modifier = Modifier.weight(1f),
             )
             if (organizing && exporting == null) {
@@ -340,6 +343,10 @@ fun PagesScreen(vm: AppViewModel, doc: OpenDocument, onClose: () -> Unit) {
                         vm.copyPageImages(doc, picked, share = true)
                     }
                 }
+            } else if (extracting) {
+                // the pages he ticked, kept as their own PDF, which then opens
+                OrganizeItem(LucideIcons.FileOutput, stringResource(R.string.pages_extract), enabled) { vm.extractPages(doc, picked) }
+                OrganizeItem(LucideIcons.X, stringResource(R.string.common_cancel), true) { close() }
             } else if (exporting != null) {
                 // picking the pages to export: save them to the phone's pictures, or share them
                 OrganizeItem(LucideIcons.Save, stringResource(R.string.common_save), enabled) { vm.writeImages(doc, exporting, picked, share = false) }

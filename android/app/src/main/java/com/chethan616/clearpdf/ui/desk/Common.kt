@@ -96,6 +96,8 @@ object ToolCatalog {
     val Trim = ToolDef("trim", LucideIcons.Crop, R.string.common_tool_trim, R.string.home_about_trim, Candy.Mint, setOf("Edit")) { it.toolForFile(FileTool.Trim) }
     /** One PDF into several (#170): single pages, every few pages, or at its bookmarks. */
     val Split = ToolDef("split", LucideIcons.Scissors, R.string.tool_split, R.string.home_about_split, Candy.Tangerine, setOf("Edit")) { it.toolForFile(FileTool.Split) }
+    /** The pages he picks, kept as a new PDF: the page picker the other page tools use. */
+    val ExtractPages = ToolDef("extract", LucideIcons.FileOutput, R.string.tool_extract_pages, R.string.home_about_extract_pages, Candy.Sky, setOf("Edit")) { it.toolForFile(FileTool.Extract) }
     /** Page numbers, a watermark and one page size for the whole document: three page-wide stamps. */
     val PageNumbers = ToolDef("numbers", LucideIcons.Hash, R.string.tool_page_numbers, R.string.home_about_page_numbers, Candy.Sky, setOf("Edit")) { it.toolForFile(FileTool.PageNumbers) }
     val Watermark = ToolDef("watermark", LucideIcons.Droplet, R.string.tool_watermark, R.string.home_about_watermark, Candy.Grape, setOf("Edit")) { it.toolForFile(FileTool.Watermark) }
@@ -123,7 +125,7 @@ object ToolCatalog {
     // is a tile of its own
     val Codes = ToolDef("codes", LucideIcons.QrCodeScanner, R.string.code_title, R.string.code_about, Candy.Sky, setOf("Create", "Read")) { it.toolScreen = com.chethan616.clearpdf.ui.ToolScreen.Codes }
     // Photos to PDF sits beside Combine files: both turn several files into one document
-    val All = listOf(Edit, FillSign, Codes, Scan, Combine, Photos, Split, PageNumbers, Watermark, Resize, PdfToImages, OfficeToPdf, Compare, PdfToMarkdown, Comment, ReadAloud, Organize, Compress, Export, Crop, Trim, Protect, Create, EditPhoto)
+    val All = listOf(Edit, FillSign, Codes, Scan, Combine, Photos, Split, ExtractPages, PageNumbers, Watermark, Resize, PdfToImages, OfficeToPdf, Compare, PdfToMarkdown, Comment, ReadAloud, Organize, Compress, Export, Crop, Trim, Protect, Create, EditPhoto)
 }
 
 /**

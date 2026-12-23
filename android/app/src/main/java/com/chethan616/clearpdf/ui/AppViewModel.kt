@@ -2900,10 +2900,17 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     }
 
     /** Put [file] into Downloads as [name] and say so, with Open. */
-    private suspend fun deliver(file: File, name: String, mime: String = "application/pdf") {
+    private suspend fun deliver(file: File, name: String, mime: String = "application/pdf", openAfter: Boolean = false) {
         val uri = withContext(Dispatchers.IO) { files.saveToDownloads(file, name, mime).also { file.delete() } }
         val size = withContext(Dispatchers.IO) { files.size(uri) }
         val saved = size?.let { text(R.string.msg_saved_downloads_size, name, com.chethan616.clearpdf.ui.viewer.formatSize(it)) } ?: text(R.string.msg_saved_downloads, name)
+        // the file he asked for is the result: it opens itself, rather than leaving him on a screen
+        // with nothing but a message about a file he has to go and find
+        if (openAfter && mime == "application/pdf") {
+            tell(saved)
+            open(uri)
+            return
+        }
         if (mime == "application/pdf") tell(saved, text(R.string.common_open)) { open(uri) }
         else tell(saved, text(R.string.common_open)) {
             intents.trySend(Intent.createChooser(Intent(Intent.ACTION_VIEW).setDataAndType(uri, mime).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), null))
@@ -2932,7 +2939,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             tell(text(R.string.msg_compress_no_gain))
             return@job
         }
-        deliver(out, "${doc.title}_compressed.pdf")
+        deliver(out, "${doc.title}_compressed.pdf", openAfter = true)
     }
 
     /** Combine the gathered files, in order, into [name].pdf. */
@@ -2942,7 +2949,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         eng.tool("doc_combine", mapOf("paths" to paths, "out" to out.absolutePath))
         toolScreen = null
         combineFiles.clear()
-        deliver(out, DocumentFiles.safeName(name))
+        deliver(out, DocumentFiles.safeName(name), openAfter = true)
     }
 
     /**
@@ -2973,7 +2980,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         save(doc)
         val out = unlockedCopy(doc) ?: error(text(R.string.msg_unlock_failed))
         toolScreen = null
-        deliver(out, "${doc.title}_unlocked.pdf")
+        deliver(out, "${doc.title}_unlocked.pdf", openAfter = true)
     }
 
     /**
@@ -3124,8 +3131,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
                     val uris = withContext(Dispatchers.IO) { files.shareableAll(listOf(out to name)) }
                     intents.trySend(Intent.createChooser(sendIntent(uris, "application/pdf"), null))
                 } else {
-                    withContext(Dispatchers.IO) { files.saveToDownloads(out, name) }
-                    tell(text(R.string.msg_pages_per_sheet_saved))
+                    deliver(out, name, openAfter = true)
                 }
             } finally {
                 if (!share) dir.deleteRecursively()
@@ -3276,7 +3282,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             "pdf" -> "application/pdf"
             else -> "text/plain"
         }
-        deliver(out, name, mime)
+        deliver(out, name, mime, openAfter = format == "pdf")
     }
 
     /** Every page of [doc] as an image (200 dpi) in Pictures/ClearPDF. */
@@ -3502,11 +3508,28 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
         }
     }
 
-    /** Pages [pages] (0-based) of [doc] as a new PDF in Downloads. */
+    /** Extract pages: the pages grid, set to keep the pages he ticks as a new PDF. */
+    var extractMode by mutableStateOf(false)
+
+    /** Extract pages, as its own tool: the same page picker the other page tools use. */
+    fun startExtract(doc: OpenDocument) {
+        if (doc.isOffice) {
+            tell(text(R.string.msg_split_pdf_only))
+            return
+        }
+        organizing = true
+        extractMode = true
+        doc.controller.pagesOpen = true
+    }
+
+    /** Pages [pages] (0-based) of [doc] as a new PDF in Downloads, which then opens. */
     fun extractPages(doc: OpenDocument, pages: List<Int>) = job(text(R.string.msg_busy_extracting)) { eng ->
         val out = tempFile("pdf")
         eng.tool("page_extract", mapOf("doc" to doc.id, "pages" to pages.map { it + 1 }, "out" to out.absolutePath))
-        deliver(out, "Pages from ${doc.title}.pdf")
+        extractMode = false
+        organizing = false
+        doc.controller.pagesOpen = false
+        deliver(out, "Pages from ${doc.title}.pdf", openAfter = true)
     }
 
     // ---- Scan ---------------------------------------------------------------------------------
@@ -3956,7 +3979,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             val out = tempFile(format)
             val name = "${doc.title}.$format"
             runCatching { eng.command { exportOffice(doc.id, format, out.absolutePath) } }
-                .onSuccess { deliver(out, name, DocumentTypes.mimeOf(name)) }
+                .onSuccess { deliver(out, name, DocumentTypes.mimeOf(name), openAfter = format == "pdf") }
                 .onFailure { tell(it.userMessage) }
         }
     }
@@ -4838,6 +4861,7 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
             FileTool.Compress -> openCompress(doc)
             FileTool.Export -> openExport(doc)
             FileTool.Split -> if (doc.isOffice) tell(text(R.string.msg_split_pdf_only)) else toolScreen = ToolScreen.Split(doc)
+            FileTool.Extract -> startExtract(doc)
             FileTool.Protect -> openProtect(doc)
             FileTool.Crop -> openCrop(doc)
             FileTool.Trim -> openTrim(doc)
