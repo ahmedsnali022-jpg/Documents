@@ -98,6 +98,7 @@ import com.chethan616.clearpdf.notes.checkItem
 import com.chethan616.clearpdf.notes.noteBoldAt
 import com.chethan616.clearpdf.notes.noteBoldRanges
 import com.chethan616.clearpdf.notes.noteLineIndex
+import com.chethan616.clearpdf.notes.noteLineStart
 import com.chethan616.clearpdf.notes.noteLineRtl
 import com.chethan616.clearpdf.notes.noteTakeIn
 import com.chethan616.clearpdf.notes.shiftNoteLines
@@ -162,8 +163,11 @@ fun NoteEditor(vm: AppViewModel, id: String) {
     var numbers by remember(id) { mutableStateOf(note.numbers) }
     var numberStart by remember(id) { mutableStateOf(note.numberStart) }
     var formatOpen by remember(id) { mutableStateOf(false) }
-    // the quick style panel, open over the writing while he sets the line's look
+    // the quick style panel, open over the writing while he sets the line's look. The line it acts
+    // on is taken when it opens: the caret can move while the panel is up, and a choice he made
+    // must stay on the line he made it for instead of jumping to wherever the caret went.
     var styleOpen by remember(id) { mutableStateOf(false) }
+    var styleLine by remember(id) { mutableStateOf(0) }
     // the line the Format sheet is about: taken when it opens, because the body's caret can move
     // (or be lost when the sheet takes focus) while the sheet is up, and Apply must land on the
     // line he opened it for
@@ -213,9 +217,8 @@ fun NoteEditor(vm: AppViewModel, id: String) {
         body = TextFieldValue(next, TextRange(at))
     }
 
-    /** Change the look of the line the caret is on. */
-    fun setLine(change: (NoteLine) -> NoteLine) {
-        val at = noteLineIndex(body.text, body.selection.min)
+    /** Change the look of one line. */
+    fun setLine(at: Int, change: (NoteLine) -> NoteLine) {
         val next = change(lines[at] ?: NoteLine())
         lines = if (next.blank) lines - at else lines + (at to next)
     }
@@ -417,31 +420,33 @@ fun NoteEditor(vm: AppViewModel, id: String) {
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
         if (styleOpen && !isList) {
-            val caretLine = noteLineIndex(body.text, body.selection.min)
-            val caretText = body.text.split('\n').getOrNull(caretLine).orEmpty()
+            // the line the panel is about, and where it starts in the note
+            val at = styleLine.coerceIn(0, body.text.count { it == '\n' })
+            val start = noteLineStart(body.text, at)
+            val lineText = body.text.split('\n').getOrNull(at).orEmpty()
             NoteStylePanel(
-                line = lines[caretLine] ?: NoteLine(),
-                heading = noteHeadingLevel(caretText),
-                checklist = noteChecklist(caretText) != null,
+                line = lines[at] ?: NoteLine(),
+                heading = noteHeadingLevel(lineText),
+                checklist = noteChecklist(lineText) != null,
                 marks = setOfNotNull(
-                    NoteInline.Bold.takeIf { noteInlineAt(body.text, body.selection.min, it) },
-                    NoteInline.Italic.takeIf { noteInlineAt(body.text, body.selection.min, it) },
-                    NoteInline.Underline.takeIf { noteInlineAt(body.text, body.selection.min, it) },
-                    NoteInline.Strike.takeIf { noteInlineAt(body.text, body.selection.min, it) },
+                    NoteInline.Bold.takeIf { noteInlineAt(body.text, start, it) },
+                    NoteInline.Italic.takeIf { noteInlineAt(body.text, start, it) },
+                    NoteInline.Underline.takeIf { noteInlineAt(body.text, start, it) },
+                    NoteInline.Strike.takeIf { noteInlineAt(body.text, start, it) },
                 ),
                 numbers = numbers,
                 font = look.font,
-                onHeading = { level -> retype { setNoteHeading(body.text, body.selection.min, level) } },
-                onMark = { mark -> retype { toggleNoteInline(body.text, body.selection.min until body.selection.max, mark) } },
-                onIndent = { inward -> retype { indentNoteLine(body.text, body.selection.min, inward) } },
-                onChecklist = { retype { toggleNoteChecklist(body.text, body.selection.min) } },
+                onHeading = { level -> retype { setNoteHeading(body.text, start, level) } },
+                onMark = { mark -> retype { toggleNoteInline(body.text, start until start, mark) } },
+                onIndent = { inward -> retype { indentNoteLine(body.text, start, inward) } },
+                onChecklist = { retype { toggleNoteChecklist(body.text, start) } },
                 onNumbers = { numbers = it },
-                onAlign = { align -> setLine { it.copy(align = align) } },
-                onColour = { argb -> setLine { it.copy(colour = argb) } },
+                onAlign = { align -> setLine(at) { it.copy(align = align) } },
+                onColour = { argb -> setLine(at) { it.copy(colour = argb) } },
                 onFont = { f -> lookState.set(font = f) },
-                onSpacing = { v -> setLine { it.copy(spacing = v) } },
-                onPara = { v -> setLine { it.copy(para = v) } },
-                onMore = { formatLine = caretLine; formatOpen = true },
+                onSpacing = { v -> setLine(at) { it.copy(spacing = v) } },
+                onPara = { v -> setLine(at) { it.copy(para = v) } },
+                onMore = { formatLine = at; formatOpen = true },
                 onDone = { styleOpen = false },
             )
             Spacer(Modifier.height(8.dp))
@@ -478,7 +483,9 @@ fun NoteEditor(vm: AppViewModel, id: String) {
                     body = TextFieldValue(text, TextRange(caret.first.coerceIn(0, text.length)))
                 }
                 ToolButton(LucideIcons.ALargeSmall, stringResource(R.string.note_bar_format), stringResource(R.string.note_bar_format), on = styleOpen) {
-                    formatLine = noteLineIndex(body.text, body.selection.min)
+                    // the line he is on when he opens it is the line the panel works on
+                    styleLine = noteLineIndex(body.text, body.selection.min)
+                    formatLine = styleLine
                     styleOpen = !styleOpen
                 }
                 ToolButton(LucideIcons.Network, stringResource(R.string.mindmap_title), stringResource(R.string.note_bar_map)) { mindMap = true }
@@ -751,7 +758,7 @@ internal class MarkdownLite(
                     line.startsWith("####") -> 18.5f
                     else -> 0f
                 }
-                val leading = (own?.size ?: headingSize.takeIf { it > 0f } ?: 18f) * 1.3f
+                val leading = (own?.size ?: headingSize.takeIf { it > 0f } ?: 18f) * (own?.spacing ?: 1.3f)
                 val align = when (own?.align) {
                     NoteAlign.Right -> androidx.compose.ui.text.style.TextAlign.Right
                     NoteAlign.Centre -> androidx.compose.ui.text.style.TextAlign.Center

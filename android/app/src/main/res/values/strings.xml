@@ -2338,4 +2338,6 @@
     <string name="draw_rubbed_area">Rubbed area</string>
     <string name="draw_move">Move</string>
     <string name="draw_delete">Delete</string>
+    <string name="style_lines">Lines %1$.1f</string>
+    <string name="style_above">Above %1$d</string>
 </resources>

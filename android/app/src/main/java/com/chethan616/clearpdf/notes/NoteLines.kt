@@ -44,6 +44,19 @@ internal fun noteLineSpan(s: String, offset: Int): IntRange {
     return start until maxOf(start, end)
 }
 
+/** Where line [line] starts in [s], counting from 0. */
+internal fun noteLineStart(s: String, line: Int): Int {
+    var at = 0
+    var n = 0
+    while (n < line) {
+        val next = s.indexOf('\n', at)
+        if (next < 0) return s.length
+        at = next + 1
+        n++
+    }
+    return at.coerceIn(0, s.length)
+}
+
 /** Which line [offset] falls on, counting from 0. */
 internal fun noteLineIndex(s: String, offset: Int): Int {
     val at = offset.coerceIn(0, s.length)
