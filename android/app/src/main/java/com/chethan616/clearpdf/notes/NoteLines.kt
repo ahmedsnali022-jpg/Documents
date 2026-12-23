@@ -76,6 +76,14 @@ internal fun shiftNoteLines(lines: Map<Int, NoteLine>, old: String, new: String)
         }
         if (moved >= 0) out[moved] = line
     }
+    // a line made by pressing Enter takes the look of the line it came from, so the colour, size
+    // and alignment he chose go on into what he types next instead of stopping at the line break
+    if (delta > 0) {
+        val inherited = lines[oldLast] ?: lines[oldFirst]
+        if (inherited != null) {
+            for (i in (oldLast + 1)..newLast) if (out[i] == null) out[i] = inherited
+        }
+    }
     return out
 }
 

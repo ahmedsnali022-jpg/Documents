@@ -60,4 +60,19 @@ class NoteInsertTest {
         assertEquals(stored, text)
         assertEquals(2, caret)
     }
+
+    @Test fun aNewLineKeepsTheLookHeChoseFirst() {
+        // he picks a colour and a size, then types and presses Enter: the new line goes on in them
+        val red = NoteLine(colour = 0xFFE52237.toInt())
+        val shifted = shiftNoteLines(mapOf(0 to red), "hello", "hello\n")
+        assertEquals(red, shifted[0])
+        assertEquals(red, shifted[1])
+    }
+
+    @Test fun splittingALineLeavesBothHalvesInItsLook() {
+        val big = NoteLine(size = NoteLineSizes.last())
+        val shifted = shiftNoteLines(mapOf(0 to big), "hello", "hel\nlo")
+        assertEquals(big, shifted[0])
+        assertEquals(big, shifted[1])
+    }
 }
