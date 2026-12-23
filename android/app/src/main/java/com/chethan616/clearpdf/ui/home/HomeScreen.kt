@@ -339,6 +339,8 @@ fun DeskHomeScreen(vm: AppViewModel, desk: DeskState, folderId: String? = null) 
                         // the thought of the day opens its own page: the thoughts as a deck
                         NoteKind.Text -> NoteCard(item.note, { if (item.note.thought != 0L || item.note.title == thoughtTitle) vm.openDeskPage(DeskPage.Thoughts) else vm.openNote = item.note.id }, { long(item.note) }, m)
                         NoteKind.Map -> MapCard(item.note, { vm.openNote = item.note.id }, { long(item.note) }, m)
+                        // a drawing shows its page like a note does
+                        NoteKind.Draw -> NoteCard(item.note, { vm.openNote = item.note.id }, { long(item.note) }, m)
                     }
                     is DeskItem.Picture -> {
                         val n = item.note

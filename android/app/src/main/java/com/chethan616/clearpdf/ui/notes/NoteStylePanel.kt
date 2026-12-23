@@ -175,6 +175,19 @@ internal fun NoteStylePanel(
 }
 
 
+/** One row of keys: it scrolls sideways rather than squeezing a name into a box too small for it. */
+@Composable
+private fun StyleRow(content: @Composable () -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp, vertical = 5.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) { content() }
+}
+
 /** A little air between two groups of keys on the same row. */
 @Composable
 private fun StyleGap() {
