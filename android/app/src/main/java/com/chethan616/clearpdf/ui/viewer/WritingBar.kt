@@ -7,6 +7,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.shape.CircleShape
@@ -22,6 +24,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -41,6 +44,7 @@ import com.chethan616.clearpdf.ui.AppViewModel
 import com.chethan616.clearpdf.ui.LucideIcons
 import com.chethan616.clearpdf.ui.OpenDocument
 import com.chethan616.clearpdf.ui.glass.GlassSheet
+import com.chethan616.clearpdf.ui.glass.LocalGlassInk
 import com.chethan616.clearpdf.ui.glass.SolidButton
 import com.chethan616.clearpdf.ui.glass.ButtonWeight
 import com.chethan616.clearpdf.ui.glass.pressable
@@ -155,12 +159,27 @@ fun WritingBar(vm: AppViewModel, doc: OpenDocument) {
         else -> false
     }
 
-    // the pen and the highlighter keep a colour and a thickness of their own, in the same row
+    // the pen and the highlighter keep a colour and a thickness of their own, in the second row
     val inkTool = ctl.tool == ViewerTool.Draw || ctl.tool == ViewerTool.Markup
-    SubToolbar {
-        bar.order.forEach { tool ->
-            WritingKey(tool, chosen(tool)) { choose(tool) }
+    // two tidy rows: half the tools above, half below with the chosen tool's own variants and
+    // Arrange, so nothing is crowded and every name has the room it needs
+    val order = bar.order
+    val above = order.take((order.size + 1) / 2)
+    val below = order.drop((order.size + 1) / 2)
+    WritingDock {
+        Row(
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            above.forEach { tool -> WritingKey(tool, chosen(tool)) { choose(tool) } }
         }
+        Row(
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            below.forEach { tool -> WritingKey(tool, chosen(tool)) { choose(tool) } }
         if (inkTool) {
             SubDivider()
             ColorDot(prefs.color(if (ctl.tool == ViewerTool.Markup) ctl.markup.styled else StyledTool.Ink), picker == Picker.Color) { toggle(Picker.Color) }
@@ -192,10 +211,30 @@ fun WritingBar(vm: AppViewModel, doc: OpenDocument) {
         }
         SubDivider()
         SubTool(LucideIcons.SlidersHorizontal, stringResource(R.string.writing_bar_arrange), false, { arranging = true })
+        }
     }
 
     if (arranging) {
         WritingBarSheet(bar) { arranging = false }
+    }
+}
+
+/**
+ * The writing bar's panel: solid, never translucent, with room inside its rounded corners so no
+ * letter is ever cut by them, and room above and below for two rows of keys.
+ */
+@Composable
+private fun WritingDock(content: @Composable ColumnScope.() -> Unit) {
+    val c = clear
+    Column(
+        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)
+            .clip(RoundedCornerShape(26.dp))
+            .background(c.solidPanel)
+            .border(1.dp, c.line, RoundedCornerShape(26.dp))
+            .padding(horizontal = 14.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        CompositionLocalProvider(LocalGlassInk provides c.ink) { content() }
     }
 }
 
@@ -206,7 +245,8 @@ private fun WritingKey(tool: WritingTool, chosen: Boolean, onClick: () -> Unit) 
     val named = LocalToolbarLabels.current
     val label = stringResource(tool.label)
     Column(
-        Modifier.width(54.dp).fillMaxHeight().pressable(onClick, pressedScale = 0.86f),
+        // as wide as its name needs, never a fixed cell the name has to be cut to fit
+        Modifier.widthIn(min = 58.dp).padding(horizontal = 2.dp).pressable(onClick, pressedScale = 0.86f),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
@@ -218,7 +258,7 @@ private fun WritingKey(tool: WritingTool, chosen: Boolean, onClick: () -> Unit) 
                 label,
                 style = ClearType.Caption.copy(fontSize = 10.sp, lineHeight = 12.sp),
                 color = c.ink,
-                maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis,
+                maxLines = 1, softWrap = false,
             )
         }
     }

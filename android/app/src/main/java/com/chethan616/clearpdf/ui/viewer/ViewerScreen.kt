@@ -158,7 +158,14 @@ fun ViewerScreen(vm: AppViewModel, doc: OpenDocument) {
     val topPx = with(density) { TopBarHeight.toPx() }
     // the quick toolbar grows with a large font setting: the page area leaves room for that too
     var quickExtraPx by remember { mutableIntStateOf(0) }
-    val bottomPx = with(density) { if (ctl.tool == ViewerTool.None) QuickBarHeight.toPx() + quickExtraPx else BottomBarHeight.toPx() }
+    val bottomPx = with(density) {
+        when {
+            ctl.tool == ViewerTool.None -> QuickBarHeight.toPx() + quickExtraPx
+            // the writing bar is two rows high: the page area leaves room for both
+            ctl.tool.isWriting() -> WritingBarHeight.toPx()
+            else -> BottomBarHeight.toPx()
+        }
+    }
     // keyed on the document too: one opened over another (Create, Combine) has a fresh page view
     LaunchedEffect(doc, statusPx, navPx, ctl.tool, vm.readingMode, bottomPx, vm.barsOverPage) {
         // Keep the page viewport fixed while Find replaces the top bar. Releasing the bottom-bar

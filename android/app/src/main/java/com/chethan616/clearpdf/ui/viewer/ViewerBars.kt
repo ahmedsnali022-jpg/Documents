@@ -97,6 +97,12 @@ val TopBarHeight = 64.dp
 /** The room the floating bottom dock takes: a 60 dp capsule and its margins. */
 val BottomBarHeight = 76.dp
 
+/**
+ * The writing bar's own height: two rows of named keys in one solid panel, so the page area leaves
+ * room for all of it and no word he is writing hides under it.
+ */
+val WritingBarHeight = 150.dp
+
 /** The dock has no handle strip of its own. */
 val QuickHandleHeight = 0.dp
 
