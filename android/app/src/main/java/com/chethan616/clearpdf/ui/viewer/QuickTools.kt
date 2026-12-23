@@ -115,6 +115,22 @@ enum class QuickTool(
     Picture("picture", R.string.tool_picture, R.string.tool_picture, LucideIcons.ImagePlus, ToolHues.edit, group = ToolGroup.EditAndMarkUp),
     Sticker("sticker", R.string.tool_sticker, R.string.tool_sticker, LucideIcons.Smile, ToolHues.comment, group = ToolGroup.EditAndMarkUp),
 
+    // The tools that used to live only on the desk's Tools screen. An open file's More list is
+    // their home now, so all of the editing is in one place; they are never on the dock.
+    PageNumbers("pagenumbers", R.string.tool_page_numbers, R.string.tool_page_numbers, LucideIcons.Hash, ToolHues.organize, group = ToolGroup.Pages),
+    Watermark("watermark", R.string.tool_watermark, R.string.tool_watermark, LucideIcons.Droplet, ToolHues.sign, group = ToolGroup.Pages),
+    Trim("trim", R.string.common_tool_trim, R.string.common_tool_trim, LucideIcons.Crop, ToolHues.crop, group = ToolGroup.Pages),
+    Split("split", R.string.tool_split, R.string.tool_split, LucideIcons.Scissors, ToolHues.organize, group = ToolGroup.Pages),
+    ExtractPages("extract", R.string.tool_extract_pages, R.string.tool_extract_pages, LucideIcons.FileOutput, ToolHues.organize, group = ToolGroup.Pages),
+    Resize("resize", R.string.tool_resize, R.string.tool_resize, LucideIcons.Maximize, ToolHues.crop, group = ToolGroup.Pages),
+    Compare("compare", R.string.tool_compare, R.string.tool_compare, LucideIcons.ArrowUpDown, ToolHues.organize, group = ToolGroup.Convert),
+    PdfToImages("pdf2images", R.string.tool_pdf_to_images, R.string.tool_pdf_to_images, LucideIcons.Images, ToolHues.export, group = ToolGroup.Convert),
+    PdfToMarkdown("pdf2md", R.string.tool_pdf_to_markdown, R.string.tool_pdf_to_markdown, LucideIcons.FileText, ToolHues.export, group = ToolGroup.Convert),
+    OfficeToPdf("office2pdf", R.string.tool_office_to_pdf, R.string.tool_office_to_pdf, LucideIcons.FileOutput, ToolHues.export, group = ToolGroup.Convert),
+    Photos("photos", R.string.desk_photos_to_pdf, R.string.desk_photos_to_pdf, LucideIcons.ImagePlus, ToolHues.create, group = ToolGroup.Convert),
+    Codes("codes", R.string.code_title, R.string.code_title, LucideIcons.QrCodeScanner, ToolHues.combine, group = ToolGroup.Convert),
+    EditPhoto("editphoto", R.string.tool_edit_photo, R.string.tool_edit_photo, LucideIcons.Images, ToolHues.edit, group = ToolGroup.EditAndMarkUp),
+
     // office documents' own tools (their engines: WordCraft, DeckCraft)
     Present("present", R.string.office_present, R.string.office_present, LucideIcons.Presentation, ToolHues.read),
     ExportPdf("exportpdf", R.string.office_export_pdf, R.string.office_export_pdf, LucideIcons.FilePdf, ToolHues.export),
@@ -287,6 +303,19 @@ fun AppViewModel.runQuickTool(doc: OpenDocument, tool: QuickTool) {
         QuickTool.Picture -> placePicture(doc, small = false)
         QuickTool.Sticker -> placePicture(doc, small = true)
         QuickTool.Present -> presenting = doc
+        QuickTool.PageNumbers -> openPageNumbers(doc)
+        QuickTool.Watermark -> openWatermark(doc)
+        QuickTool.Trim -> openTrim(doc)
+        QuickTool.Split -> toolScreen = com.chethan616.clearpdf.ui.ToolScreen.Split(doc)
+        QuickTool.ExtractPages -> startExtract(doc)
+        QuickTool.Resize -> openResize(doc)
+        QuickTool.Compare -> openCompare(doc)
+        QuickTool.PdfToImages -> exportImages(doc, if (lastImageFormat == "png") "png" else "jpg")
+        QuickTool.PdfToMarkdown -> exportMarkdown(doc)
+        QuickTool.OfficeToPdf -> if (doc.isOffice) exportOffice(doc, "pdf") else tell(com.chethan616.clearpdf.text(R.string.msg_pdf_already))
+        QuickTool.Photos -> pickPhotosToPdf()
+        QuickTool.Codes -> toolScreen = com.chethan616.clearpdf.ui.ToolScreen.Codes
+        QuickTool.EditPhoto -> pickPhotoToEdit()
         QuickTool.ExportPdf -> exportOffice(doc, "pdf")
         QuickTool.SaveAs -> doc.controller.sheet = ViewerSheet.SaveAs
         QuickTool.Print -> print(doc)
