@@ -18,8 +18,8 @@ import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 
-/** What a note is: words, a checklist, a voice memo, or a mind map. */
-enum class NoteKind { Text, List, Voice, Map }
+/** What a note is: words, a checklist, a voice memo, a mind map, or a drawing. */
+enum class NoteKind { Text, List, Voice, Map, Draw }
 
 @Immutable
 data class CheckItem(val id: String, val text: String, val done: Boolean, val completedAt: Long? = null) {

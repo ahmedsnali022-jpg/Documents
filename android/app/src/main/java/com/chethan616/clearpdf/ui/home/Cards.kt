@@ -262,9 +262,10 @@ fun NoteCard(
 ) {
     val tone = clear.tone(Tone.Paper)
     val title = remember(note.title, note.body) { noteCardTitle(note.title, note.body) }
-    val body = remember(note.title, note.body) {
+    val body = remember(note.title, note.body, note.kind) {
         androidx.compose.ui.text.buildAnnotatedString {
-            if (note.title.isNotBlank()) {
+            // a drawing keeps its strokes in the body: its card shows the page, not the strokes' text
+            if (note.title.isNotBlank() && note.kind != com.chethan616.clearpdf.notes.NoteKind.Draw) {
                 note.body.lineSequence().filter { it.isNotBlank() }.forEachIndexed { index, line ->
                     if (index > 0) append(' ')
                     appendMarkdownInline(line.trim().removePrefix("# "))

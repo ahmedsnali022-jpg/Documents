@@ -25,6 +25,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.res.stringResource
+import com.chethan616.clearpdf.R
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -89,7 +91,7 @@ internal fun NoteStylePanel(
     ) {
         // the way out, at the top where the thumb already is
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("Style", style = ClearType.Eyebrow, color = c.inkSoft, modifier = Modifier.weight(1f))
+            Text(stringResource(R.string.style_panel_title), style = ClearType.Eyebrow, color = c.inkSoft, modifier = Modifier.weight(1f))
             // the whole note's look, its numbers and their start, on the sheet that always had them
             Box(
                 Modifier
@@ -99,7 +101,7 @@ internal fun NoteStylePanel(
                     .clickable(onClick = onMore)
                     .padding(horizontal = 14.dp),
                 contentAlignment = Alignment.Center,
-            ) { Text("Whole note", color = c.ink, style = ClearType.Body.copy(fontSize = 14.sp), maxLines = 1, softWrap = false) }
+            ) { Text(stringResource(R.string.style_panel_whole), color = c.ink, style = ClearType.Body.copy(fontSize = 14.sp), maxLines = 1, softWrap = false) }
             Spacer(Modifier.width(8.dp))
             Box(
                 Modifier
@@ -108,11 +110,11 @@ internal fun NoteStylePanel(
                     .clickable(onClick = onDone)
                     .padding(horizontal = 18.dp),
                 contentAlignment = Alignment.Center,
-            ) { Text("Done", color = Color.White, style = ClearType.Body.copy(fontSize = 14.sp, fontWeight = FontWeight.SemiBold), maxLines = 1) }
+            ) { Text(stringResource(R.string.style_panel_done), color = Color.White, style = ClearType.Body.copy(fontSize = 14.sp, fontWeight = FontWeight.SemiBold), maxLines = 1) }
         }
 
         StyleRow {
-            StyleKey("Body", heading == 0) { onHeading(0) }
+            StyleKey(stringResource(R.string.style_body), heading == 0) { onHeading(0) }
             for (level in 1..4) {
                 StyleKey("H$level", heading == level) { onHeading(level) }
             }
@@ -124,8 +126,8 @@ internal fun NoteStylePanel(
             StyleKey("U", marks.contains(NoteInline.Underline), underline = true) { onMark(NoteInline.Underline) }
             StyleKey("S", marks.contains(NoteInline.Strike), strike = true) { onMark(NoteInline.Strike) }
             StyleGap()
-            StyleKey("Indent") { onIndent(true) }
-            StyleKey("Outdent") { onIndent(false) }
+            StyleKey(stringResource(R.string.style_indent)) { onIndent(true) }
+            StyleKey(stringResource(R.string.style_outdent)) { onIndent(false) }
         }
 
         StyleRow {
@@ -133,9 +135,9 @@ internal fun NoteStylePanel(
             StyleKey("\u2022", numbers == NoteNumbers.Bullets) { onNumbers(if (numbers == NoteNumbers.Bullets) NoteNumbers.Off else NoteNumbers.Bullets) }
             StyleKey("\u2610", checklist) { onChecklist() }
             StyleGap()
-            StyleKey("Left", line.align == NoteAlign.Left) { onAlign(if (line.align == NoteAlign.Left) null else NoteAlign.Left) }
-            StyleKey("Centre", line.align == NoteAlign.Centre) { onAlign(if (line.align == NoteAlign.Centre) null else NoteAlign.Centre) }
-            StyleKey("Right", line.align == NoteAlign.Right) { onAlign(if (line.align == NoteAlign.Right) null else NoteAlign.Right) }
+            StyleKey(stringResource(R.string.style_left), line.align == NoteAlign.Left) { onAlign(if (line.align == NoteAlign.Left) null else NoteAlign.Left) }
+            StyleKey(stringResource(R.string.style_centre), line.align == NoteAlign.Centre) { onAlign(if (line.align == NoteAlign.Centre) null else NoteAlign.Centre) }
+            StyleKey(stringResource(R.string.style_right), line.align == NoteAlign.Right) { onAlign(if (line.align == NoteAlign.Right) null else NoteAlign.Right) }
         }
 
         StyleRow {
@@ -155,44 +157,23 @@ internal fun NoteStylePanel(
 
         StyleRow {
             for (f in NoteFont.values()) {
-                StyleKey(f.labelText, font == f, family = f.family ?: FontFamily.Default) { onFont(f) }
+                StyleKey(stringResource(f.label), font == f, family = f.family ?: FontFamily.Default) { onFont(f) }
             }
         }
 
         StyleRow {
-            StyleKey("Lines 1.0", (line.spacing ?: 1.3f) == 1.0f) { onSpacing(1.0f) }
-            StyleKey("Lines 1.3", (line.spacing ?: 1.3f) == 1.3f) { onSpacing(1.3f) }
-            StyleKey("Lines 1.7", (line.spacing ?: 1.3f) == 1.7f) { onSpacing(1.7f) }
+            StyleKey(stringResource(R.string.style_lines_10), (line.spacing ?: 1.3f) == 1.0f) { onSpacing(1.0f) }
+            StyleKey(stringResource(R.string.style_lines_13), (line.spacing ?: 1.3f) == 1.3f) { onSpacing(1.3f) }
+            StyleKey(stringResource(R.string.style_lines_17), (line.spacing ?: 1.3f) == 1.7f) { onSpacing(1.7f) }
             StyleGap()
-            StyleKey("Above 0", (line.para ?: 0f) == 0f) { onPara(0f) }
-            StyleKey("Above 10", (line.para ?: 0f) == 10f) { onPara(10f) }
-            StyleKey("Above 20", (line.para ?: 0f) == 20f) { onPara(20f) }
+            StyleKey(stringResource(R.string.style_above_0), (line.para ?: 0f) == 0f) { onPara(0f) }
+            StyleKey(stringResource(R.string.style_above_10), (line.para ?: 0f) == 10f) { onPara(10f) }
+            StyleKey(stringResource(R.string.style_above_20), (line.para ?: 0f) == 20f) { onPara(20f) }
         }
         Spacer(Modifier.height(4.dp))
     }
 }
 
-/** The name of a type in the panel, without asking the theme for a string the note sheet owns. */
-private val NoteFont.labelText: String
-    get() = when (this) {
-        NoteFont.System -> "System"
-        NoteFont.Serif -> "Serif"
-        NoteFont.Grotesque -> "Grotesque"
-        NoteFont.Mono -> "Mono"
-    }
-
-/** One row of keys: it scrolls sideways rather than squeezing a name into a box too small for it. */
-@Composable
-private fun StyleRow(content: @Composable () -> Unit) {
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .horizontalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp, vertical = 5.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) { content() }
-}
 
 /** A little air between two groups of keys on the same row. */
 @Composable

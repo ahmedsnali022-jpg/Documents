@@ -149,6 +149,10 @@ fun NoteEditor(vm: AppViewModel, id: String) {
         MindMapEditor(vm, id)
         return
     }
+    if (note.kind == NoteKind.Draw) {
+        DrawingNoteEditor(vm, id)
+        return
+    }
     BackHandler { vm.closeNote() }
     val c = clear
     var title by remember(id) { mutableStateOf(TextFieldValue(note.title)) }

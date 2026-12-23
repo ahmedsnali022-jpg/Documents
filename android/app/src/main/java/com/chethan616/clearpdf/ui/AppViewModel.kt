@@ -4252,7 +4252,9 @@ class AppViewModel(app: Application, private val saved: SavedStateHandle) : Andr
     fun newNote(kind: com.chethan616.clearpdf.notes.NoteKind) {
         if (kind == com.chethan616.clearpdf.notes.NoteKind.Map) return newMindMap(null)
         val items = if (kind == com.chethan616.clearpdf.notes.NoteKind.List) listOf(com.chethan616.clearpdf.notes.checkItem("")) else emptyList()
-        openNote = notes.create(kind, items = items).id
+        // a drawing has no words of its own to name it, so it opens with its own name
+        val title = if (kind == com.chethan616.clearpdf.notes.NoteKind.Draw) text(R.string.create_draw) else ""
+        openNote = notes.create(kind, title = title, items = items).id
     }
 
     /** A new mind-map note (of [from], a note's outline seen as a map, or an empty centre) opened to work on. */
