@@ -50,7 +50,7 @@ class WritingDockTest {
                         tools = WritingTool.DEFAULT,
                         chosen = { false },
                         onPick = {},
-                        last = {},
+                        last = { Text("Arrange the tools") },
                     )
                 }
             }

@@ -95,7 +95,7 @@ internal fun NoteStylePanel(
         Modifier
             .fillMaxWidth()
             .testTag("note-style-panel")
-            .heightIn(max = 420.dp)
+            .heightIn(max = 400.dp)
             .background(if (c.dark) Color(0xFF17171B) else Color.White, RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp))
             .padding(top = 10.dp, bottom = 12.dp)
             .verticalScroll(rememberScrollState()),
@@ -205,7 +205,7 @@ internal fun NoteStylePanel(
 @Composable
 private fun PanelRow(content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit) {
     Row(
-        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 5.dp),
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 3.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
         content = content,
@@ -229,7 +229,7 @@ private fun PanelKey(
     val caption = with(LocalDensity.current) { 11.dp.toSp() }
     Box(
         modifier
-            .height(44.dp)
+            .height(40.dp)
             .background(if (on) Candy.Sky.copy(alpha = 0.18f) else Color.Transparent, RoundedCornerShape(13.dp))
             .border(if (on) 2.dp else 1.dp, if (on) Candy.Sky else c.line, RoundedCornerShape(13.dp))
             .clickable(onClick = onClick)
