@@ -58,10 +58,11 @@ class WritingDockTest {
         val normal = with(d) { compose.onNodeWithTag("writing-dock").fetchSemanticsNode().size.height.toDp().value }
         assertTrue("the panel is ${normal}dp tall on a phone: it must hug its two rows", normal in 120f..180f)
         // a name is as wide as its own words, so it grows with the text instead of being cut
-        val small = compose.onNodeWithText("Arrange the tools").fetchSemanticsNode().boundsInRoot.width
+        // its own laid-out width, not the part of it that happens to be on screen
+        val small = compose.onNodeWithText("Arrange the tools").fetchSemanticsNode().size.width
         scale = 2f
         compose.waitForIdle()
-        val big = compose.onNodeWithText("Arrange the tools").fetchSemanticsNode().boundsInRoot.width
+        val big = compose.onNodeWithText("Arrange the tools").fetchSemanticsNode().size.width
         val tall = with(d) { compose.onNodeWithTag("writing-dock").fetchSemanticsNode().size.height.toDp().value }
         assertTrue("the panel grew to ${tall}dp at the largest text size", tall in 120f..180f)
         assertTrue("the name did not grow with the text: $small then $big", big > small * 1.3f)
