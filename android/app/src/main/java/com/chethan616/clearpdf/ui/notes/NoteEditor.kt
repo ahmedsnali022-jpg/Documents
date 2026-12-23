@@ -101,7 +101,16 @@ import com.chethan616.clearpdf.notes.noteLineIndex
 import com.chethan616.clearpdf.notes.noteLineRtl
 import com.chethan616.clearpdf.notes.noteTakeIn
 import com.chethan616.clearpdf.notes.shiftNoteLines
+import com.chethan616.clearpdf.notes.NoteMark
+import com.chethan616.clearpdf.notes.indentNoteLine
+import com.chethan616.clearpdf.notes.noteChecklist
+import com.chethan616.clearpdf.notes.noteHeadingLevel
+import com.chethan616.clearpdf.notes.noteMarkAt
+import com.chethan616.clearpdf.notes.setNoteHeading
+import com.chethan616.clearpdf.notes.tickNoteChecklist
 import com.chethan616.clearpdf.notes.toggleNoteBold
+import com.chethan616.clearpdf.notes.toggleNoteChecklist
+import com.chethan616.clearpdf.notes.toggleNoteMark
 import com.chethan616.clearpdf.notes.withBodyBlocks
 import com.chethan616.clearpdf.ui.AppViewModel
 import com.chethan616.clearpdf.ui.LucideIcons
@@ -149,6 +158,8 @@ fun NoteEditor(vm: AppViewModel, id: String) {
     var numbers by remember(id) { mutableStateOf(note.numbers) }
     var numberStart by remember(id) { mutableStateOf(note.numberStart) }
     var formatOpen by remember(id) { mutableStateOf(false) }
+    // the quick style panel, open over the writing while he sets the line's look
+    var styleOpen by remember(id) { mutableStateOf(false) }
     // the line the Format sheet is about: taken when it opens, because the body's caret can move
     // (or be lost when the sheet takes focus) while the sheet is up, and Apply must land on the
     // line he opened it for
@@ -188,6 +199,23 @@ fun NoteEditor(vm: AppViewModel, id: String) {
             vm.notes.put(n.copy(title = title.text, body = body.text, lines = lines, numbers = numbers, numberStart = numberStart))
         }
     }
+    /** Apply a change to the note's words, and keep every line's own look on its own words. */
+    fun retype(change: (String) -> Pair<String, IntRange>) {
+        val was = body.text
+        val (next, caret) = change(was)
+        if (next == was) return
+        lines = shiftNoteLines(lines, was, next)
+        val at = caret.first.coerceIn(0, next.length)
+        body = TextFieldValue(next, TextRange(at))
+    }
+
+    /** Change the look of the line the caret is on. */
+    fun setLine(change: (NoteLine) -> NoteLine) {
+        val at = noteLineIndex(body.text, body.selection.min)
+        val next = change(lines[at] ?: NoteLine())
+        lines = if (next.blank) lines - at else lines + (at to next)
+    }
+
     // a picture put in from the picker or the camera is written to the note in the store, not into
     // this field: take the note's words in so it shows at once, at the caret, instead of only when
     // the note is opened again
@@ -380,8 +408,42 @@ fun NoteEditor(vm: AppViewModel, id: String) {
         // the toolbar, above the keyboard
         // opened from the desk, this is the dock's capsule grown into place: unseen until it has
         val iconsIn by androidx.compose.animation.core.animateFloatAsState(if (vm.noteBarHidden) 0f else 1f, com.chethan616.clearpdf.ui.glass.Fluid.quick(), label = "bar")
+        Column(
+            Modifier.align(Alignment.BottomCenter).navigationBarsPadding().imePadding().padding(bottom = 14.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+        if (styleOpen && !isList) {
+            val caretLine = noteLineIndex(body.text, body.selection.min)
+            val caretText = body.text.split('\n').getOrNull(caretLine).orEmpty()
+            NoteStylePanel(
+                line = lines[caretLine] ?: NoteLine(),
+                heading = noteHeadingLevel(caretText),
+                checklist = noteChecklist(caretText) != null,
+                marks = setOfNotNull(
+                    NoteMark.Bold.takeIf { noteMarkAt(body.text, body.selection.min, it) },
+                    NoteMark.Italic.takeIf { noteMarkAt(body.text, body.selection.min, it) },
+                    NoteMark.Underline.takeIf { noteMarkAt(body.text, body.selection.min, it) },
+                    NoteMark.Strike.takeIf { noteMarkAt(body.text, body.selection.min, it) },
+                ),
+                numbers = numbers,
+                font = look.font,
+                onHeading = { level -> retype { setNoteHeading(body.text, body.selection.min, level) } },
+                onMark = { mark -> retype { toggleNoteMark(body.text, body.selection.min until body.selection.max, mark) } },
+                onIndent = { inward -> retype { indentNoteLine(body.text, body.selection.min, inward) } },
+                onChecklist = { retype { toggleNoteChecklist(body.text, body.selection.min) } },
+                onNumbers = { numbers = it },
+                onAlign = { align -> setLine { it.copy(align = align) } },
+                onColour = { argb -> setLine { it.copy(colour = argb) } },
+                onFont = { f -> lookState.set(font = f) },
+                onSpacing = { v -> setLine { it.copy(spacing = v) } },
+                onPara = { v -> setLine { it.copy(para = v) } },
+                onMore = { formatLine = caretLine; formatOpen = true },
+                onDone = { styleOpen = false },
+            )
+            Spacer(Modifier.height(8.dp))
+        }
         Row(
-            Modifier.align(Alignment.BottomCenter).navigationBarsPadding().imePadding().padding(bottom = 14.dp)
+            Modifier
                 .onGloballyPositioned { vm.noteBarSize = it.size; vm.noteBarBottom = it.boundsInWindow().bottom }
                 .graphicsLayer { alpha = if (vm.noteBarHidden) 0f else 1f }
                 // the very glass of the desk's dock it grew out of: same wash, frost, lens and shade
@@ -411,14 +473,15 @@ fun NoteEditor(vm: AppViewModel, id: String) {
                     val (text, caret) = toggleNoteBold(body.text, body.selection.min until body.selection.max)
                     body = TextFieldValue(text, TextRange(caret.first.coerceIn(0, text.length)))
                 }
-                ToolButton(LucideIcons.ALargeSmall, stringResource(R.string.note_bar_format), stringResource(R.string.note_bar_format)) {
+                ToolButton(LucideIcons.ALargeSmall, stringResource(R.string.note_bar_format), stringResource(R.string.note_bar_format), on = styleOpen) {
                     formatLine = noteLineIndex(body.text, body.selection.min)
-                    formatOpen = true
+                    styleOpen = !styleOpen
                 }
                 ToolButton(LucideIcons.Network, stringResource(R.string.mindmap_title), stringResource(R.string.note_bar_map)) { mindMap = true }
             }
             ToolButton(LucideIcons.Camera, stringResource(R.string.notes_take_photo), stringResource(R.string.note_bar_photo)) { commit(); vm.takeNotePhoto() }
             ToolButton(LucideIcons.ImagePlus, stringResource(R.string.notes_add_photo), stringResource(R.string.note_bar_add)) { commit(); vm.pickNotePhoto() }
+        }
         }
     }
 
@@ -708,6 +771,11 @@ internal class MarkdownLite(
         }
         // a bullet's dash becomes a dot; the character count stays, so the caret keeps its place
         Regex("""(?m)^[-*+] """).findAll(s).forEach { m -> if (!prefixes.containsKey(m.range.first)) swapped[m.range.first] = '\u2022' }
+        // a checklist item's dash becomes a box and its "[ ] " goes: the note keeps no symbols to read
+        Regex("""(?m)^[-*+] \[[ xX]\] """).findAll(s).forEach { m ->
+            swapped[m.range.first] = if (s[m.range.first + 3] == ' ') '\u2610' else '\u2611'
+            hide(m.range.first + 1, m.range.last + 1)
+        }
 
         val origToNew = IntArray(s.length + 1)
         val newToOrig = ArrayList<Int>(s.length + 1)

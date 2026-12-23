@@ -19,8 +19,12 @@ data class NoteLine(
     val align: NoteAlign? = null,
     /** Which way the line runs, or null to follow its first strong letter. */
     val rtl: Boolean? = null,
+    /** The line's leading as a multiple of its size, or null for the note's own 1.3. */
+    val spacing: Float? = null,
+    /** The room above the line, in dp, or null for none. */
+    val para: Float? = null,
 ) {
-    val blank: Boolean get() = colour == null && size == null && align == null && rtl == null
+    val blank: Boolean get() = colour == null && size == null && align == null && rtl == null && spacing == null && para == null
 }
 
 /** A line's own alignment, apart from the language's. */
@@ -208,6 +212,8 @@ internal fun NoteLine.toJson(): JSONObject = JSONObject().apply {
     size?.let { put("size", it.toDouble()) }
     align?.let { put("align", it.name) }
     rtl?.let { put("rtl", it) }
+    spacing?.let { put("spacing", it.toDouble()) }
+    para?.let { put("para", it.toDouble()) }
 }
 
 internal fun JSONObject.toNoteLine(): NoteLine = NoteLine(
@@ -215,4 +221,152 @@ internal fun JSONObject.toNoteLine(): NoteLine = NoteLine(
     size = if (has("size")) optDouble("size").toFloat() else null,
     align = optString("align").takeIf { it.isNotEmpty() }?.let { name -> NoteAlign.values().firstOrNull { it.name == name } },
     rtl = if (has("rtl")) optBoolean("rtl") else null,
+    spacing = if (has("spacing")) optDouble("spacing").toFloat() else null,
+    para = if (has("para")) optDouble("para").toFloat() else null,
 )
+
+/** The inline marks a note's words can carry, each with the token that sets it. */
+enum class NoteMark(val token: String) {
+    Bold("**"),
+    Italic("*"),
+    Underline("__"),
+    Strike("~~"),
+}
+
+/** Where [token] marks words on the line at [offset]: true when the caret sits inside one. */
+internal fun noteMarkAt(s: String, offset: Int, mark: NoteMark): Boolean {
+    val t = mark.token
+    val span = noteLineSpan(s, offset)
+    val line = s.substring(span.first, span.last + 1)
+    if (line.isEmpty()) return false
+    val at = (offset - span.first).coerceIn(0, line.length)
+    var i = 0
+    var open = -1
+    while (i < line.length) {
+        // a single star is italic, but the stars of a bold pair are not
+        val single = t == "*" && (line.startsWith("*", i + 1) || (i > 0 && line[i - 1] == '*'))
+        if (!single && line.startsWith(t, i)) {
+            if (open < 0) {
+                open = i
+            } else {
+                if (at in (open + t.length)..i) return true
+                open = -1
+            }
+            i += t.length
+            continue
+        }
+        i++
+    }
+    return false
+}
+
+/**
+ * Set or take off one inline mark for the words he selected, or for the line he is on when nothing
+ * is selected. The marks are put only where they belong, so the note keeps no stray symbols.
+ */
+internal fun toggleNoteMark(s: String, selection: IntRange, mark: NoteMark): Pair<String, IntRange> {
+    val t = mark.token
+    var a: Int
+    var b: Int
+    if (!selection.isEmpty()) {
+        a = selection.first
+        b = selection.last + 1
+    } else {
+        val span = noteLineSpan(s, selection.first)
+        val line = s.substring(span.first, span.last + 1)
+        val lead = line.length - line.trimStart().length
+        val trail = line.length - line.trimEnd().length
+        a = span.first + lead
+        b = span.last + 1 - trail
+    }
+    val caret0 = selection.first
+    if (b <= a) {
+        // nothing to wrap: the pair waits at the caret for the words he types next
+        val text = s.substring(0, caret0) + t + t + s.substring(caret0)
+        val caret = (caret0 + t.length).coerceIn(0, text.length)
+        return text to IntRange(caret, caret)
+    }
+    val opens = a >= t.length && s.substring(a - t.length, a) == t
+    val closes = b + t.length <= s.length && s.substring(b, b + t.length) == t
+    if (opens && closes) {
+        val text = s.removeRange(b, b + t.length).removeRange(a - t.length, a)
+        val caret = (caret0 - t.length).coerceIn(0, text.length)
+        return text to IntRange(caret, caret)
+    }
+    val text = s.substring(0, a) + t + s.substring(a, b) + t + s.substring(b)
+    val caret = (caret0 + t.length).coerceIn(0, text.length)
+    return text to IntRange(caret, caret)
+}
+
+/** The caret line's heading level: 0 for body text, 1 to 4 for a heading. */
+internal fun noteHeadingLevel(line: String): Int {
+    val hashes = line.takeWhile { it == '#' }.length
+    return if (hashes > 0 && line.getOrNull(hashes) == ' ') hashes else 0
+}
+
+/** Set the caret line's heading level, taking off the one it had. */
+internal fun setNoteHeading(s: String, offset: Int, level: Int): Pair<String, IntRange> {
+    val span = noteLineSpan(s, offset)
+    val line = s.substring(span.first, span.last + 1)
+    val had = noteHeadingLevel(line).let { if (it > 0) it + 1 else 0 }
+    val mark = if (level <= 0) "" else "#".repeat(level) + " "
+    val text = s.substring(0, span.first) + mark + s.substring(span.first + had)
+    val caret = (offset + mark.length - had).coerceIn(0, text.length)
+    return text to IntRange(caret, caret)
+}
+
+/** Move the caret line in by two spaces, or back out by the spaces it has. */
+internal fun indentNoteLine(s: String, offset: Int, inward: Boolean): Pair<String, IntRange> {
+    val span = noteLineSpan(s, offset)
+    val line = s.substring(span.first, span.last + 1)
+    val spaces = line.takeWhile { it == ' ' }.length
+    if (inward) {
+        val text = s.substring(0, span.first) + "  " + s.substring(span.first)
+        val caret = (offset + 2).coerceIn(0, text.length)
+        return text to IntRange(caret, caret)
+    }
+    val cut = minOf(spaces, 2)
+    if (cut == 0) return s to IntRange(offset, offset)
+    val text = s.removeRange(span.first, span.first + cut)
+    val caret = (offset - cut).coerceIn(0, text.length)
+    return text to IntRange(caret, caret)
+}
+
+/** Whether a line is a checklist item, and whether its box is ticked. */
+internal fun noteChecklist(line: String): Boolean? {
+    val t = line.trimStart()
+    val bullet = t.firstOrNull()?.let { it == '-' || it == '*' || it == '+' } ?: return null
+    if (!bullet) return null
+    return when {
+        t.startsWith("[ ] ", 1) -> false
+        t.startsWith("[x] ", 1) || t.startsWith("[X] ", 1) -> true
+        else -> null
+    }
+}
+
+/** Make the caret line a checklist item, or take the box off it. */
+internal fun toggleNoteChecklist(s: String, offset: Int): Pair<String, IntRange> {
+    val span = noteLineSpan(s, offset)
+    val line = s.substring(span.first, span.last + 1)
+    val lead = line.length - line.trimStart().length
+    return if (noteChecklist(line) == null) {
+        val text = s.substring(0, span.first + lead) + "- [ ] " + s.substring(span.first + lead)
+        val caret = (offset + 6).coerceIn(0, text.length)
+        text to IntRange(caret, caret)
+    } else {
+        val text = s.removeRange(span.first + lead, span.first + lead + 6)
+        val caret = (offset - 6).coerceIn(0, text.length)
+        text to IntRange(caret, caret)
+    }
+}
+
+/** Tick or untick a checklist line. */
+internal fun tickNoteChecklist(s: String, offset: Int): Pair<String, IntRange> {
+    val span = noteLineSpan(s, offset)
+    val line = s.substring(span.first, span.last + 1)
+    val lead = line.length - line.trimStart().length
+    val ticked = noteChecklist(line) ?: return s to IntRange(offset, offset)
+    val at = span.first + lead + 3
+    val text = s.substring(0, at) + (if (ticked) ' ' else 'x') + s.substring(at + 1)
+    return text to IntRange(offset, offset)
+}

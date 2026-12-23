@@ -1,5 +1,6 @@
 package com.chethan616.clearpdf.ui.notes
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
@@ -51,6 +52,7 @@ import com.chethan616.clearpdf.notes.NoteAlign
 import com.chethan616.clearpdf.notes.NoteLine
 import com.chethan616.clearpdf.notes.NoteNumbers
 import com.chethan616.clearpdf.notes.noteBlockName
+import com.chethan616.clearpdf.notes.noteChecklist
 import com.chethan616.clearpdf.notes.noteLineRtl
 import com.chethan616.clearpdf.ui.home.NoteImage
 import com.chethan616.clearpdf.ui.noteWebLinks
@@ -140,6 +142,16 @@ internal fun NoteBody(
         emit()
     }
 
+    /** Tick or untick a checklist line from its box. */
+    fun tick(i: Int) {
+        val line = fields[i].text
+        val at = (line.length - line.trimStart().length) + 3
+        if (at >= line.length) return
+        val next = line.substring(0, at) + (if (line[at] == ' ') 'x' else ' ') + line.substring(at + 1)
+        fields = fields.toMutableList().also { it[i] = TextFieldValue(next, TextRange(fields[i].selection.start.coerceIn(0, next.length))) }
+        emit()
+    }
+
     fun addLine() {
         val next = fields.toMutableList()
         next.add(TextFieldValue(""))
@@ -165,7 +177,7 @@ internal fun NoteBody(
             val lineStyle = style.copy(
                 fontSize = size.sp,
                 // the line's leading follows its own size, so a bigger line never opens a gap under it
-                lineHeight = (size * 1.3f).sp,
+                lineHeight = (size * (own?.spacing ?: 1.3f)).sp,
                 color = colour,
                 textDirection = if (rtl == true) TextDirection.Rtl else TextDirection.Ltr,
                 textAlign = when (own?.align) {
@@ -187,7 +199,22 @@ internal fun NoteBody(
                 }
                 return@forEachIndexed
             }
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+            val check = noteChecklist(value.text)
+            Row(Modifier.fillMaxWidth().padding(top = (own?.para ?: 0f).dp), verticalAlignment = Alignment.Top) {
+                // a checklist item's box is a box to tap, not a symbol he has to edit
+                if (check != null) {
+                    Box(
+                        Modifier.padding(end = 8.dp, top = 2.dp).size(24.dp).clickable { tick(i) },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            if (check) "\u2611" else "\u2610",
+                            style = lineStyle.copy(fontSize = 21.sp, lineHeight = 24.sp),
+                            color = if (check) colour.copy(alpha = 0.7f) else colour,
+                            maxLines = 1,
+                        )
+                    }
+                }
                 if (marked) {
                     Text(
                         if (numbers == NoteNumbers.Numbers) "${number++}. " else "\u2022 ",
