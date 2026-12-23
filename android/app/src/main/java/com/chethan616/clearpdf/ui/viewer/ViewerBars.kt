@@ -101,7 +101,7 @@ val BottomBarHeight = 76.dp
  * The writing bar's own height: two rows of named keys in one solid panel, so the page area leaves
  * room for all of it and no word he is writing hides under it.
  */
-val WritingBarHeight = 150.dp
+val WritingBarHeight = 250.dp
 
 /** The dock has no handle strip of its own. */
 val QuickHandleHeight = 0.dp

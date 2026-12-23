@@ -36,6 +36,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -53,6 +55,10 @@ import com.chethan616.clearpdf.ui.theme.Candy
 import com.chethan616.clearpdf.ui.theme.ClearType
 import com.chethan616.clearpdf.ui.theme.clear
 import com.chethan616.clearpdf.ui.theme.ClearColors
+import androidx.compose.ui.geometry.Rect
+import com.chethan616.clearpdf.ui.glass.GlassMenu
+import com.chethan616.clearpdf.ui.glass.GlassMenuItem
+import com.chethan616.clearpdf.ui.glass.MenuTrail
 
 /**
  * The writing tools, in one list: the pen and what goes with it, the highlighter, the eraser, text,
@@ -110,7 +116,16 @@ class WritingBarPrefs(context: Context) {
 
 /** The pen's own picks: its thickness and its colour, shared with the highlighter as they were. */
 @Composable
-fun WritingBar(vm: AppViewModel, doc: OpenDocument) {
+fun WritingBar(
+    vm: AppViewModel,
+    doc: OpenDocument,
+    /** Everything the grid has no cell for, behind its More key. */
+    more: List<QuickTool> = emptyList(),
+    onTool: (QuickTool) -> Unit = {},
+    labelOf: (QuickTool) -> Int = { it.label },
+    menuAt: Rect? = null,
+    onMenuAt: (Rect?) -> Unit = {},
+) {
     val ctl = doc.controller
     val prefs = vm.toolPrefs
     val bar = vm.writingBar
@@ -127,19 +142,14 @@ fun WritingBar(vm: AppViewModel, doc: OpenDocument) {
             WritingTool.Pen -> {
                 ctl.drawMode = DrawMode.Pen
                 vm.enterTool(doc, ViewerTool.Draw)
-                // his colour, his thickness and the drawing tool itself come up with it, instead of
-                // waiting at the end of the bar
-                drawChoices = true
             }
             WritingTool.Highlighter -> {
                 ctl.markup = TextMarkup.Highlight
                 vm.enterTool(doc, ViewerTool.Markup)
-                drawChoices = true
             }
             WritingTool.Eraser -> {
                 ctl.drawMode = DrawMode.Eraser
                 vm.enterTool(doc, ViewerTool.Draw)
-                drawChoices = true
             }
             WritingTool.Text -> vm.enterTool(doc, ViewerTool.Text)
             WritingTool.Shapes -> vm.enterTool(doc, ViewerTool.Shape)
@@ -158,6 +168,16 @@ fun WritingBar(vm: AppViewModel, doc: OpenDocument) {
         }
     }
 
+    /** A long press on a drawing tool opens its colour, its size and its type; a tap just draws. */
+    fun options(tool: WritingTool) {
+        when (tool) {
+            WritingTool.Pen -> { ctl.drawMode = DrawMode.Pen; vm.enterTool(doc, ViewerTool.Draw); drawChoices = true }
+            WritingTool.Highlighter -> { ctl.markup = TextMarkup.Highlight; vm.enterTool(doc, ViewerTool.Markup); drawChoices = true }
+            WritingTool.Eraser -> { ctl.drawMode = DrawMode.Eraser; vm.enterTool(doc, ViewerTool.Draw); drawChoices = true }
+            else -> Unit
+        }
+    }
+
     fun chosen(tool: WritingTool): Boolean = when (tool) {
         WritingTool.Pen -> ctl.tool == ViewerTool.Draw && ctl.drawMode == DrawMode.Pen
         WritingTool.Eraser -> ctl.tool == ViewerTool.Draw && ctl.drawMode == DrawMode.Eraser
@@ -172,12 +192,21 @@ fun WritingBar(vm: AppViewModel, doc: OpenDocument) {
     // every tool on screen at once, four to a row: nothing has to be scrolled to be found. The
     // chosen tool's own variants sit in a row of their own, only while that tool is in hand.
     val order = bar.order
+    var dockRect by remember { mutableStateOf(Rect.Zero) }
     WritingDock(
         tools = order,
         chosen = ::chosen,
         onPick = ::choose,
-        arrange = { arranging = true },
+        onLongPick = ::options,
+        dockAt = { dockRect = it },
         variantsShown = ctl.tool == ViewerTool.Markup || ctl.tool == ViewerTool.Shape || ctl.tool == ViewerTool.Text,
+        last = {
+            if (more.isNotEmpty()) {
+                DockKey(LucideIcons.LayoutGrid, stringResource(R.string.common_tool_more)) { onMenuAt(dockRect) }
+            } else {
+                DockKey(LucideIcons.SlidersHorizontal, stringResource(R.string.writing_bar_arrange)) { arranging = true }
+            }
+        },
     ) {
         when (ctl.tool) {
             ViewerTool.Markup -> {
@@ -208,6 +237,22 @@ fun WritingBar(vm: AppViewModel, doc: OpenDocument) {
     if (arranging) {
         WritingBarSheet(bar) { arranging = false }
     }
+
+    // everything the grid has no cell for, and the way to rearrange the bar, in one menu
+    menuAt?.let { anchor ->
+        GlassMenu(
+            anchor, { onMenuAt(null) },
+            listOf(
+                GlassMenuItem(stringResource(R.string.writing_bar_arrange), LucideIcons.SlidersHorizontal) { onMenuAt(null); arranging = true },
+            ) + more.map { tool ->
+                GlassMenuItem(
+                    stringResource(labelOf(tool)), tool.icon,
+                    section = tool.group?.let { stringResource(it.label) },
+                    trail = if (tool.subTools) MenuTrail.Chevron else MenuTrail.None,
+                ) { onMenuAt(null); onTool(tool) }
+            },
+        )
+    }
 }
 
 /** One row of the writing bar: keys at a fixed height, scrolling sideways when they do not fit. */
@@ -227,7 +272,12 @@ internal fun WritingDock(
     tools: List<WritingTool>,
     chosen: (WritingTool) -> Boolean,
     onPick: (WritingTool) -> Unit,
-    arrange: () -> Unit,
+    /** A long press on a key: the tool's own choices, while a tap just uses them as they are. */
+    onLongPick: (WritingTool) -> Unit = {},
+    /** Where the panel sits on the screen, so a menu can open from it. */
+    dockAt: (Rect) -> Unit = {},
+    /** The twelfth place: Arrange, or More when the bar has tools behind it. */
+    last: @Composable () -> Unit,
     variantsShown: Boolean = false,
     variants: @Composable RowScope.() -> Unit = {},
 ) {
@@ -238,6 +288,7 @@ internal fun WritingDock(
         // the tag is first so it names the whole panel, padding and all, and the test measures
         // what he actually sees
         Modifier.fillMaxWidth().wrapContentHeight().testTag("writing-dock")
+            .onGloballyPositioned { dockAt(it.boundsInWindow()) }
             .padding(horizontal = 8.dp, vertical = 8.dp)
             .clip(RoundedCornerShape(26.dp))
             .background(c.solidPanel)
@@ -253,13 +304,13 @@ internal fun WritingDock(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     row.forEach { tool ->
-                        Box(Modifier.weight(1f)) { WritingKey(tool, chosen(tool)) { onPick(tool) } }
-                    }
-                    // the free place on the last row is the way to rearrange the bar
-                    if (index == rows.lastIndex) {
                         Box(Modifier.weight(1f)) {
-                            DockKey(LucideIcons.SlidersHorizontal, stringResource(R.string.writing_bar_arrange)) { arrange() }
+                            WritingKey(tool, chosen(tool), onClick = { onPick(tool) }, onLongClick = { onLongPick(tool) })
                         }
+                    }
+                    // the free place on the last row: Arrange, or everything behind More
+                    if (index == rows.lastIndex) {
+                        Box(Modifier.weight(1f)) { last() }
                     }
                     // a short row keeps the cells the width of the others
                     repeat(DockColumns - row.size - if (index == rows.lastIndex) 1 else 0) {
@@ -284,7 +335,7 @@ internal fun WritingDock(
 private fun DockKey(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit) {
     val c = clear
     Column(
-        Modifier.fillMaxWidth().padding(horizontal = 2.dp).pressable(onClick, pressedScale = 0.86f),
+        Modifier.fillMaxWidth().padding(horizontal = 2.dp).pressable(onClick, onLongClick = onLongClick, pressedScale = 0.86f),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
@@ -300,7 +351,7 @@ private fun DockKey(icon: androidx.compose.ui.graphics.vector.ImageVector, label
 
 /** One key of the writing bar: its glyph and, when the bar names them, its name under it. */
 @Composable
-private fun WritingKey(tool: WritingTool, chosen: Boolean, onClick: () -> Unit) {
+private fun WritingKey(tool: WritingTool, chosen: Boolean, onClick: () -> Unit, onLongClick: () -> Unit = {}) {
     val c = clear
     val named = LocalToolbarLabels.current
     val label = stringResource(tool.label)

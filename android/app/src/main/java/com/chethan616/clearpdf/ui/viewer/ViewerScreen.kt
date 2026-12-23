@@ -161,7 +161,8 @@ fun ViewerScreen(vm: AppViewModel, doc: OpenDocument) {
     var quickExtraPx by remember { mutableIntStateOf(0) }
     val bottomPx = with(density) {
         when {
-            ctl.tool == ViewerTool.None -> QuickBarHeight.toPx() + quickExtraPx
+            // a PDF opens with the writing grid in place: the page leaves room for it
+            ctl.tool == ViewerTool.None -> if (ctl.writingBarShown && !doc.isOffice) WritingBarHeight.toPx() else QuickBarHeight.toPx() + quickExtraPx
             // the writing bar is two rows high: the page area leaves room for both
             // hidden, the writing bar takes no room at all: the page runs to the bottom
             ctl.tool.isWriting() -> if (ctl.writingBarShown) WritingBarHeight.toPx() else BottomBarHeight.toPx()
@@ -531,15 +532,16 @@ fun ViewerScreen(vm: AppViewModel, doc: OpenDocument) {
                     com.chethan616.clearpdf.ui.theme.clear.clean,
                 ),
             )
+            // a PDF always has its bar: the full grid of writing tools, with the pen button beside it
             val showBottomTools = ctl.tool != ViewerTool.None || vm.wordEditing == doc ||
-                (!doc.isOffice && vm.quickToolbar.readerDockVisible && dockLayout?.dock?.isNotEmpty() == true)
+                (!doc.isOffice && (vm.quickToolbar.readerDockVisible && dockLayout?.dock?.isNotEmpty() == true || !doc.isOffice))
             androidx.compose.runtime.LaunchedEffect(showBottomTools) {
                 if (!showBottomTools) ctl.toolBarPx = 0f
             }
             if (showBottomTools) GlassBars(ctl.barsVisible && !ctl.searching && !vm.readingMode, fromTop = false) {
                 // measured as drawn (a formatting panel makes it taller): the boxes typed in keep clear of it
                 Column(barSides.then(Modifier.onSizeChanged { ctl.toolBarPx = it.height.toFloat() })) {
-                    if (ctl.tool.isWriting()) {
+                    if (!doc.isOffice && vm.wordEditing != doc) {
                         // his own switch for the writing tools: a tap puts them away, a tap brings
                         // them back, and the page is whole while they are away
                         Row(
@@ -555,9 +557,22 @@ fun ViewerScreen(vm: AppViewModel, doc: OpenDocument) {
                     if (vm.wordEditing == doc) {
                         WordEditDock(vm, doc)
                     } else if (ctl.tool == ViewerTool.None) {
-                        // one layout for the dock, the header's rows and More: no tool in two places
                         val layout = dockLayout ?: return@Column
-                        if (doc.isOffice) {
+                        if (!doc.isOffice) {
+                            // one bar, and it is the full grid: the writing tools from the start, and
+                            // everything the grid has no cell for behind its More key
+                            if (ctl.writingBarShown) {
+                                WritingBar(
+                                    vm = vm,
+                                    doc = doc,
+                                    more = layout.more,
+                                    onTool = { vm.runQuickTool(doc, it) },
+                                    labelOf = { labelFor(it, doc) },
+                                    menuAt = ctl.dockMenu,
+                                    onMenuAt = { ctl.dockMenu = it },
+                                )
+                            }
+                        } else if (doc.isOffice) {
                             QuickToolbar(
                                 tools = layout.dock,
                                 onTool = { vm.runQuickTool(doc, it) },
